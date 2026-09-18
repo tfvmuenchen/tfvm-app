@@ -1,0 +1,110 @@
+:root {
+  font-family: Georgia, "Times New Roman", serif;
+  color: #1b1b1b;
+  background: #f6f3ee;
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: #8a1f1f;
+}
+
+.app {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.site-header,
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.site-header {
+  border-bottom: 2px solid #8a1f1f;
+  padding-bottom: 1rem;
+  margin-bottom: 2rem;
+}
+
+.site-header nav {
+  display: flex;
+  gap: 1rem;
+}
+
+.brand {
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 1.4rem;
+}
+
+.site-footer {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid #d8d2c8;
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.post-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.post-card {
+  padding: 1rem 0;
+  border-bottom: 1px solid #d8d2c8;
+}
+
+.post-card h2 {
+  margin: 0 0 0.4rem;
+}
+
+.meta,
+.excerpt,
+.status {
+  color: #555;
+}
+
+.error {
+  color: #8a1f1f;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+button {
+  font: inherit;
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.post-detail img {
+  max-width: 100%;
+  height: auto;
+  margin: 1rem 0;
+}
+
+.content :first-child {
+  margin-top: 0;
+}
