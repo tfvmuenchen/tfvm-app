@@ -3,6 +3,11 @@ cms/**
 !cms/themes/
 !cms/themes/tfvm/
 !cms/themes/tfvm/**
+!cms/plugins/
+!cms/plugins/tfvm/
+!cms/plugins/tfvm/**
+!cms/bootstrap/
+!cms/bootstrap/app.php
 
 cms/themes/tfvm/.git/
 
@@ -23,6 +28,7 @@ node_modules
 web/node_modules
 web/.next
 web/dist
+web/pnpm-debug.log*
 
 # OS junk and editor temp
 .DS_Store

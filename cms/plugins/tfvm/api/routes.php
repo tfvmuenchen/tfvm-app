@@ -1,0 +1,11 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use Tfvm\Api\Http\Controllers\PostsController;
+
+Route::prefix('api/v1')
+    ->middleware('throttle:tfvm-api')
+    ->group(function () {
+        Route::get('posts', [PostsController::class, 'index']);
+        Route::get('posts/{slug}', [PostsController::class, 'show']);
+    });
