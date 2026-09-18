@@ -1,0 +1,90 @@
+==
+<?php
+function onEnd()
+{
+ if (!(preg_match('/\/story\/(.*)?/i', $this->page->url))) 
+  {
+   $this['metaImage'] = "https://tischfussballvereinigung.de/themes/tfvm/assets/images/tfvm-logo.png";
+     
+  }
+  //dd($this->page->url);
+}
+?>
+==
+<!DOCTYPE HTML>
+<html>
+    <head>
+       <head lang="en">
+          {% partial 'layout-meta.htm' %}
+    
+        <!--[if lte IE 8]><script src="{{ 'assets/js/ie/html5shiv.js'|theme}}"></script><![endif]-->
+    
+        <link href="{{ [
+                '@framework.extras',
+                'assets/sass/main.scss'
+            ] | theme }}" rel="stylesheet">
+    
+    
+        <!--[if lte IE 9]><link rel="stylesheet" href="{{ 'assets/css/ie9.css'|theme}}"/><![endif]-->
+        <!--[if lte IE 8]><link rel="stylesheet" href="{{ 'assets/css/ie8.css'|theme}}"/><![endif]-->
+        
+        {% styles %}
+    
+    </head>
+    
+    <body class="{% if this.page.id == 'index' %} landing {% endif %}">
+    
+            <div id="page-wrapper">
+            
+                {% partial 'header.htm' %}
+
+                {% if this.page.id == 'index' %} {% page %} {% endif %}
+            
+              {% if this.page.id != 'index' %}
+                   <!-- Main -->
+                <div id="main" class="wrapper bgc-tfvm-blue bgc-tfvm-bg">
+                    <div class="container">
+                        <header class="major">
+                            <h2>{{ this.page.meta_title }}</h2>
+                            <p>{{ this.page.meta_description }}</p>
+                        </header>
+
+                </div>
+                </div>
+
+                <div class="wrapper bgc-tfvm-dark">
+                <div class="container">
+
+                        <!-- Content -->
+                <section id="content">
+
+                    {% page %}
+            
+                </section>
+                </div>
+                </div>
+
+                {% endif %}
+                
+                {% partial 'footer.htm' %}
+                
+            </div>  
+    
+        <script src="{{ [
+        'assets/js/jquery.min.js',
+        'assets/js/jquery.scrolly.min.js',
+        'assets/js/jquery.dropotron.min.js',
+        'assets/js/jquery.scrollex.min.js',
+        'assets/js/skel.min.js',
+        'assets/js/util.js',
+        'assets/js/main.js'
+        ] | theme }}"></script>
+        
+    <!--[if lte IE 8]><script src="{{'assets/js/ie/respond.min.js'|theme}}"></script><![endif]-->
+    
+      {{ scripts}}
+      {% framework extras %}
+      {% scripts %}
+      {% component 'cookieConsent' %}
+    </body>
+</html>

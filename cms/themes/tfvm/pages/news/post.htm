@@ -1,0 +1,45 @@
+title = "News Post"
+url = "/story/:slug"
+layout = "default"
+is_hidden = 0
+
+[blogPost]
+slug = "{{ :slug }}"
+categoryPage = "news/category"
+==
+<?php
+function onStart () {
+
+ $user = BackendAuth::getUser();
+ 
+if ($user) 
+{
+    
+   $this['Gate'] = 'granted';
+   $this['uname'] = $user;
+} 
+else 
+{
+   $this['Gate'] = 'denied';
+}
+
+
+}
+
+function onEnd()
+{
+  if (isset($this['post'])) {
+    $this->page->title = $this->post->title;
+    $this->page->description = $this->post->excerpt;
+
+    if (count($this->post->featured_images) != 0) {
+      $this['metaImage'] = URL::to($this->post->featured_images[0]->path);
+    }
+  }
+  else {
+    return $this->controller->run('/404');
+  }
+}
+?>
+==
+{% partial 'news/newspage' %}

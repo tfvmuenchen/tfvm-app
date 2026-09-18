@@ -1,0 +1,33 @@
+[proEventList]
+eventpage = "calendar/kalender-details"
+style = "simple_list"
+pastevents = "three"
+calendar = "All Calendars"
+num = 5
+pagination = 1
+==
+<div class="4u$ 12u$(medium)">
+
+                <!-- Sidebar -->
+                <section id="sidebar">
+                    <section>
+                        <h3>News Kategorien</h3>
+                <ul class="side-categories">
+               {% for category in blogCategories.categories %}
+               <li><a class="x" href="{{ category.url }}" title="{{ category.description }}"><span>{{ category.post_count }}</span> {{ category.name }}</a></li>
+               {% endfor %}
+            </ul>
+                    </section>
+                    <hr />
+                    <section>
+                        <h3>Aktuelle Events im Monat {{ site.published_at|date("F Y") }} </h3>
+                        <footer>
+                            
+                          {% component 'proEventList' %}
+                           
+                           <p>Den vollständigen Kalender findest du unter <a href="{{'calendar/kalender' | page }}">Kalender</a> </p>
+                        </footer>
+                    </section>
+                </section>
+
+            </div>

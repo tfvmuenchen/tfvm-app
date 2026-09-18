@@ -1,0 +1,10 @@
+==
+<!-- Header -->
+<header id="header">
+    <h1 class="{% if this.page.id == 'index' %} bgc-tfvm-logo-white {% else %} bgc-tfvm-logo-dark {% endif %}" id="logo"><a href="/">Tischfussballvereinigung München e.V</a></h1>
+    <nav class="{% if this.page.id == 'index' %} white {% else %} dark {% endif %}" id="nav">
+        <ul>
+        {% partial 'nav-items.htm' %}         
+        </ul>
+    </nav>
+</header>

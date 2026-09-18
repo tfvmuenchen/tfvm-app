@@ -1,0 +1,143 @@
+url = "/members-verify"
+layout = "default"
+title = "Mitglieder Verifizierung"
+meta_title = "Mitglieder Verifizierung"
+==
+<?php
+function onVerifyMember()
+{
+    $verifCsv = storage_path('/app/media/mastore-2026/mastore-2026-verify.csv');
+    
+    // Get verification number from input
+    $verificationNumber = post('verification_number');
+    
+    if (!$verificationNumber) {
+        throw new \ValidationException(['verification_number' => 'Bitte geben Sie eine Verifizierungsnummer ein']);
+    }
+    
+    // Trim input
+    $verificationNumber = trim($verificationNumber);
+    
+    // Check if CSV file exists
+    if (!file_exists($verifCsv)) {
+        $this->dispatchBrowserEvent('mastore:verification-result', [
+            'found' => false,
+            'message' => 'Kein Mitspieler mit diesem Verfikations-Code gefunden'
+        ]);
+        
+        return [
+            'found' => false,
+            'message' => 'Kein Mitspieler mit diesem Verfikations-Code gefunden'
+        ];
+    }
+    
+    // Search in CSV
+    $found = false;
+    $memberName = '';
+    
+    $f = fopen($verifCsv, 'r');
+    if ($f) {
+        while (($line = fgetcsv($f)) !== false) {
+            if (count($line) >= 2 && trim($line[0]) === $verificationNumber) {
+                $found = true;
+                $memberName = trim($line[1]);
+                break;
+            }
+        }
+        fclose($f);
+    }
+    
+    if ($found) {
+        $message = 'Aktiver Mitspieler: ' . $memberName . ', ' . $verificationNumber;
+        
+        $this->dispatchBrowserEvent('mastore:verification-result', [
+            'found' => true,
+            'message' => $message,
+            'member' => $memberName,
+            'verification' => $verificationNumber
+        ]);
+        
+        return [
+            'found' => true,
+            'message' => $message,
+            'member' => $memberName,
+            'verification' => $verificationNumber
+        ];
+    } else {
+        $this->dispatchBrowserEvent('mastore:verification-result', [
+            'found' => false,
+            'message' => 'Kein Mitspieler mit diesem Verfikations-Code gefunden'
+        ]);
+        
+        return [
+            'found' => false,
+            'message' => 'Kein Mitspieler mit diesem Verfikations-Code gefunden'
+        ];
+    }
+}
+?>
+==
+<section class="section">
+<div class="container">
+<div class="row row-gap">
+<div class="col-40 col-lg-10" style="margin: auto;">
+<hr>
+<h3>Verifizierungsnummer prüfen</h3>
+{{ form_open({ id: 'maVerifyForm' }) }}
+    <label for="verification_number"><b>Verifizierungsnummer:</b></label><br>
+    <input type="text" id="verification_number" name="verification_number" placeholder="T00000" required pattern="T\d{5}" title="Format: T gefolgt von 5 Ziffern (z.B. T12345)"><br><br>
+    <button 
+        type="submit" 
+        id="verifyBtn"
+        data-request="onVerifyMember"
+        data-attach-loading>
+        Mitspieler verifizieren
+    </button>
+    <div id="verifyMessage"></div>
+{{ form_close() }}
+<hr>
+
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+    console.log('Verify form loaded');
+    
+    // Verification result event
+    window.addEventListener('mastore:verification-result', function(event) {
+        console.log('Verification result event received:', event.detail);
+        
+        var found = event.detail.found;
+        var message = event.detail.message || '';
+        
+        var messageHtml = '';
+        
+        if (found) {
+            messageHtml = '<div style="color: green; padding: 15px; background: #158358; border: 1px solid #c3e6cb; border-radius: 4px; margin-top: 15px; font-size: 16px;">' +
+                '<strong>' + message + '</strong></div>';
+        } else {
+            messageHtml = '<div style="color: red; padding: 15px; background: #A80533; border: 1px solid #f5c6cb; border-radius: 4px; margin-top: 15px; font-size: 16px;">' +
+                '<strong>' + message + '</strong></div>';
+        }
+        
+        document.getElementById('verifyMessage').innerHTML = messageHtml;
+    });
+    
+    // AJAX event listeners
+    var verifyBtn = document.getElementById('verifyBtn');
+    
+    verifyBtn.addEventListener('ajaxPromise', function() {
+        console.log('Verify AJAX started');
+        document.getElementById('verifyMessage').innerHTML = '<div style="padding: 10px; color: #666;">Prüfe Verifizierung...</div>';
+    });
+    
+    verifyBtn.addEventListener('ajaxFail', function(event) {
+        console.log('Verify AJAX fail', event.detail);
+        document.getElementById('verifyMessage').innerHTML = 
+            '<div style="color: red; padding: 15px; background: #A80533; border: 1px solid #f5c6cb; border-radius: 4px; margin-top: 15px;">' +
+            '<strong>Fehler:</strong> Ein Fehler ist aufgetreten</div>';
+    });
+});
+</script>
+</div>
+</div>
+</div>
+</section>

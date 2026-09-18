@@ -1,0 +1,22 @@
+url = "/kalender"
+layout = "default"
+title = "Kalender"
+is_hidden = 0
+meta_title = "Der Kalender"
+meta_description = "Aktuelle Spiele und Termine auf einen Blick"
+
+[proEventCalendar]
+eventpage = "calendar/kalender-details"
+style = "jquery_fullcalendar"
+calendar = "all_calendars"
+eurocal = 1
+ical = 1
+==
+<?php
+function onEnd()
+{
+header("Location: http://www.kickerstudio.de/base/de/kalender/?select_venue=city_22");
+exit();
+}
+?>
+==

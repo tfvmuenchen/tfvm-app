@@ -1,0 +1,28 @@
+title = "News"
+url = "/news/:page?/"
+layout = "default"
+meta_title = "Aktuelle Infos live aus unserem Hause"
+is_hidden = 0
+
+[blogPosts]
+pageNumber = "{{ :page }}"
+postsPerPage = 10
+noPostsMessage = "No posts found"
+sortOrder = "published_at desc"
+categoryPage = "news/category"
+postPage = "news/post"
+
+[blogCategories]
+slug = "{{ :slug }}"
+displayEmpty = 1
+categoryPage = "news/category"
+==
+<div class="row 150%">
+            <div class="8u 12u$(medium)">
+            
+            {% partial 'news/newsPostsList' %}
+            </div>
+
+        {% partial 'news/sidebar' %}
+
+        </div>

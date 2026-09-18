@@ -1,0 +1,42 @@
+url = "/kategorie/:slug/:page?/"
+layout = "default"
+title = "News Category"
+is_hidden = 0
+
+[blogPosts]
+pageNumber = "{{ :page }}"
+categoryFilter = ":slug"
+postsPerPage = 10
+noPostsMessage = "No posts found"
+sortOrder = "published_at desc"
+categoryPage = "news/category"
+postPage = "news/post"
+
+[blogCategories]
+slug = "{{ :slug }}"
+displayEmpty = 0
+categoryPage = "news/category"
+==
+<?php
+function onEnd()
+{
+ //   $cname = (string) $this->category->name;
+
+ // if (isset($this['category'])) {
+ //    $this->page->meta_title = $cname;
+ // }
+ // else {
+ //   return $this->controller->run('/404');
+ // }
+}
+?>
+==
+<div class="row 150%">
+            <div class="8u 12u$(medium)">
+            
+            {% partial 'news/newsPostsList' %}
+            </div>
+
+        {% partial 'news/sidebar' %}
+
+        </div>

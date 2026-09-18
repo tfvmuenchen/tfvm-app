@@ -1,0 +1,37 @@
+# CMS runtime (keep theme tracked)
+cms/**
+!cms/themes/
+!cms/themes/tfvm/
+!cms/themes/tfvm/**
+
+cms/themes/tfvm/.git/
+
+# Local CMS runtime and source dumps
+docker/
+docker-compose.yml
+Sources/
+
+# Environment and secrets
+.env
+cms/.env
+cms/auth.json
+**/*credentials*
+*.sql
+
+# Frontend
+node_modules
+web/node_modules
+web/.next
+web/dist
+
+# OS junk and editor temp
+.DS_Store
+Thumbs.db
+Desktop.ini
+*:Zone.Identifier
+*.tmp
+*.temp
+*.swp
+*~
+.idea/
+.vscode/

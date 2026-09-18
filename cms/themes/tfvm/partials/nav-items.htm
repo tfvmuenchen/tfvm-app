@@ -1,0 +1,76 @@
+==
+<?php
+function onStart () {
+
+ $user = BackendAuth::getUser();
+ 
+if ($user) 
+{
+    
+   $this['Gate'] = 'granted';
+   $this['uname'] = $user;
+} 
+else 
+{
+   $this['Gate'] = 'denied';
+}
+
+
+}
+?>
+==
+<li><a href="/">Startseite</a></li>
+             <li><a href="{{'news/news' | page }}">News</a></li>
+             
+            <li>
+                <a href="#">Mannschaften</a>
+                <ul>
+                    <li><a href="{{'team/mitmachen' | page }}">Lust, Liga zu spielen?</a></li>
+                    <li><a href="{{'team/team1' | page }}">TFVM 1</a></li>
+                    <li><a href="{{'team/team2' | page }}">TFVM 2</a></li>
+                    <li><a href="{{'team/team3' | page }}">TFVM 3</a></li>
+                    <li><a href="{{'team/team4' | page }}">TFVM 4</a></li>
+                    <li><a href="{{'team/team5' | page }}">TFVM 5</a></li>
+                </ul>
+            </li>
+            
+            
+             <li>
+                <a href="#">Turniere und Trainings</a>
+                <ul>
+                    <li><a href="{{'turniere-trainings/dyp' | page }}">Doppelturnierserie (DYP)</a></li>
+                    <li><a href="{{'turniere-trainings/kjt' | page }}">Kinder- und Jugendtraining</a></li>
+                </ul>
+            </li>
+            
+            
+            <li><a href="{{'orte/spielstaetten' | page }}">Spielstätten</a></li>
+            
+            
+            
+            <li><a href="{{'media/medien' | page }}">Medien</a></li>
+            
+            
+            
+            <li><a href="#">Verein</a>
+                <ul>
+                    <li><a href="{{'tfvm/mitgliedwerden' | page }}">Mitglied werden</a></li>
+                    <li><a href="{{'tfvm/geschichte' | page }}">Geschichte</a></li>
+                    <li><a href="{{'tfvm/presse' | page }}">Presse</a></li>
+                    <li><a href="{{'tfvm/vereinsrechtliches' | page }}">Vereinsrechtliches</a></li>
+                    <li><a href="{{'dadm/mitglieder-verifizierung' | page }}">Mitglieder Verifikation</a></li>
+                </ul>
+            </li>
+            
+            <li>
+            <a href="http://www.kickerstudio.de/base/de/kalender/?select_venue=city_22">Kickerstudio</a>
+            </li>
+            
+            
+            {% if Gate == 'granted' %}
+            <li><a href="/adm" class="button special">{{uname.login}}</a></li>
+            {% endif %}
+            
+            {% if Gate == 'denied' %}
+            <li><a href="/adm" class="button special">Login</a></li>
+            {% endif %}

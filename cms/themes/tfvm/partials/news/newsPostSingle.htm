@@ -1,0 +1,30 @@
+==
+{% for post in blogPosts.posts %}
+
+  <article class="post" itemscope itemtype="https://schema.org/BlogPosting">
+
+    <h2 class="post-title">
+      <a href="{{ post.url }}" itemprop="url">
+        <span itemprop="headline">{{ post.title }}</span>
+      </a>
+    </h2>
+
+    <p class="post-excerpt" itemprop="description">{{ post.excerpt }}</p>
+
+    <p class="post-info">
+      Veröffentlicht
+       {% if post.categories.count %} unter
+            <span itemprop="keywords">
+              {% for category in post.categories %}
+                  <a href="{{ category.url }}">{{ category.name }}</a>{% if not loop.last %}, {% endif %}
+              {% endfor %}
+            </span>
+        {% endif %}
+      am <time itemprop="datePublished" datetime="{{ post.published_at|date('Y-m-d') }}">{{ post.published_at|date('d M Y') }}</time>
+      von <span itemprop="author"> <a class="post-about-user" href="#">{{ post.user.full_name }}</a></span> &nbsp;// 
+      <script id="dsq-count-scr" src="https://tfvm.disqus.com/count.js" async></script>
+      &nbsp;<a href="{{post.url}}#disqus_thread">Comments</a>
+    </p>
+  </article>
+<hr />
+{% endfor %}

@@ -1,0 +1,630 @@
+url = "/dadm/macp"
+layout = "default"
+title = "Mitglieder Cockpit"
+is_hidden = 1
+meta_title = "Mitglieder Cockpit"
+==
+<?php
+function onGenerateImages()
+{
+    $storeDir = storage_path('/app/media/mastore-2026/images');
+    $verifCsv = storage_path('/app/media/mastore-2026/mastore-2026-verify.csv');
+    $baseImage = themes_path('tfvm/assets/images/ma-base.png');
+    
+    // Get uploaded file
+    $file = Input::file('csvfile');
+    if (!$file) {
+        throw new \ValidationException(['csvfile' => 'Keine CSV-Datei hochgeladen']);
+    }
+    
+    // Use local Arial fonts
+    $fontYellow = themes_path('tfvm/assets/fonts/ARIAL.TTF');
+    $fontVerif = themes_path('tfvm/assets/fonts/ARIALBD.TTF');
+    
+    // Check if base image exists
+    if (!file_exists($baseImage)) {
+        throw new \ApplicationException('Base image nicht gefunden');
+    }
+    
+    // Create output directory
+    if (!is_dir($storeDir)) {
+        if (!mkdir($storeDir, 0775, true) && !is_dir($storeDir)) {
+            throw new \ApplicationException('Ausgabeverzeichnis konnte nicht erstellt werden');
+        }
+    }
+    
+    // Helper function as closure
+    $hex2rgb = function($hex) {
+        $hex = ltrim($hex, '#');
+        if (strlen($hex) === 3) {
+            $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2];
+        }
+        $int = hexdec($hex);
+        return [($int >> 16) & 255, ($int >> 8) & 255, $int & 255];
+    };
+    
+    // Generate verification as closure
+    $generateVerification = function($existing) {
+        do {
+            $num = random_int(0, 99999);
+            $verif = 'T' . str_pad((string)$num, 5, '0', STR_PAD_LEFT);
+        } while (in_array($verif, $existing, true));
+        return $verif;
+    };
+    
+    // Configuration
+    $hexColor = '#1D1616';
+    $xStart = (int) round(107.5) + 6;
+    $textCenterX = $xStart + 59;
+    $topFontSize = 12;
+    $bottomFontSize = 13;
+    $yTop = 90;
+    $verifX = (int) round(27.9);
+    $verifFontSize = 26;
+    $verifHex = '#1D1616';
+    
+    // Load existing verification mappings
+    $verifMap = [];
+    $verifFullData = []; // Store full CSV data keyed by "name|extra"
+    if (file_exists($verifCsv)) {
+        $f = fopen($verifCsv, 'r');
+        if ($f) {
+            while (($csvLine = fgetcsv($f)) !== false) {
+                if (count($csvLine) >= 2) {
+                    $v = trim($csvLine[0] ?? '');
+                    $name = trim($csvLine[1] ?? '');
+                    $extraCol = isset($csvLine[2]) ? trim($csvLine[2]) : '';
+                    if ($v !== '') {
+                        $verifMap[$name] = $v;
+                        // Create a unique key with name and extra column
+                        $uniqueKey = $name . '|' . $extraCol;
+                        $verifFullData[$uniqueKey] = [
+                            'verification' => $v,
+                            'name' => $name,
+                            'extra' => $extraCol
+                        ];
+                    }
+                }
+            }
+            fclose($f);
+        }
+    }
+    
+    // Process CSV
+    $inputHandle = fopen($file->getRealPath(), 'r');
+    if (!$inputHandle) {
+        throw new \ApplicationException('CSV-Datei konnte nicht geöffnet werden');
+    }
+    
+    $rgb = $hex2rgb($hexColor);
+    $processedCount = 0;
+    
+    while (($raw = fgets($inputHandle)) !== false) {
+        $line = trim($raw);
+        if ($line === '') continue;
+        
+        $delimiter = ";";
+        if (strpos($line, ';') === false && strpos($line, ',') !== false) {
+            $delimiter = ',';
+        }
+        $parts = array_map('trim', explode($delimiter, $line));
+        $top = trim($parts[0] ?? '', " \t\n\r\0\x0B\"");
+        $bottom = trim($parts[1] ?? '', " \t\n\r\0\x0B\"");
+        $extra = isset($parts[2]) ? trim($parts[2], " \t\n\r\0\x0B\"") : '';
+        
+        // Check if this exact entry (name + extra) already exists
+        $uniqueKey = $bottom . '|' . $extra;
+        if (array_key_exists($uniqueKey, $verifFullData)) {
+            // Entry already exists with same name and extra column - skip it
+            continue;
+        }
+        
+        // Get or generate verification
+        if (array_key_exists($bottom, $verifMap)) {
+            $verif = $verifMap[$bottom];
+        } else {
+            $verif = $generateVerification(array_values($verifMap));
+            $verifMap[$bottom] = $verif;
+        }
+        
+        // Add to CSV file
+        $fp = fopen($verifCsv, 'a');
+        if ($fp) {
+            if (flock($fp, LOCK_EX)) {
+                // Include extra column if it exists
+                if ($extra !== '') {
+                    fputcsv($fp, [$verif, $bottom, $extra]);
+                } else {
+                    fputcsv($fp, [$verif, $bottom]);
+                }
+                fflush($fp);
+                flock($fp, LOCK_UN);
+            }
+            fclose($fp);
+        }
+        
+        // Update in-memory tracking
+        $verifFullData[$uniqueKey] = [
+            'verification' => $verif,
+            'name' => $bottom,
+            'extra' => $extra
+        ];
+        
+        // Create image
+        $base = imagecreatefrompng($baseImage);
+        if (!$base) continue;
+        
+        $w = imagesx($base);
+        $h = imagesy($base);
+        $img = imagecreatetruecolor($w, $h);
+        imagesavealpha($img, true);
+        $trans = imagecolorallocatealpha($img, 0, 0, 0, 127);
+        imagefill($img, 0, 0, $trans);
+        imagecopy($img, $base, 0, 0, 0, 0, $w, $h);
+        
+        $color = imagecolorallocate($img, $rgb[0], $rgb[1], $rgb[2]);
+        
+        // Helper function to wrap text
+        $wrapText = function($text, $font, $fontSize, $maxWidth) {
+            $words = explode(' ', $text);
+            $lines = [];
+            $currentLine = '';
+            
+            foreach ($words as $word) {
+                $testLine = $currentLine === '' ? $word : $currentLine . ' ' . $word;
+                $bbox = imagettfbbox($fontSize, 0, $font, $testLine);
+                $testWidth = abs($bbox[2] - $bbox[0]);
+                
+                if ($testWidth <= $maxWidth) {
+                    $currentLine = $testLine;
+                } else {
+                    if ($currentLine !== '') {
+                        $lines[] = $currentLine;
+                    }
+                    $currentLine = $word;
+                }
+            }
+            
+            if ($currentLine !== '') {
+                $lines[] = $currentLine;
+            }
+            
+            return $lines;
+        };
+        
+        // Draw yellow text with word wrapping
+        $maxTextWidth = 180; // Maximum width for text before wrapping
+        $topY = $yTop + 44;
+        $lineSpacing = 6;
+        
+        $currentY = $topY;
+        
+        if ($top !== '') {
+            $topLines = $wrapText($top, $fontYellow, $topFontSize, $maxTextWidth);
+            foreach ($topLines as $line) {
+                $bbox = imagettfbbox($topFontSize, 0, $fontYellow, $line);
+                $textWidth = abs($bbox[2] - $bbox[0]);
+                $drawX = (int)($textCenterX - ($textWidth / 2));
+                imagettftext($img, $topFontSize, 0, $drawX, $currentY, $color, $fontYellow, $line);
+                $currentY += $topFontSize + $lineSpacing;
+            }
+            // Add extra 2px space between top and bottom text sections
+            $currentY += 2;
+        }
+        
+        if ($bottom !== '') {
+            $bottomLines = $wrapText($bottom, $fontYellow, $bottomFontSize, $maxTextWidth);
+            foreach ($bottomLines as $line) {
+                $bbox = imagettfbbox($bottomFontSize, 0, $fontYellow, $line);
+                $textWidth = abs($bbox[2] - $bbox[0]);
+                $drawX = (int)($textCenterX - ($textWidth / 2));
+                imagettftext($img, $bottomFontSize, 0, $drawX, $currentY, $color, $fontYellow, $line);
+                $currentY += $bottomFontSize + $lineSpacing;
+            }
+        }
+        
+        // Draw verification
+        $verifRgb = $hex2rgb($verifHex);
+        $verifColorAlloc = imagecolorallocate($img, $verifRgb[0], $verifRgb[1], $verifRgb[2]);
+        $vchars = preg_split('//u', $verif, -1, PREG_SPLIT_NO_EMPTY);
+        $charAdvance = $verifFontSize;
+        $vSpacing = 15;
+        
+        // Detect yellow column
+        $detectLeft = 0;
+        $detectRight = (int) min((int)($w * 0.35), 220);
+        $yellowRgb = $hex2rgb($hexColor);
+        $colCounts = [];
+        for ($cx = $detectLeft; $cx <= $detectRight; $cx++) {
+            $count = 0;
+            for ($cy = 0; $cy < $h; $cy += 2) {
+                $rgbPx = imagecolorat($base, $cx, $cy);
+                $r = ($rgbPx >> 16) & 0xFF;
+                $g = ($rgbPx >> 8) & 0xFF;
+                $b = $rgbPx & 0xFF;
+                $dist = abs($r - $yellowRgb[0]) + abs($g - $yellowRgb[1]) + abs($b - $yellowRgb[2]);
+                if ($dist < 120) $count++;
+            }
+            $colCounts[$cx] = $count;
+        }
+        
+        $maxCount = max($colCounts);
+        $threshold = max(1, (int)($maxCount * 0.35));
+        $minX = null; $maxX = null;
+        foreach ($colCounts as $cx => $c) {
+            if ($c >= $threshold) {
+                if ($minX === null) $minX = $cx;
+                $maxX = $cx;
+            }
+        }
+        
+        if ($minX === null) {
+            $colCenter = max(8, $verifX + 8);
+        } else {
+            $colCenter = (int)(($minX + $maxX) / 2);
+        }
+        $colCenter += -110;
+        if ($colCenter < 0) $colCenter = 0;
+        if ($colCenter > $w - 1) $colCenter = $w - 1;
+        
+        $totalHeight = (count($vchars) - 1) * ($charAdvance + $vSpacing);
+        $startY = (int)(($h - $totalHeight) / 2) + $verifFontSize - 9;
+        
+        $totalWidth = 0;
+        foreach ($vchars as $ch) {
+            $bbox = imagettfbbox($verifFontSize, 0, $fontVerif, $ch);
+            $totalWidth += abs($bbox[2] - $bbox[0]);
+        }
+        $avgCharWidth = $totalWidth / count($vchars);
+        $centerX = (int)($colCenter - ($avgCharWidth / 2));
+        
+        foreach ($vchars as $ch) {
+            $drawX = $centerX;
+            if ($drawX < 0) $drawX = 0;
+            if ($drawX + $avgCharWidth > $w) $drawX = (int)($w - $avgCharWidth);
+            imagettftext($img, $verifFontSize, 0, $drawX - 1, $startY, $verifColorAlloc, $fontVerif, $ch);
+            imagettftext($img, $verifFontSize, 0, $drawX, $startY, $verifColorAlloc, $fontVerif, $ch);
+            imagettftext($img, $verifFontSize, 0, $drawX + 1, $startY, $verifColorAlloc, $fontVerif, $ch);
+            $startY += $charAdvance + $vSpacing;
+        }
+        
+        $outPath = $storeDir . DIRECTORY_SEPARATOR . $verif . '.png';
+        imagepng($img, $outPath);
+        imagedestroy($img);
+        imagedestroy($base);
+        
+        $processedCount++;
+    }
+    
+    fclose($inputHandle);
+    
+    $this->dispatchBrowserEvent('mastore:generation-complete', [
+        'count' => $processedCount,
+        'directory' => basename($storeDir)
+    ]);
+    
+    return [
+        'success' => true,
+        'count' => $processedCount,
+        'directory' => basename($storeDir)
+    ];
+}
+
+function onDeleteImage()
+{
+    $storeDir = storage_path('/app/media/mastore-2026/images');
+    $verifCsv = storage_path('/app/media/mastore-2026/mastore-2026-verify.csv');
+    
+    // Get verification number from input
+    $verificationNumber = post('verification_number');
+    
+    if (!$verificationNumber) {
+        throw new \ValidationException(['verification_number' => 'Bitte geben Sie eine Verifizierungsnummer ein']);
+    }
+    
+    // Trim and validate format
+    $verificationNumber = trim($verificationNumber);
+    
+    // Check if CSV file exists
+    if (!file_exists($verifCsv)) {
+        throw new \ApplicationException('Verifizierungsdatei nicht gefunden');
+    }
+    
+    // Read all lines from CSV
+    $lines = [];
+    $found = false;
+    $memberName = '';
+    
+    $f = fopen($verifCsv, 'r');
+    if ($f) {
+        while (($line = fgetcsv($f)) !== false) {
+            if (count($line) >= 2 && trim($line[0]) === $verificationNumber) {
+                $found = true;
+                $memberName = trim($line[1]);
+                // Skip this line (don't add to $lines)
+            } else {
+                $lines[] = $line;
+            }
+        }
+        fclose($f);
+    }
+    
+    if (!$found) {
+        throw new \ApplicationException('Verifizierungsnummer "' . $verificationNumber . '" nicht gefunden');
+    }
+    
+    // Write back the CSV without the deleted line
+    $f = fopen($verifCsv, 'w');
+    if ($f) {
+        if (flock($f, LOCK_EX)) {
+            foreach ($lines as $line) {
+                fputcsv($f, $line);
+            }
+            fflush($f);
+            flock($f, LOCK_UN);
+        }
+        fclose($f);
+    }
+    
+    // Delete the corresponding PNG file
+    $imagePath = $storeDir . '/' . $verificationNumber . '.png';
+    $imageDeleted = false;
+    
+    if (file_exists($imagePath)) {
+        if (!unlink($imagePath)) {
+            throw new \ApplicationException('Bilddatei konnte nicht gelöscht werden: ' . $imagePath);
+        }
+        $imageDeleted = true;
+    }
+    
+    $this->dispatchBrowserEvent('mastore:deletion-complete', [
+        'verification' => $verificationNumber,
+        'member' => $memberName,
+        'imageDeleted' => $imageDeleted
+    ]);
+    
+ 
+   return [
+        'success' => true,
+        'verification' => $verificationNumber,
+        'member' => $memberName,
+        'imageDeleted' => $imageDeleted
+    ];
+}
+
+function onListMembers()
+{
+    $verifCsv = storage_path('/app/media/mastore-2026/mastore-2026-verify.csv');
+    
+    // Check if CSV file exists
+    if (!file_exists($verifCsv)) {
+        $this->dispatchBrowserEvent('mastore:members-list', [
+            'members' => [],
+            'count' => 0
+        ]);
+        
+        return [
+            'members' => [],
+            'count' => 0
+        ];
+    }
+    
+    // Read all members
+    $members = [];
+    $f = fopen($verifCsv, 'r');
+    if ($f) {
+        while (($line = fgetcsv($f)) !== false) {
+            if (count($line) >= 2) {
+                $verification = trim($line[0] ?? '');
+                $name = trim($line[1] ?? '');
+                $extra = isset($line[2]) ? trim($line[2]) : '';
+                
+                if ($verification !== '' && $name !== '') {
+                    $members[] = [
+                        'verification' => $verification,
+                        'name' => $name,
+                        'extra' => $extra,
+                        'imageUrl' => 'https://www.tischfussballvereinigung.de/storage/app/media/mastore-2026/images/' . $verification . '.png'
+                    ];
+                }
+            }
+        }
+        fclose($f);
+    }
+    
+    $this->dispatchBrowserEvent('mastore:members-list', [
+        'members' => $members,
+        'count' => count($members)
+    ]);
+    
+    return [
+        'members' => $members,
+        'count' => count($members)
+    ];
+}
+?>
+==
+<section class="section">
+<div class="container">
+<p>Diese Seite dient der Verwaltung & Generierung von Mitgliederausweisen. <br>Sie ist nur als Admin zugänglich.</p>
+<div class="row row-gap">
+<div class="col-40 col-lg-3" style="padding-right: 20px;">
+<hr>
+<h3>Ausweise generieren</h3>
+{{ form_open({ id: 'maGeneratorForm', files: true }) }}
+    <label for="csvfile"><b>Mitglieder Liste:</b></label><br>
+    <input type="file" id="csvfile" name="csvfile" required><br><br>
+    <button 
+        type="submit" 
+        id="submitBtn"
+        data-request="onGenerateImages" 
+        data-request-files="true"
+        data-attach-loading>
+        Mitgliederausweise generieren.
+    </button>
+    <div id="responseMessage"></div>
+{{ form_close() }}
+<hr>
+</div>
+
+<div class="col-40 col-lg-3" style="padding-left: 20px; padding-right: 20px;">
+<hr>
+<h3>Ausweis löschen</h3>
+{{ form_open({ id: 'maDeleteForm' }) }}
+    <label for="verification_number"><b>Verifizierungsnummer:</b></label><br>
+    <input type="text" id="verification_number" name="verification_number" placeholder="T00000" required pattern="T\d{5}" title="Format: T gefolgt von 5 Ziffern (z.B. T12345)"><br><br>
+    <button 
+        type="submit" 
+        id="deleteBtn"
+        data-request="onDeleteImage"
+        data-attach-loading>
+        Ausweis löschen
+    </button>
+    <div id="deleteMessage"></div>
+{{ form_close() }}
+<hr>
+</div>
+
+<div class="col-40 col-lg-4" style="padding-left: 20px;">
+<hr>
+<h3>Mitgliederliste anzeigen</h3>
+<button 
+    type="button" 
+    id="listBtn"
+    data-request="onListMembers"
+    data-attach-loading>
+    Alle Mitglieder anzeigen
+</button>
+<div id="membersList" style="margin-top: 20px;"></div>
+<hr>
+</div>
+</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+    console.log('Form loaded');
+    
+    // Generation complete event
+    window.addEventListener('mastore:generation-complete', function(event) {
+        console.log('Generation complete event received:', event.detail);
+        
+        var count = event.detail.count || 0;
+        var directory = event.detail.directory || 'mastore-2026';
+        
+        document.getElementById('responseMessage').innerHTML = 
+            '<div style="color: #1D1616; padding: 10px; background: #158358; border: 1px solid #c3e6cb; border-radius: 4px; margin-top: 15px;">' +
+            'Complete: ' + count + ' Mitgliederausweise wurden generiert.<br>';
+        
+        document.getElementById('csvfile').value = '';
+    });
+    
+    // Deletion complete event
+    window.addEventListener('mastore:deletion-complete', function(event) {
+        console.log('Deletion complete event received:', event.detail);
+        
+        var verification = event.detail.verification || '';
+        var member = event.detail.member || '';
+        var imageDeleted = event.detail.imageDeleted;
+        
+        var message = '<div style="color: #1D1616; padding: 10px; background: #158358; border: 1px solid #c3e6cb; border-radius: 4px; margin-top: 15px;">' +
+            'Complete: <strong>' + verification + '</strong> wurde gelöscht. <br> (' + member + ') ';
+        
+        if (imageDeleted) {
+            message += '<br>Ausweisdatei wurde entfernt.';
+        } else {
+            message += '<br>Ausweisdatei wurde nicht gefunden.';
+        }
+        
+        message += '</div>';
+        
+        document.getElementById('deleteMessage').innerHTML = message;
+        document.getElementById('verification_number').value = '';
+    });
+    
+    // AJAX event listeners for generation form
+    var submitBtn = document.getElementById('submitBtn');
+    
+    submitBtn.addEventListener('ajaxPromise', function() {
+        console.log('AJAX started');
+        document.getElementById('responseMessage').innerHTML = '<div style="padding: 10px; color: #666;">Verarbeite...</div>';
+    });
+    
+    submitBtn.addEventListener('ajaxFail', function(event) {
+        console.log('AJAX fail', event.detail);
+        document.getElementById('responseMessage').innerHTML = 
+            '<div style="color: red; padding: 10px; background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 4px; margin-top: 15px;">' +
+            '<strong>Fehler:</strong> Ein Fehler ist aufgetreten</div>';
+    });
+    
+    // AJAX event listeners for deletion form
+    var deleteBtn = document.getElementById('deleteBtn');
+    
+    deleteBtn.addEventListener('ajaxPromise', function() {
+        console.log('Delete AJAX started');
+        document.getElementById('deleteMessage').innerHTML = '<div style="padding: 10px; color: #666;">Lösche...</div>';
+    });
+    
+    deleteBtn.addEventListener('ajaxFail', function(event) {
+        console.log('Delete AJAX fail', event.detail);
+        var errorMsg = event.detail.responseText || 'Ein Fehler ist aufgetreten';
+        document.getElementById('deleteMessage').innerHTML = 
+            '<div style="color: red; padding: 10px; background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 4px; margin-top: 15px;">' +
+            '<strong>Fehler:</strong> ' + errorMsg + '</div>';
+    });
+    
+    // Members list event
+    window.addEventListener('mastore:members-list', function(event) {
+        console.log('Members list event received:', event.detail);
+        
+        var members = event.detail.members || [];
+        var count = event.detail.count || 0;
+        
+        var html = '';
+        
+        if (count === 0) {
+            html = '<div style="padding: 10px; color: #dee2e6;">Keine Mitglieder gefunden.</div>';
+        } else {
+            html = '<div style="padding: 15px; border: 1px solid #dee2e6; border-radius: 4px;">';
+            html += '<strong>' + count + ' Mitgliede(r) gefunden:</strong><br><br>';
+            html += '<table style="width: 100%; border-collapse: collapse;">';
+            html += '<thead><tr>';
+            html += '<th style="padding: 8px; text-align: left; border: 1px solid #dee2e6; color: #F7EC2E;">Mitgliedsausweis</th>';
+            html += '<th style="padding: 8px; text-align: left; border: 1px solid #dee2e6; color: #F7EC2E;">Name</th>';
+            html += '<th style="padding: 8px; text-align: left; border: 1px solid #dee2e6; color: #F7EC2E;">Mail</th>';
+            html += '</tr></thead><tbody>';
+            
+            for (var i = 0; i < members.length; i++) {
+                var member = members[i];
+                html += '<tr>';
+                html += '<td style="padding: 8px; border: 1px solid #dee2e6;"><a href="' + member.imageUrl + '" target="_blank" style="color: #007bff; text-decoration: none;">' + member.verification + '</a></td>';
+                html += '<td style="padding: 8px; border: 1px solid #dee2e6; color: #dee2e6;">' + member.name + '</td>';
+                html += '<td style="padding: 8px; border: 1px solid #dee2e6; color: #dee2e6;">' + (member.extra || '-') + '</td>';
+                html += '</tr>';
+            }
+            
+            html += '</tbody></table></div>';
+        }
+        
+        document.getElementById('membersList').innerHTML = html;
+    });
+    
+    // AJAX event listeners for list button
+    var listBtn = document.getElementById('listBtn');
+    
+    listBtn.addEventListener('ajaxPromise', function() {
+        console.log('List AJAX started');
+        document.getElementById('membersList').innerHTML = '<div style="padding: 10px; color: #666;">Lade Mitgliederliste...</div>';
+    });
+    
+    listBtn.addEventListener('ajaxFail', function(event) {
+        console.log('List AJAX fail', event.detail);
+        document.getElementById('membersList').innerHTML = 
+            '<div style="color: red; padding: 10px; background: #000000; border: 1px solid #f5c6cb; border-radius: 4px;">' +
+            '<strong>Fehler:</strong> Mitgliederliste konnte nicht geladen werden</div>';
+    });
+});
+</script>
+</div>
+</div>
+</div>
+</section>
