@@ -8,16 +8,19 @@ cms/**
 !cms/plugins/tfvm/**
 !cms/bootstrap/
 !cms/bootstrap/app.php
+!cms/config/
+!cms/config/**
 
 cms/themes/tfvm/.git/
 
-# Local CMS runtime and source dumps
-docker/
-docker-compose.yml
+# Local CMS dumps and source trees
+docker/php/local.env
+docker/mysql/dumps/
 Sources/
 
 # Environment and secrets
 .env
+**/.env.local
 cms/.env
 cms/auth.json
 **/*credentials*
@@ -27,8 +30,12 @@ cms/auth.json
 node_modules
 web/node_modules
 web/.next
-web/dist
 web/pnpm-debug.log*
+web2/node_modules
+web2/dist
+web2/pnpm-debug.log*
+.pnpm-store
+**/.pnpm-store
 
 # OS junk and editor temp
 .DS_Store

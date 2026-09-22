@@ -1,5 +1,6 @@
 <?php namespace Tfvm\Api\Classes;
 
+use Illuminate\Support\Str;
 use RainLab\Blog\Models\Post;
 
 class PostTransformer
@@ -10,7 +11,7 @@ class PostTransformer
             'id' => $post->id,
             'title' => $post->title,
             'slug' => $post->slug,
-            'excerpt' => $post->excerpt ?: $post->summary,
+            'excerpt' => $this->excerpt($post),
             'published_at' => optional($post->published_at)?->toIso8601String(),
             'updated_at' => optional($post->updated_at)?->toIso8601String(),
             'author' => $this->author($post),
@@ -22,9 +23,35 @@ class PostTransformer
     public function detail(Post $post): array
     {
         return array_merge($this->listItem($post), [
+            'content' => $post->content,
             'content_html' => $post->content_html,
             'featured_images' => $this->featuredImages($post),
         ]);
+    }
+
+    /**
+     * A manual excerpt is kept as the editor wrote it. Without one, "summary"
+     * falls back to a slice of content_html, so the markup has to be removed
+     * and the arbitrary cut replaced by a word boundary.
+     */
+    protected function excerpt(Post $post): ?string
+    {
+        if ($manual = $this->plainText($post->excerpt)) {
+            return $manual;
+        }
+
+        $generated = $this->plainText($post->summary);
+
+        return $generated ? Str::words($generated, 40, ' …') : null;
+    }
+
+    protected function plainText(?string $value): ?string
+    {
+        $withoutTags = preg_replace('/<[^>]*>/u', ' ', (string) $value);
+        $decoded = html_entity_decode($withoutTags, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $normalized = trim(preg_replace('/\s+/u', ' ', $decoded));
+
+        return $normalized !== '' ? $normalized : null;
     }
 
     protected function author(Post $post): ?array
@@ -53,7 +80,7 @@ class PostTransformer
     {
         return $post->featured_images->map(function ($image) {
             return [
-                'url' => $image->getPath(),
+                'url' => UrlPath::relative($image->getPath()),
                 'title' => $image->title,
                 'description' => $image->description,
             ];

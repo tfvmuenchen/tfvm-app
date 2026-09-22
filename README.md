@@ -1,7 +1,74 @@
 # TFVM App
 
-Independent Next.js frontend for the Tischfussballvereinigung München website.
+Independent Next.js frontend for the Tischfussballvereinigung München website, with October CMS as a headless backend.
 
-The October CMS theme in `cms/themes/tfvm` is kept as the reference for pages, layout, and styling. The new frontend lives in `web/`.
+The October CMS theme in `cms/themes/tfvm` is the reference for pages, layout, and styling. The public frontend is the Next.js App Router app in `web/`. The previous Vite client is archived in `web2/` as read-only reference; it has no Docker service and is not maintained.
 
-October CMS core, Docker, and database dumps stay local and are not versioned here.
+Edit the repo on your own machine. `node_modules` is installed locally and stays out of git. Docker runs MariaDB, October, and the production Next.js server.
+
+## Requirements
+
+On this machine, work inside Ubuntu (WSL). Node 22 and pnpm 9.15.3 come from nvm there. Open the project from a WSL terminal (`cursor .`) so the editor uses the Linux path.
+
+Check the project out on a Linux filesystem and run Compose from the project root. On Windows that means the WSL filesystem (for example `/home/<user>/Development/Projects/TFVM App`), with Compose started from inside WSL.
+
+Do not run Compose or `pnpm` from a Windows drive letter that maps to WSL. Docker Desktop cannot translate `u:\...` style paths and silently mounts empty directories instead of `cms/`, which leaves October serving 404s. Next's compiler also fails on that share.
+
+## First run
+
+```bash
+cp .env.example .env
+```
+
+Then place the two files that stay local and unversioned:
+
+- `docker/php/local.env` — October environment, mounted over `/var/www/html/.env`
+- `docker/mysql/dumps/dbexport.sql` — imported on the first database start
+
+Note that `cms/.env` on disk is ignored at runtime; the Compose mount takes precedence.
+
+## Development
+
+From the WSL project root, start MariaDB and October:
+
+```bash
+docker compose up
+```
+
+phpMyAdmin is optional:
+
+```bash
+docker compose --profile dev up
+```
+
+In another terminal, install frontend dependencies and start the Next.js dev server. `node_modules` is created on disk and gitignored. Each machine installs its own.
+
+```bash
+cp web/.env.local.example web/.env.local
+pnpm --dir web install
+pnpm --dir web dev
+```
+
+- Public site: http://localhost:3000
+- October CMS and admin: http://localhost:8080 (`/adm`)
+- phpMyAdmin: http://localhost:8081
+
+`web/.env.local` sets `CMS_ORIGIN=http://localhost:8080` so the dev server can reach October on the host. For October commands, use `docker compose exec cms php artisan <command>`.
+
+## Production-like run
+
+Stop `pnpm dev` first. Both servers use port 3000.
+
+```bash
+docker compose --profile prod up --build
+```
+
+The image installs dependencies and builds Next inside Linux, then serves the standalone server. It does not use the `node_modules` folder on your machine. Compose sets `CMS_ORIGIN=http://cms` for that container.
+
+Without a profile, `docker compose up` starts only the database and October.
+
+## Routing
+
+Next.js is the public origin and rewrites `/api`, `/adm`, `/dynamic`, `/public`, and `/storage` to October, so the browser only ever sees one host. Server Components fetch the posts API through `CMS_ORIGIN`: `http://localhost:8080` during `pnpm dev`, and `http://cms` in the production container.
+
+Article URLs are `/news/[slug]`. `/story/:slug` and `/results/:slug` send a permanent redirect (HTTP 301) to `/news/:slug`.
