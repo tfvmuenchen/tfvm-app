@@ -1,0 +1,12 @@
+# cms/** is gitignored to keep the repo small, but the October core and the
+# third-party plugins are needed as read-only reference. Re-expose them here so
+# search tools can see them; vendor, runtime and dumps stay hidden.
+!cms/modules/
+!cms/plugins/
+
+# Large or generated trees that should stay out of search.
+cms/vendor/
+cms/storage/
+cms/dynamic/
+cms/public/
+docker/mysql/dumps/

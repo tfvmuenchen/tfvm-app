@@ -1,0 +1,145 @@
+# CMS endpoints
+
+JSON API that the React frontends consume from October CMS.
+
+Source: plugin `cms/plugins/tfvm/api`.
+
+- **Routes:** `cms/plugins/tfvm/api/routes.php`
+- **Controller:** `cms/plugins/tfvm/api/http/controllers/PostsController.php`
+- **Response shapes:** `cms/plugins/tfvm/api/classes/PostTransformer.php`
+- **Client:** `web/lib/cms.ts` (server-side), `web2/src/api/posts.ts` (browser)
+
+All responses are `application/json`. All URLs inside a payload are root-relative
+(`UrlPath::relative`), so the frontend resolves them against its own origin instead of
+the internal container host.
+
+## Origins
+
+| Context | Base URL |
+|---|---|
+| Browser (via Next.js rewrite `/api/:path*`) | same origin as the frontend |
+| Frontend server → CMS, Docker | `http://cms` (`CMS_ORIGIN`) |
+| Frontend server → CMS, local dev | `http://localhost:8080` (default in `web/lib/cms.ts`) |
+
+Rate limit: **60 requests per minute per IP** (`throttle:tfvm-api`, defined in
+`cms/plugins/tfvm/api/Plugin.php`). Exceeding it returns `429`.
+
+## Endpoints
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/v1/posts` | Paginated list of published blog posts |
+| `GET` | `/api/v1/posts/{slug}` | Single published blog post incl. content |
+
+Both endpoints serve **RainLab.Blog posts only**. Theme pages under
+`cms/themes/tfvm/pages/` are not exposed — see `docs/sitemap.md` for those.
+
+### `GET /api/v1/posts`
+
+Published posts, sorted by `published_at desc`.
+
+| Query param | Type | Default | Notes |
+|---|---|---|---|
+| `page` | integer | `1` | Values below 1 are clamped to 1 |
+| `per_page` | integer | `10` | Clamped to the range 1–50 |
+
+```json
+{
+  "data": [
+    {
+      "id": 42,
+      "title": "TFVM 1 gewinnt das Heimspiel",
+      "slug": "tfvm-1-gewinnt-das-heimspiel",
+      "excerpt": "Kurzfassung …",
+      "published_at": "2026-09-20T18:30:00+02:00",
+      "updated_at": "2026-09-21T09:00:00+02:00",
+      "author": { "name": "Max Mustermann" },
+      "categories": [{ "id": 3, "name": "Liga", "slug": "liga" }],
+      "featured_image": {
+        "url": "/storage/app/uploads/public/abc/def/spiel.jpg",
+        "title": null,
+        "description": null
+      }
+    }
+  ],
+  "links": {
+    "first": "/api/v1/posts?page=1",
+    "last": "/api/v1/posts?page=7",
+    "prev": null,
+    "next": "/api/v1/posts?page=2"
+  },
+  "meta": {
+    "path": "/api/v1/posts",
+    "per_page": 10,
+    "total": 65,
+    "current_page": 1,
+    "last_page": 7,
+    "from": 1,
+    "to": 10
+  }
+}
+```
+
+`links.prev` and `links.next` are `null` at the first and last page. `meta.from` and
+`meta.to` are `null` when the page is empty. A page beyond `last_page` returns an empty
+`data` array with `200`, not a `404`.
+
+### `GET /api/v1/posts/{slug}`
+
+The slug must be URL-encoded by the caller. Returns the list-item fields plus the post body.
+
+```json
+{
+  "data": {
+    "id": 42,
+    "title": "TFVM 1 gewinnt das Heimspiel",
+    "slug": "tfvm-1-gewinnt-das-heimspiel",
+    "excerpt": "Kurzfassung …",
+    "published_at": "2026-09-20T18:30:00+02:00",
+    "updated_at": "2026-09-21T09:00:00+02:00",
+    "author": { "name": "Max Mustermann" },
+    "categories": [{ "id": 3, "name": "Liga", "slug": "liga" }],
+    "featured_image": { "url": "/storage/…", "title": null, "description": null },
+    "content": "Markdown/HTML wie im Backend eingegeben",
+    "content_html": "<p>Gerendertes HTML</p>",
+    "featured_images": [
+      { "url": "/storage/…", "title": null, "description": null }
+    ]
+  }
+}
+```
+
+Unknown or unpublished slug:
+
+```json
+{ "message": "Post not found" }
+```
+
+with status `404`. The frontend maps this to its own not-found page via `isNotFound()` in
+`web/lib/cms.ts`.
+
+## Object shapes
+
+Mirrored in TypeScript in `web/types/post.ts` and `web2/src/types/post.ts`.
+
+| Object | Fields |
+|---|---|
+| `author` | `name` — full name, falling back to the backend login. `null` when no user is attached |
+| `category` | `id`, `name`, `slug` |
+| `featured_image` | `url` (root-relative), `title`, `description` — the latter two may be `null` |
+| `excerpt` | Manual excerpt if the editor wrote one, otherwise the first 40 words of the content with tags stripped. `null` when both are empty |
+
+`featured_image` is the first entry of `featured_images`, or `null` when the post has no
+images. Timestamps are ISO 8601 with offset, or `null`.
+
+## Non-API paths proxied to the CMS
+
+Not part of the JSON API, but served by October through the Next.js rewrites in
+`web/next.config.ts`. Needed so that asset URLs in API payloads resolve.
+
+| Path | Purpose |
+|---|---|
+| `/storage/:path*` | Uploaded media referenced by `featured_image.url` |
+| `/adm`, `/adm/:path*` | October backend |
+| `/dynamic/:path*` | October combined assets |
+| `/public/:path*` | Theme assets |
