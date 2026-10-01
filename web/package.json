@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start --port 3000",
     "startProd": "docker compose up",
-    "endProd": "docker compose down"
+    "endProd": "docker compose down",
+    "typeCheck": "exec tsc --noEmit"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
