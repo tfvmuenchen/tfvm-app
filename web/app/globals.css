@@ -8,6 +8,7 @@
 
 @theme {
   --color-brand: #F7EC2E;
+  --color-brand-background: oklch(21% 0.034 264.665);
   --width-text: 60ch;
   --font-brand: var(--font-montserrat),
     ui-sans-serif,

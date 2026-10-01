@@ -1,13 +1,13 @@
 import { formatDate } from "@/lib/formatDate";
 import { PostListItem } from "@/types/post";
 
-type ListFooterNewsProps = Readonly<{
+type NewsMetaProps = Readonly<{
   post: PostListItem
 }>
 
-export function ListFooterNews({ post }: ListFooterNewsProps) {
+export function NewsMeta({ post }: NewsMetaProps) {
   return (
-    <footer className="text-sm text-muted-foreground">
+    <footer className="text-md text-muted-foreground">
       {post.published_at ? (
         <time dateTime={post.published_at}>
           {formatDate(post.published_at)}

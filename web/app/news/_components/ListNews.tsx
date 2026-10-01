@@ -3,7 +3,8 @@ import { use } from "react";
 import { PaginationNews } from "./PaginationNews";
 import Link from "next/link";
 import clsx from "clsx";
-import { ListFooterNews } from "./ListFooterNews";
+import { NewsMeta } from "./NewsMeta";
+import { Card } from "@/components/layout/card/Card";
 
 type ListNewsProps = Readonly<{
   result: (page?: number, perPage?: number) => Promise<Paginated<PostListItem>>;
@@ -13,26 +14,26 @@ type ListNewsProps = Readonly<{
 export function ListNews({ result, page }: ListNewsProps) {
   const news = use(result(page))
   return (
-    <div className="grow">
+    <div>
       <ul className="post-list">
         {news.data.map((post) => {
           return (
-            <li key={post.id} className={clsx(
-              'p-8',
-              'my-5',
-              'rounded-4xl',
-              'bg-gray-900',
-            )}>
-              <article className="w-text">
-                <h2>
+            <li key={post.id}>
+              <Card as="article" className="mx-auto">
+                <h2 className={clsx(
+                  'font-brand',
+                  'text-brand',
+                  'text-2xl',
+                  'mb-8',
+                )}>
                   <Link href={`/news/${post.slug}`}>{post.title}</Link>
                 </h2>
 
-                {post.excerpt ? <p>{post.excerpt}</p> : null}
+                {post.excerpt ? <p className="mb-4 w-text text-xl">{post.excerpt}</p> : null}
 
-                <ListFooterNews post={post} />
+                <NewsMeta post={post} />
 
-              </article>
+              </Card>
             </li>
           )
         })}
