@@ -29,14 +29,13 @@ export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
       </section>
     )
   }
-  console.log('post', post)
+
   return (
     <>
       <BasicLayout>
         <nav>
           <Link href="/news">← Zurück zu den News</Link>
         </nav>
-
       </BasicLayout>
 
       <ColsLayout>

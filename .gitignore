@@ -25,6 +25,10 @@ cms/.env
 cms/auth.json
 **/*credentials*
 *.sql
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Frontend
 node_modules

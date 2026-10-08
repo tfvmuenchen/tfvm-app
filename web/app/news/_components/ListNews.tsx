@@ -15,7 +15,7 @@ export function ListNews({ result, page }: ListNewsProps) {
   const news = use(result(page))
   return (
     <div>
-      <ul className="post-list">
+      <ul>
         {news.data.map((post) => {
           return (
             <li key={post.id}>
@@ -29,7 +29,7 @@ export function ListNews({ result, page }: ListNewsProps) {
                   <Link href={`/news/${post.slug}`}>{post.title}</Link>
                 </h2>
 
-                {post.excerpt ? <p className="mb-4 w-text text-xl">{post.excerpt}</p> : null}
+                {post.excerpt ? <p className="mb-4 lg:w-text text-xl">{post.excerpt}</p> : null}
 
                 <NewsMeta post={post} />
 

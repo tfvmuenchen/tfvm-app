@@ -11,7 +11,7 @@ export function ColsLayout({ children, className: css }: ColsLayoutProps) {
     <BasicLayout className={clsx(
       'grid',
       'grid-cols-1',
-      'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]',
+      'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]',
       'mb-8',
       'gap-24',
       css
@@ -22,15 +22,15 @@ export function ColsLayout({ children, className: css }: ColsLayoutProps) {
 }
 export function BasicLayout({ children, className: css }: ColsLayoutProps) {
   return (
-    <ScrollbarLayout>
-      <div className={clsx(
-        'lg:w-7xl',
-        'mx-auto',
-        css
-      )}>
-        {children}
-      </div>
-    </ScrollbarLayout>
+    <div className={clsx(
+      'max-w-full',
+      'lg:w-7xl',
+      'mx-auto',
+      'px-8 md:px-10',
+      css
+    )}>
+      {children}
+    </div>
   );
 }
 

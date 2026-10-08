@@ -1,0 +1,95 @@
+# Learnings
+
+Append-only record of things that were checked rather than assumed, so later work does
+not rediscover them. Each entry says how it was verified. Keep assumptions out of this
+file, or label them clearly.
+
+This file lives in the repo on purpose. Cursor plan files are stored per workspace and
+are lost when the workspace path changes, which already happened once.
+
+## 2026-10-02 — Live host does not run this repo's Docker image
+
+`Sources/documents-export-2026-09-15/docker-compose.yml` shows the live site running the
+prebuilt image `registry.nethavn.com/nethavn-we:latest`, with
+`/data/docker/persistent/nhsites-ext-prod/tfvm-dev.nhworld.net` bind-mounted to
+`/var/www`. Local Compose builds `docker/php/Dockerfile` instead and mounts `./cms` to
+`/var/www/html`.
+
+Anything added to `docker/php/Dockerfile`, including a startup script, therefore only
+affects local development. Steps that have to run in both places belong in the
+`tfvm.api` plugin as an artisan command, or get run by hand.
+
+Verified by reading the exported Compose file.
+
+## 2026-10-02 — SSH lands inside the CMS container
+
+The `tfvm-dev` entry in `~/.ssh/config` connects to the container, not to the Docker
+host. Host, port and user are deliberately not recorded here; the port is non-standard.
+The session starts as `www-data` (uid 82) in `/var/www/html` on Alpine with BusyBox, so
+do not rely on GNU flag behaviour such as `cp -rn`. There is no `docker` command.
+
+A `ForceCommand` wrapper discards commands passed as arguments. `ssh tfvm-dev 'hostname'`
+fails with `the input device is not a TTY`, and adding `-t` opens an interactive shell
+that ignores the argument. Drive it by piping instead:
+
+```bash
+printf 'hostname\nexit\n' | ssh -tt tfvm-dev
+```
+
+Verified by connecting and running `hostname`, `pwd` and `id`.
+
+## 2026-10-02 — The live frontend's 503 is maintenance mode, not an outage
+
+`Cms\Models\MaintenanceSetting::get('is_enabled')` returns `'1'`, so October answers
+theme pages with 503 while leaving the backend alone. `/adm/backend/auth/signin` returns
+200 and renders fully, and static files under `/storage` are served normally.
+
+The hosting error page reads "Backend endpoint is down for maintenance or currently
+busy". That is proxy jargon for a dead upstream and is misleading here; PHP and MySQL
+are both healthy.
+
+Verified over HTTP and with `php artisan tinker` in the container.
+
+## 2026-10-02 — Uploads are split across two trees with no overlap
+
+`dynamic/public` holds 21 files and `storage/app/uploads/public` holds 31, with no
+shared paths. The counts and paths are identical on this machine and on the live host.
+Of the 14 `system_files` records, 4 point into `dynamic` (3 blog featured images with
+their thumbnails, plus a WordPress import XML) and 10 into `storage`.
+
+October 4 registers a default `uploads` disk rooted at `storage/app/uploads` because
+`cms/config/filesystems.php` defines none. Defining one that points at `dynamic` would
+replace that default and 404 the 10 newer records. The `system.storage` block in
+`cms/config/system.php` that points at `/dynamic` is an October 1 leftover and is not
+read.
+
+Verified by listing both trees locally and over SSH, and by querying `system_files`.
+
+## 2026-10-02 — `relative_links` alone breaks the legacy featured images
+
+On the live host, a file that already lives under storage returns 200 at
+`/storage/app/uploads/public/671/22a/f10/67122af105792791199692.png`. A legacy featured
+image returns 404 at the same prefix and 200 at
+`/dynamic/public/619/a71/5c4/619a715c4d16e705373914.jpg`.
+
+So the legacy files must be copied into `storage/app/uploads/public` before
+`system.relative_links` is turned on, or three featured images break.
+
+Verified with HTTP status checks against the live site.
+
+## 2026-10-02 — Laravel pagination ignores `relative_links`
+
+The paginator builds links from `request()->url()`, so the flag has no effect there.
+`withPath('/api/v1/posts')` makes them root-relative but drops `per_page`; pair it with
+`appends(['per_page' => $perPage])` using the already-clamped value, because
+`withQueryString()` would copy the raw query and echo back an out-of-range `per_page`.
+
+Verified in the local container with `per_page=1`.
+
+## 2026-10-02 — Live layout details
+
+`public` is a symlink to `storage/app/media/public`, and the document root is
+`/var/www/html`, which is why `/storage/...` is served as plain files. `plugins/tfvm`
+does not exist on the live install, so the API is local-only for now.
+
+Verified by listing the directory over SSH.

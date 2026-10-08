@@ -1,19 +1,14 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
-import Link from 'next/link'
-import { SiteNav } from '@/components/layout/SiteNav'
 import './globals.css'
 import clsx from 'clsx'
-import { Footer } from '@/components/layout/footer/Footer'
 import { Montserrat, Roboto } from "next/font/google";
-import { ContentHeader, Header } from '@/components/layout/header/headers'
-import { Brand } from '@/components/layout/header/brand'
-import { BasicLayout } from '@/components/layout/ColsLayout'
 import { PageShell } from '@/components/layout/PageShell'
-import MainContent from '@/components/layout/MainContent'
+import { OffcanvasStateProvider } from '@/components/layout/offcanvas/OffcanvasStateProvider'
+import { OffcanvasFrame } from '@/components/layout/offcanvas/OffcanvasFrame'
 
 const montserrat = Montserrat({ subsets: ['latin'], variable: '--font-montserrat' });
-const roboto = Roboto({ subsets: ['latin'], variable: '--font-default' });
+const roboto = Roboto({ subsets: ['latin'], variable: '--font-roboto' });
 
 
 export const metadata: Metadata = {
@@ -24,11 +19,25 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="de" className={clsx("dark", "min-h-dvh", "font-sans", montserrat.variable, roboto.variable)}>
-      <body className="min-h-dvh font-default">
-        <PageShell>
-          {children}
-          <Footer />
-        </PageShell>
+      <body className="min-h-dvh">
+        <OffcanvasStateProvider>
+          <OffcanvasFrame>
+            <PageShell>
+              {children}
+            </PageShell>
+          </OffcanvasFrame>
+        </OffcanvasStateProvider>
+        {process.env.NODE_ENV === "development" && (
+          <div className="fixed bottom-2 right-2 z-9999 rounded border-brand bg-black px-2 py-1 text-md text-white">
+            <span className="sm:hidden">base</span>
+            <span className="hidden sm:inline md:hidden">sm</span>
+            <span className="hidden md:inline lg:hidden">md</span>
+            <span className="hidden lg:inline xl:hidden">lg</span>
+            <span className="hidden xl:inline 2xl:hidden">xl</span>
+            <span className="hidden 2xl:inline">2xl</span>
+          </div>
+        )}
+
       </body>
     </html>
   )

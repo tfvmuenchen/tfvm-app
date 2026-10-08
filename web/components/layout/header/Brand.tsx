@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import clsx from "clsx";
-import { ContentHeader } from "./headers";
+import { ContentHeader } from "./Headers";
 
 type BrandProps = Readonly<{ className?: string; }>
 

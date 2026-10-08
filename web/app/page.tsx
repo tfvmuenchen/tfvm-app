@@ -1,10 +1,11 @@
 import { InfoBlock } from '@/components/info-block/InfoBlock'
 import { Card } from '@/components/layout/card/Card'
 import { ColsLayout } from '@/components/layout/ColsLayout'
-import { Brand } from '@/components/layout/header/brand'
+import { Brand } from '@/components/layout/header/Brand'
 import Link from 'next/link'
-import { Header } from '@/components/layout/header/headers'
+import { Header } from '@/components/layout/header/Headers'
 import MainContent from '@/components/layout/MainContent'
+import { Footer } from '@/components/layout/footer/Footer'
 
 export const dynamic = 'force-dynamic'
 
@@ -33,8 +34,8 @@ export default function HomePage() {
             <InfoBlock />
           </aside>
         </ColsLayout>
-
       </MainContent>
+      <Footer />
     </>
   )
 }

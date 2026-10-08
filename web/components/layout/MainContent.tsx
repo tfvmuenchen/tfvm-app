@@ -11,8 +11,7 @@ export default function MainContent({ children }: MainProps) {
       'border-b-8',
       'border-brand',
       'my-2',
-      // 'border-t-8',
-      // 'border-trand',
+      'relative',
     )}>
       {children}
     </main>

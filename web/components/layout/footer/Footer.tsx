@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import Link from "next/link";
 import type { IconType } from "react-icons";
 import { FaFacebook, FaYoutube, FaInstagram, FaWhatsapp } from "react-icons/fa";
@@ -48,7 +49,7 @@ const legal: Legal[] = [
 
 function SocialFooter() {
   return (
-    <ul className="flex gap-2">
+    <ul className="flex flex-wrap gap-2">
       {social.map(
         ({ icon: Icon, generic, label, target }) => (
           <li key={generic}>
@@ -75,11 +76,15 @@ function SocialFooter() {
 
 function LegalFooter() {
   return (
-    <ul className="flex gap-4">
+    <ul className="w-full flex flex-wrap lg:gap-4 p-0 lg:p-2 ">
       {
         legal.map((item) => (
           <li key={item.label}>
-            <span className="whitespace-nowrap not-first:border-l px-4">
+            <span className={clsx(
+              "lg:whitespace-nowrap",
+              "border-l",
+              item.href ? "px-4" : "mx-auto"
+            )}>
               {
                 item.href
                   ? <Link href={item.href} title={item.label}>{item.label}</Link>

@@ -24,7 +24,6 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
   const page = Math.max(1, Number(pageParam) || 1)
 
   return (
-
     <ColsLayout>
       <ErrorBoundary fallback={NewsLoadError}>
         <Suspense fallback={<p>Loading News...</p>}>
