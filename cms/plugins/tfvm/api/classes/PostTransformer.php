@@ -80,7 +80,7 @@ class PostTransformer
     {
         return $post->featured_images->map(function ($image) {
             return [
-                'url' => UrlPath::relative($image->getPath()),
+                'url' => $image->getPath(),
                 'title' => $image->title,
                 'description' => $image->description,
             ];

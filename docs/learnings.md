@@ -93,3 +93,20 @@ Verified in the local container with `per_page=1`.
 does not exist on the live install, so the API is local-only for now.
 
 Verified by listing the directory over SSH.
+
+## 2026-10-08 — Local copy command and env-gated relative_links
+
+`php artisan tfvm:copy-legacy-uploads` as `www-data` copied 21 files from
+`dynamic/public` into `storage/app/uploads/public` (0 failed). A second run copied 0
+and skipped 21. New partition folders inherit the parent mode (`777`); when created
+by `www-data` they are owned by `www-data`, which can write thumbnails. `docker compose
+exec` without `-u` is root with umask `022`, so the command must still chmod (and
+chown when root) rather than relying on mkdir defaults.
+
+With `RELATIVE_LINKS=true` in `docker/php/local.env`, a request with `Host: cms` returns
+`featured_image.url` `/storage/app/uploads/public/619/a71/5c4/619a715c4d16e705373914.jpg`
+(HTTP 200) for the legacy post and the same prefix for `dyp-turnierserie-2025`
+(HTTP 200). `/api/v1/posts?per_page=1` returns `links.next`
+`/api/v1/posts?per_page=1&page=2`, `links.prev` `null`, and no `http://cms` in the JSON.
+
+Verified in the local `tfvm-cms` container.

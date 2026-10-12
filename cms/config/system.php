@@ -48,7 +48,10 @@ return [
 
     'link_policy' => env('LINK_POLICY', 'detect'),
 
-    'relative_links' => false,
+    // Read from the environment so a code deploy cannot turn this on before the
+    // legacy uploads have been copied on that machine (see docs/go-live.md).
+    // File::getPublicPath() compares with === true, hence the explicit cast.
+    'relative_links' => filter_var(env('RELATIVE_LINKS', false), FILTER_VALIDATE_BOOL),
 
     /*
     |--------------------------------------------------------------------------

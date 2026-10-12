@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next'
+import { redirects } from './redirects'
 
 const cmsOrigin = process.env.CMS_ORIGIN ?? 'http://localhost:8080'
 
@@ -15,18 +16,7 @@ const nextConfig: NextConfig = {
     ]
   },
   async redirects() {
-    return [
-      {
-        source: '/story/:slug',
-        destination: '/news/:slug',
-        statusCode: 301,
-      },
-      {
-        source: '/results/:slug',
-        destination: '/news/:slug',
-        statusCode: 301,
-      },
-    ]
+    return redirects
   },
 }
 

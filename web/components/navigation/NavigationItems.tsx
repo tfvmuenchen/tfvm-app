@@ -29,6 +29,8 @@ export function NavigationItems({ mobile = false }: NavigationItemsProps) {
   return (
     <ul className={clsx(
       "flex",
+      mobile ? "text-xl" : "text-2xl",
+      mobile ? "font-sans" : "font-brand",
       mobile ? "flex-col" : "flex-row",
       mobile ? "gap-4" : "gap-12",
       mobile ? "mt-16" : "mt-0",

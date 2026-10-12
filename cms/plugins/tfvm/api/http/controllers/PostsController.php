@@ -5,7 +5,6 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use RainLab\Blog\Models\Post;
 use Tfvm\Api\Classes\PostTransformer;
-use Tfvm\Api\Classes\UrlPath;
 
 class PostsController extends Controller
 {
@@ -22,18 +21,20 @@ class PostsController extends Controller
                 'published' => true,
             ]);
 
+        $posts->withPath('/api/v1/posts')->appends(['per_page' => $perPage]);
+
         return response()->json([
             'data' => collect($posts->items())->map(
                 fn (Post $post) => $transformer->listItem($post)
             )->values()->all(),
             'links' => [
-                'first' => UrlPath::relative($posts->url(1)),
-                'last' => UrlPath::relative($posts->url($posts->lastPage())),
-                'prev' => UrlPath::relative($posts->previousPageUrl()),
-                'next' => UrlPath::relative($posts->nextPageUrl()),
+                'first' => $posts->url(1),
+                'last' => $posts->url($posts->lastPage()),
+                'prev' => $posts->previousPageUrl(),
+                'next' => $posts->nextPageUrl(),
             ],
             'meta' => [
-                'path' => UrlPath::relative($posts->path()),
+                'path' => $posts->path(),
                 'per_page' => $posts->perPage(),
                 'total' => $posts->total(),
                 'current_page' => $posts->currentPage(),

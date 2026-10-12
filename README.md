@@ -22,7 +22,9 @@ cp .env.example .env
 
 Then place the two files that stay local and unversioned:
 
-- `docker/php/local.env` — October environment, mounted over `/var/www/html/.env`
+- `docker/php/local.env` — October environment, mounted over `/var/www/html/.env`.
+  After `php artisan tfvm:copy-legacy-uploads` has run on this machine, set
+  `RELATIVE_LINKS=true` there so featured-image URLs in the API are root-relative.
 - `docker/mysql/dumps/dbexport.sql` — imported on the first database start
 
 Note that `cms/.env` on disk is ignored at runtime; the Compose mount takes precedence.
@@ -71,4 +73,4 @@ Without a profile, `docker compose up` starts only the database and October.
 
 Next.js is the public origin and rewrites `/api`, `/adm`, `/dynamic`, `/public`, and `/storage` to October, so the browser only ever sees one host. Server Components fetch the posts API through `CMS_ORIGIN`: `http://localhost:8080` during `pnpm dev`, and `http://cms` in the production container.
 
-Article URLs are `/news/[slug]`. `/story/:slug` and `/results/:slug` send a permanent redirect (HTTP 301) to `/news/:slug`.
+Article URLs are `/news/[slug]`. `/story/:slug` and `/results/:slug` send a permanent redirect (HTTP 301) to `/news/:slug`. Other public redirects (VDLP short links `/s/*`, `/kalender`, etc.) are listed in [`docs/redirects.md`](docs/redirects.md) for `web/next.config.ts`. File to add or edit redirects: [`web/redirects.ts`](web/redirects.ts)

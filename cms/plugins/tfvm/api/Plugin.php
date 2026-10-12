@@ -19,6 +19,11 @@ class Plugin extends PluginBase
         ];
     }
 
+    public function register()
+    {
+        $this->registerConsoleCommand('tfvm.copy-legacy-uploads', \Tfvm\Api\Console\CopyLegacyUploads::class);
+    }
+
     public function boot()
     {
         RateLimiter::for('tfvm-api', function (Request $request) {

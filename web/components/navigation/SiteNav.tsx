@@ -24,7 +24,7 @@ export function SiteNav({ sticky = false }: SiteNavProps) {
           className={clsx(
             "flex",
             "gap-16",
-            "text-2xl",
+            "text-4xl",
           )}
         >
           <NavigationItems />

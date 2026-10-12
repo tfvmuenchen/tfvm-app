@@ -9,9 +9,10 @@ Source: plugin `cms/plugins/tfvm/api`.
 - **Response shapes:** `cms/plugins/tfvm/api/classes/PostTransformer.php`
 - **Client:** `web/lib/cms.ts` (server-side), `web2/src/api/posts.ts` (browser)
 
-All responses are `application/json`. All URLs inside a payload are root-relative
-(`UrlPath::relative`), so the frontend resolves them against its own origin instead of
-the internal container host.
+All responses are `application/json`. URLs inside a payload are root-relative once
+`RELATIVE_LINKS=true` is set on that machine (October's `system.relative_links`) and
+the posts index uses Laravel's paginator with `withPath('/api/v1/posts')`. The frontend
+resolves them against its own origin instead of the internal container host.
 
 ## Origins
 
@@ -63,10 +64,10 @@ Published posts, sorted by `published_at desc`.
     }
   ],
   "links": {
-    "first": "/api/v1/posts?page=1",
-    "last": "/api/v1/posts?page=7",
+    "first": "/api/v1/posts?per_page=10&page=1",
+    "last": "/api/v1/posts?per_page=10&page=7",
     "prev": null,
-    "next": "/api/v1/posts?page=2"
+    "next": "/api/v1/posts?per_page=10&page=2"
   },
   "meta": {
     "path": "/api/v1/posts",
