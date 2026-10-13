@@ -2,7 +2,7 @@
 
 Independent Next.js frontend for the Tischfussballvereinigung München website, with October CMS as a headless backend.
 
-The October CMS theme in `cms/themes/tfvm` is the reference for pages, layout, and styling. The public frontend is the Next.js App Router app in `web/`. The previous Vite client is archived in `web2/` as read-only reference; it has no Docker service and is not maintained.
+The October CMS theme in `cms/themes/tfvm` is the reference for pages, layout, and styling. The public frontend is the Next.js App Router app in `web/`.
 
 Edit the repo on your own machine. `node_modules` is installed locally and stays out of git. Docker runs MariaDB, October, and the production Next.js server.
 

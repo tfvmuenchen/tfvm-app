@@ -13,7 +13,7 @@ export function OffcanvasFrame({ children }: OffcanvasFrameProps) {
   const { open, } = useContext(OffcanvasState) as OffcanvasStateProps
 
   return (
-    <div data-offcanvas="clip" className="w-full overflow-x-hidden scrollbar-none relative">
+    <div data-offcanvas="clip" className="w-full overflow-hidden scrollbar-none relative">
       <OffcanvasButton />
       <div data-offcanvas="Frame" className={clsx(
         "flex",

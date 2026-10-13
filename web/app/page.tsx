@@ -6,6 +6,12 @@ import Link from 'next/link'
 import { Header } from '@/components/layout/header/Headers'
 import MainContent from '@/components/layout/MainContent'
 import { Footer } from '@/components/layout/footer/Footer'
+import ErrorBoundary from '@/components/ErrorBoundary'
+import { fetchPosts } from '@/lib/cms'
+import { Suspense } from 'react'
+import { ListNews } from './news/_components/ListNews'
+import { NewsLoadError } from './news/_components/NewsLoadError'
+import { NewsHeader } from './news/page'
 
 export const dynamic = 'force-dynamic'
 
@@ -24,11 +30,18 @@ export default function HomePage() {
                 das October-Theme, bis der Umstieg erfolgt.
               </p>
             </Card>
-            <Card>
-              <p>
-                <Link href="/news">Aktuelle News anzeigen</Link>
-              </p>
-            </Card>
+            <ErrorBoundary fallback={NewsLoadError}>
+              <Suspense fallback={<p>Loading News...</p>}>
+                <NewsHeader as="h2" />
+                <ListNews result={fetchPosts} page={1} perPage={3} showPagination={false} />
+                <Link
+                  href={'/news/'}
+                  className='block text-right'
+                >
+                  Zu allen Neuigkeiten
+                </Link>
+              </Suspense>
+            </ErrorBoundary>
           </section>
           <aside>
             <InfoBlock />

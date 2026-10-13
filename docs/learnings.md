@@ -110,3 +110,47 @@ With `RELATIVE_LINKS=true` in `docker/php/local.env`, a request with `Host: cms`
 `/api/v1/posts?per_page=1&page=2`, `links.prev` `null`, and no `http://cms` in the JSON.
 
 Verified in the local `tfvm-cms` container.
+
+## 2026-10-13 — Footer social links are Vdlp `/s/` rules, not CMS pages
+
+There is no theme page under `cms/themes/tfvm/pages/` for `/s/facebook` or any other
+`/s/…` path. Destinations are not in theme settings or `tfvm.api`. They are rows in
+`vdlp_redirect_redirects`, served by `Vdlp.Redirect` middleware on the October frontend
+(not `/adm`). Edit them at `/adm/vdlp/redirect/redirects` (sidebar **Redirect**).
+
+The MySQL dump has six enabled rules, all `exact` / `path_or_url` / HTTP 303:
+
+Category **Media Auftritte** (footer):
+
+- `/s/facebook` → `https://www.facebook.com/Tischfussballvereinigung/`
+- `/s/youtube` → `https://www.youtube.com/@tfv_muenchen`
+- `/s/instagram` → `https://www.instagram.com/tfv_muenchen/`
+- `/s/whatsapp` → `https://chat.whatsapp.com/EoHqZgGIBehIcIhnvuVzYp`
+
+Category **General** (QR / short links, not in the footer):
+
+- `/s/jugendtraining` → `/`
+- `/s/dypturnier` → `/`
+
+Twig (`cms/themes/tfvm/partials/footer.htm`) hard-codes `https://tfvm.de/s/{platform}`.
+The same `/s/youtube` URL is used from `cms/themes/tfvm/pages/media/medien.htm`. Next
+(`web/components/layout/footer/Footer.tsx`) uses relative `/s/{platform}`. Twitter and
+LinkedIn are commented out in Twig (`href="#"`) and have no Vdlp rows.
+
+`web/next.config.ts` rewrites `/api`, `/adm`, `/dynamic`, `/public`, and `/storage` to
+October, not `/s/*`, and there is no `web/app/s/` route, so the headless footer never
+reaches Vdlp.
+
+Every dump row also has a `vdlp_domain` condition `{"domain":"tfvm.de"}`.
+`DomainCondition` only passes when `Request::getHost()` is exactly `tfvm.de`, so a
+rewrite of `/s/*` to `http://cms` or `http://localhost:8080` would match the path and
+then skip the redirect.
+
+`/kalender` is a different mechanism: theme page
+`cms/themes/tfvm/pages/calendar/kalender.htm` issues `header("Location: …kickerstudio.de…")`
+in `onEnd()`.
+
+Verified by reading `INSERT INTO vdlp_redirect_redirects` and
+`vdlp_redirectconditions_condition_parameters` in the MySQL dump, the Twig and Next
+footers, `web/next.config.ts`, `cms/plugins/tfvm/api/routes.php`, and
+`cms/plugins/vdlp/redirectconditionsdomain/classes/DomainCondition.php`.

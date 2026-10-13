@@ -4,12 +4,13 @@ import { fetchPost, isNotFound } from '@/lib/cms'
 import { formatDate } from '@/lib/formatDate'
 import { BasicLayout, ColsLayout } from '@/components/layout/ColsLayout'
 import Image from 'next/image'
+import { NewsDetailPageProps } from './_meta/generateMetadata'
+
+export { generateMetadata } from './_meta/generateMetadata'
 
 export const dynamic = 'force-dynamic'
 
-type NewsDetailPageProps = Readonly<{
-  params: Promise<{ slug: string }>
-}>
+
 
 export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
   const { slug } = await params
@@ -53,7 +54,14 @@ export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
         </article>
         {post.featured_images.map((image) => (
           <figure key={image.url}>
-            <Image src={image.url} alt={image.description || post.title} style={{ objectFit: "contain" }} />
+            <Image
+              src={image.url}
+              alt={image.description || post.title}
+              width={0}
+              height={0}
+              sizes="(min-width: 1024px) 33vw, 100vw"
+              style={{ width: "100%", height: "auto" }}
+            />
           </figure>
         ))}
       </ColsLayout>

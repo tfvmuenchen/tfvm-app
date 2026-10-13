@@ -2,6 +2,7 @@ import clsx from "clsx";
 import Link from "next/link";
 import type { IconType } from "react-icons";
 import { FaFacebook, FaYoutube, FaInstagram, FaWhatsapp } from "react-icons/fa";
+import { BasicLayout } from "../ColsLayout";
 
 type Social = {
   target?: '_external';
@@ -10,9 +11,21 @@ type Social = {
   icon: IconType
 }
 
-type Legal =
-  | { label: string; date: boolean; href?: never }
-  | { label: string; href: string; date?: never }
+type Copyright = {
+  label: string
+  date: true
+}
+
+type LegalLink = {
+  label: string
+  href: string
+}
+
+type Legal = Copyright | LegalLink
+
+function isLegalLink(item: Legal): item is LegalLink {
+  return "href" in item
+}
 
 const social: Social[] = [
   {
@@ -75,56 +88,50 @@ function SocialFooter() {
 }
 
 function LegalFooter() {
+  const copyright = legal.find((item): item is Copyright => !isLegalLink(item))
+  const links = legal.filter(isLegalLink)
+
   return (
-    <ul className="w-full flex flex-wrap lg:gap-4 p-0 lg:p-2 ">
-      {
-        legal.map((item) => (
-          <li key={item.label}>
-            <span className={clsx(
-              "lg:whitespace-nowrap",
-              "border-l",
-              item.href ? "px-4" : "mx-auto"
-            )}>
-              {
-                item.href
-                  ? <Link href={item.href} title={item.label}>{item.label}</Link>
-                  : `© ${new Date().getFullYear()} ${item.label}`
-              }
-            </span>
-          </li>
-        ))
-      }
-    </ul>
+    <>
+      <p>{`© ${new Date().getFullYear()} ${copyright?.label}`}</p>
+      <ul className={clsx(
+        "flex",
+        "flex-wrap",
+        "lg:gap-4",
+        "p-0",
+        "lg:p-2",
+        "mx-auto"
+      )}>
+
+        {
+          links.map((item) => (
+            <li key={item.label}
+              className={clsx(
+                "not-first:lg:before:content-['|']",
+                "lg:before:pr-4",
+              )}
+            >
+              <span className={clsx(
+                "lg:whitespace-nowrap",
+                "border-l",
+              )}>
+                <Link href={item.href} title={item.label}>{item.label}</Link>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </>
   )
 }
 
 export function Footer() {
   return (
-    <footer className="flex flex-col items-center min-h-40 w-full text-xl text-black bg-brand">
-      <SocialFooter />
-      <LegalFooter />
+    <footer className=" bg-brand font-brand text-xl text-black">
+      <BasicLayout className="flex flex-col flex-wrap items-center min-h-40 w-full">
+        <SocialFooter />
+        <LegalFooter />
+      </BasicLayout>
     </footer>
   )
 };
-
-
-
-
-
-// <ul class="icons">
-//     <li><a href="https://tfvm.de/s/facebook" target="_external" class="icon alt fa-facebook"><span class="label">Facebook</span></a></li>
-//     <li><a href="https://tfvm.de/s/youtube" class="icon alt fa-youtube"><span class="label">YouTube</span></a></li>
-//     <li><a href="https://tfvm.de/s/instagram" class="icon alt fa-instagram"><span class="label">Instagram</span></a></li>
-//     <li><a href="https://tfvm.de/s/whatsapp" class="icon alt fa-whatsapp"><span class="label">WhatsApp</span></a></li>
-//     <!--
-//     <li><a href="#" class="icon alt fa-twitter"><span class="label">Twitter</span></a></li>
-//     <li><a href="#" class="icon alt fa-linkedin"><span class="label">LinkedIn</span></a></li>
-//     -->
-// </ul>
-// <ul class="copyright">
-//     <li>&copy; {{ site.published_at|date("Y") }} Tischfussballvereinigung München e.V. All rights reserved.</li>
-//     <li><a href="{{'rechtliches/impressum' | page }}">Impressum</a></li>
-//     <li><a href="{{'rechtliches/datenschutz' | page }}">Datenschutz</a></li>
-//     <li><a href="mailto:vorstand@tischfussballvereinigung.de">Kontakt</a></li>
-//     <li><a href="{{'tfvm/foerderer' | page }}">Förderer</a></li>
-// </ul>

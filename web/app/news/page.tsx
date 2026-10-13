@@ -12,10 +12,14 @@ type NewsPageProps = Readonly<{
   searchParams: Promise<{ page?: string }>
 }>
 
+type NewsHeaderProps = Readonly<{
+  as?: keyof React.JSX.IntrinsicElements;
+  className?: string;
+}>
 
-export function NewsHeader() {
+export function NewsHeader({ as: Tag = 'h1', className: css }: NewsHeaderProps) {
   return (
-    <h1>Was gibt's Neues?</h1>
+    <Tag className={css}>Was gibt's Neues?</Tag>
   )
 }
 

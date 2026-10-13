@@ -8,11 +8,16 @@ import { Card } from "@/components/layout/card/Card";
 
 type ListNewsProps = Readonly<{
   result: (page?: number, perPage?: number) => Promise<Paginated<PostListItem>>;
-  page: number
+  page: number;
+  perPage?: number;
+  showPagination?: boolean;
 }>
 
-export function ListNews({ result, page }: ListNewsProps) {
-  const news = use(result(page))
+export function ListNews({ result, page, perPage = 10, showPagination = true }: ListNewsProps) {
+  const news = use(result(page, perPage))
+  if (perPage === 10) {
+    console.log(news)
+  }
   return (
     <div>
       <ul>
@@ -38,7 +43,7 @@ export function ListNews({ result, page }: ListNewsProps) {
           )
         })}
       </ul>
-      <PaginationNews news={news} page={page} />
+      {showPagination && <PaginationNews news={news} page={page} />}
     </div>
   )
 }

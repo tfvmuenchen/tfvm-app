@@ -79,6 +79,14 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+
+    main h2 {
+      @apply font-brand text-brand text-4xl my-10;
+    }
+
+    main p {
+      @apply text-lg mb-2.5
+    }
   }
 
   body {
