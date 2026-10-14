@@ -15,9 +15,6 @@ type ListNewsProps = Readonly<{
 
 export function ListNews({ result, page, perPage = 10, showPagination = true }: ListNewsProps) {
   const news = use(result(page, perPage))
-  if (perPage === 10) {
-    console.log(news)
-  }
   return (
     <div>
       <ul>

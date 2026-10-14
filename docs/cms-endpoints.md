@@ -5,8 +5,8 @@ JSON API that the React frontends consume from October CMS.
 Source: plugin `cms/plugins/tfvm/api`.
 
 - **Routes:** `cms/plugins/tfvm/api/routes.php`
-- **Controller:** `cms/plugins/tfvm/api/http/controllers/PostsController.php`
-- **Response shapes:** `cms/plugins/tfvm/api/classes/PostTransformer.php`
+- **Controllers:** `cms/plugins/tfvm/api/http/controllers/PostsController.php`, `cms/plugins/tfvm/api/http/controllers/PagesController.php`
+- **Response shapes:** `cms/plugins/tfvm/api/classes/PostTransformer.php` (posts). Page JSON is built in `PagesController`.
 - **Client:** `web/lib/cms.ts` (server-side), `web2/src/api/posts.ts` (browser)
 
 All responses are `application/json`. URLs inside a payload are root-relative once
@@ -31,9 +31,12 @@ Rate limit: **60 requests per minute per IP** (`throttle:tfvm-api`, defined in
 |---|---|---|
 | `GET` | `/api/v1/posts` | Paginated list of published blog posts |
 | `GET` | `/api/v1/posts/{slug}` | Single published blog post incl. content |
+| `GET` | `/api/v1/pages/{path}` | One allowlisted static theme page |
 
-Both endpoints serve **RainLab.Blog posts only**. Theme pages under
-`cms/themes/tfvm/pages/` are not exposed — see `docs/sitemap.md` for those.
+`/api/v1/posts` serves **RainLab.Blog posts only**. `/api/v1/pages/{path}` serves an
+allowlist of static theme pages under `cms/themes/tfvm/pages/`. Home, news, teams,
+calendar, newsletter, Medien, and the member apps are not on that list. The full site
+map is in `docs/sitemap.md`.
 
 ### `GET /api/v1/posts`
 
@@ -118,6 +121,53 @@ Unknown or unpublished slug:
 
 with status `404`. The frontend maps this to its own not-found page via `isNotFound()` in
 `web/lib/cms.ts`.
+
+### `GET /api/v1/pages/{path}`
+
+One static CMS theme page. `{path}` is the public URL without the leading slash, so
+`/tut/dyp` is requested as `/api/v1/pages/tut/dyp`. The controller is
+`PagesController` in `cms/plugins/tfvm/api/http/controllers/PagesController.php`.
+
+The page is loaded with `Cms\Classes\Router::findByUrl()`. Its layout is cleared before
+render, so October's fallback `{% page %}` returns only the page body. Twig in that body
+(for example `{% content %}` on Spielstätten) is rendered. The theme nav and footer are
+not included.
+
+Only these theme files are exposed (names without `.htm`):
+
+- `turniere-trainings/dyp`, `turniere-trainings/kjt`
+- `tfvm/geschichte`, `tfvm/mitgliedwerden`, `tfvm/presse`, `tfvm/vereinsrechtliches`, `tfvm/foerderer`
+- `orga/vsatzung`, `orga/vstrafordnung`, `orga/vbeitragsordnung`, `orga/vleistungen`, `orga/vausweis`
+- `rechtliches/impressum`, `rechtliches/datenschutz`
+- `orte/spielstaetten`
+
+A missing URL, a hidden page (`is_hidden`), or any file not on that list returns `404`.
+The allowlist is checked before render, so those other pages' PHP never runs.
+
+```json
+{
+  "data": {
+    "url": "/tut/dyp",
+    "title": "Doppelturnierserie",
+    "meta_title": "DYP-Doppelturnierserie",
+    "meta_description": "Info zur DYP-Doppelturnierserie",
+    "content_html": "<div class=\"row\">…</div>"
+  }
+}
+```
+
+`meta_title` and `meta_description` are `null` when the theme file leaves them empty.
+The TypeScript shape is `CmsPage` in `web/types/page.ts`. The Next catch-all
+`web/app/[...slug]/page.tsx` loads it with `fetchPage()`.
+
+Unknown, hidden, or disallowed path:
+
+```json
+{ "message": "Page not found" }
+```
+
+with status `404`. `isNotFound()` in `web/lib/cms.ts` maps that to the frontend
+not-found page.
 
 ## Object shapes
 

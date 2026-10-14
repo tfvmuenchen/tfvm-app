@@ -25,7 +25,7 @@ export function Brand({ className: css }: BrandProps) {
         </Link>
         <div className="flex gap-3">
           <h1 className="text-6xl">TFVM</h1>
-          <span className='text-lg'>Tischfussbalvereinigung München</span>
+          <span className='text-lg'>Tischfussballvereinigung München</span>
         </div>
       </section>
     </ContentHeader>

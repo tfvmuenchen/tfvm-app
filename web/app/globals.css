@@ -79,14 +79,33 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
 
-    main h2 {
-      @apply font-brand text-brand text-4xl my-10;
-    }
+  main h1,
+  main h2 {
+    @apply font-brand text-brand text-4xl my-10;
+  }
 
-    main p {
-      @apply text-lg mb-2.5
-    }
+  main p {
+    @apply text-lg mb-2.5;
+  }
+
+  main img {
+    @apply w-[70%] mx-auto my-15;
+  }
+
+  main a,
+  main a * {
+    @apply text-brand no-underline hover:underline;
+  }
+
+  main p.excerpt {
+    @apply text-xl font-bold mb-5 mt-8;
+  }
+
+  main footer,
+  main .meta {
+    @apply text-lg text-muted-foreground;
   }
 
   body {
