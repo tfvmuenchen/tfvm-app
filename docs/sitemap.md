@@ -2,7 +2,7 @@
 
 Source: October CMS theme `cms/themes/tfvm`.
 
-- **Main nav:** `cms/themes/tfvm/partials/nav-items.htm`
+- **Main nav:** `cms/themes/tfvm/partials/nav-items.htm` (Twig) and `cms/plugins/tfvm/api/classes/NavigationMenu.php` (JSON). Edit both; see [`docs/navigation.md`](navigation.md).
 - **Footer:** `cms/themes/tfvm/partials/footer.htm`
 - **Pages:** `cms/themes/tfvm/pages/`
 

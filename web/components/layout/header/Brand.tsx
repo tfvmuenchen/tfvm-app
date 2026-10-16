@@ -19,8 +19,10 @@ export function Brand({ className: css }: BrandProps) {
           <Image
             src={"/assets/images/tfvm-logo.svg"}
             alt="Logo des TFV München"
-            width={100}
-            height={100}
+            width={0}
+            height={0}
+            sizes="(min-width: 1024px) 50, 100"
+            style={{ width: "100px", height: "auto" }}
           />
         </Link>
         <div className="flex gap-3">

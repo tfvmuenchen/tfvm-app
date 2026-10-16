@@ -1,15 +1,21 @@
-'use client'
-
 import clsx from 'clsx';
 import { BasicLayout } from '../layout/ColsLayout';
 import { NavigationItems } from './NavigationItems';
+import { fetchNavigation } from '@/lib/cms';
 
 type SiteNavProps = Readonly<{
   sticky?: boolean;
 }>
 
-export function SiteNav({ sticky = false }: SiteNavProps) {
+export async function SiteNav({ sticky = false }: SiteNavProps) {
+  let navigation;
+  try {
+    const { data } = await fetchNavigation()
+    navigation = data
 
+  } catch (error) {
+    console.error('navigation fucked up', error);
+  }
   return (
     <div className={clsx(
       "hidden",
@@ -27,7 +33,9 @@ export function SiteNav({ sticky = false }: SiteNavProps) {
             "text-4xl",
           )}
         >
-          <NavigationItems />
+
+          <NavigationItems navigation={navigation} />
+
         </nav>
       </BasicLayout>
     </div>

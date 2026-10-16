@@ -5,7 +5,7 @@ JSON API that the React frontends consume from October CMS.
 Source: plugin `cms/plugins/tfvm/api`.
 
 - **Routes:** `cms/plugins/tfvm/api/routes.php`
-- **Controllers:** `cms/plugins/tfvm/api/http/controllers/PostsController.php`, `cms/plugins/tfvm/api/http/controllers/PagesController.php`
+- **Controllers:** `cms/plugins/tfvm/api/http/controllers/PostsController.php`, `cms/plugins/tfvm/api/http/controllers/PagesController.php`, `cms/plugins/tfvm/api/http/controllers/NavigationController.php`
 - **Response shapes:** `cms/plugins/tfvm/api/classes/PostTransformer.php` (posts). Page JSON is built in `PagesController`.
 - **Client:** `web/lib/cms.ts` (server-side), `web2/src/api/posts.ts` (browser)
 
@@ -32,6 +32,7 @@ Rate limit: **60 requests per minute per IP** (`throttle:tfvm-api`, defined in
 | `GET` | `/api/v1/posts` | Paginated list of published blog posts |
 | `GET` | `/api/v1/posts/{slug}` | Single published blog post incl. content |
 | `GET` | `/api/v1/pages/{path}` | One allowlisted static theme page |
+| `GET` | `/api/v1/navigation` | Header menu mirrored from the Twig theme |
 
 `/api/v1/posts` serves **RainLab.Blog posts only**. `/api/v1/pages/{path}` serves an
 allowlist of static theme pages under `cms/themes/tfvm/pages/`. Home, news, teams,
@@ -169,6 +170,56 @@ Unknown, hidden, or disallowed path:
 with status `404`. `isNotFound()` in `web/lib/cms.ts` maps that to the frontend
 not-found page.
 
+### `GET /api/v1/navigation`
+
+The header menu from `cms/themes/tfvm/partials/nav-items.htm`, as JSON. The partial is
+not rendered and is left in place for the Twig site. Labels are duplicated in
+`cms/plugins/tfvm/api/classes/NavigationMenu.php`. How to keep the two copies in sync,
+and a future single-source outlook, is in [`docs/navigation.md`](navigation.md). A theme page is stored there as its
+file name (`news/news`, `team/team1`, …) and resolved with `Cms::pageUrl()`, the same
+helper as the Twig `| page` filter, then reduced to a root-relative path. `/` and
+`/adm` stay literal. The Kickerstudio URL stays absolute.
+
+Dropdown parents (Mannschaften, Turniere und Trainings, Verein) have `"href": null`
+and a `children` array. Leaf items omit `children`. Only the external link sets
+`"external": true`.
+
+The Twig partial swaps the last item’s label when a backend user is signed in. This
+endpoint always returns `Login` pointing at `/adm`.
+
+```json
+{
+  "data": [
+    { "label": "Startseite", "href": "/" },
+    { "label": "News", "href": "/news" },
+    {
+      "label": "Mannschaften",
+      "href": null,
+      "children": [
+        { "label": "Lust, Liga zu spielen?", "href": "/saison/aktuell/mitmachen" },
+        { "label": "TFVM 1", "href": "/saison/aktuell/team1" }
+      ]
+    },
+    {
+      "label": "Kickerstudio",
+      "href": "http://www.kickerstudio.de/base/de/kalender/?select_venue=city_22",
+      "external": true
+    },
+    { "label": "Login", "href": "/adm" }
+  ]
+}
+```
+
+The example omits the rest of the children and the Spielstätten, Medien, Turniere und
+Trainings, and Verein items. Those follow the same shape. The TypeScript type is
+`NavItem` in `web/types/navigation.ts`. `fetchNavigation()` in `web/lib/cms.ts` loads it.
+
+If a referenced theme page cannot be resolved, the endpoint returns `500`:
+
+```json
+{ "message": "Navigation could not be resolved" }
+```
+
 ## Object shapes
 
 Mirrored in TypeScript in `web/types/post.ts` and `web2/src/types/post.ts`.
@@ -177,6 +228,7 @@ Mirrored in TypeScript in `web/types/post.ts` and `web2/src/types/post.ts`.
 |---|---|
 | `author` | `name` — full name, falling back to the backend login. `null` when no user is attached |
 | `category` | `id`, `name`, `slug` |
+| `navigation item` | `label`, `href` (`null` on a dropdown parent), optional `external`, optional `children` |
 | `featured_image` | `url` (root-relative), `title`, `description` — the latter two may be `null` |
 | `excerpt` | Manual excerpt if the editor wrote one, otherwise the first 40 words of the content with tags stripped. `null` when both are empty |
 

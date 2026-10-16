@@ -154,3 +154,19 @@ Verified by reading `INSERT INTO vdlp_redirect_redirects` and
 `vdlp_redirectconditions_condition_parameters` in the MySQL dump, the Twig and Next
 footers, `web/next.config.ts`, `cms/plugins/tfvm/api/routes.php`, and
 `cms/plugins/vdlp/redirectconditionsdomain/classes/DomainCondition.php`.
+
+## 2026-10-14 — Navigation JSON uses root-relative theme URLs
+
+`GET /api/v1/navigation` resolves theme page file names with `Cms::pageUrl()` and
+`Url::makeRelative()`. With `RELATIVE_LINKS=true`, the body has no `http://cms` or
+`http://localhost`. File names that do not match the public path:
+
+- `news/news` → `/news` (optional `:page` is dropped)
+- `turniere-trainings/dyp` → `/tut/dyp`
+- `turniere-trainings/kjt` → `/tut/kjt`
+- `media/medien` → `/medien`
+- `dadm/mitglieder-verifizierung` → `/members-verify`
+
+Dropdown parents are `"href": null`. Kickerstudio stays the absolute `http://www.kickerstudio.de/…` URL with `"external": true`.
+
+Verified with `curl -H 'Accept: application/json' http://localhost:8080/api/v1/navigation` (HTTP 200).

@@ -9,6 +9,7 @@ Other context worth reading before changing related code:
 - `README.md` — how to run the stack, and why Compose must be started from the WSL
   filesystem rather than a `u:\...` drive letter
 - `docs/cms-endpoints.md` — the JSON API the frontends consume
+- `docs/navigation.md` — the two header-menu copies, and the future single-source outlook
 - `docs/go-live.md` — draft cutover plan, with its open questions listed
 
 When a check produces a fact that future work would otherwise have to rediscover, append

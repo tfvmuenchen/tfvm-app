@@ -1,47 +1,42 @@
+'use client'
+
+import { isNavGroup, NavItem, NavLink } from "@/types/navigation"
 import clsx from "clsx"
-import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { NavigationiDropdown } from "./NavigationiDropdown"
+import { DropdownMenu } from "../ui/dropdown-menu"
+import NavigationLink from "./NavigationLink"
 
-type NavigationItemsProps = Readonly<{ mobile?: boolean }>
+type NavigationItemsProps = Readonly<{
+  mobile?: boolean;
+  navigation: NavItem[] | undefined
+}>
 
 
-/**
- * 
- * Todo: Does this have to be a client - is there another way?
- * 
- */
+export function NavigationItems({ navigation, mobile = false }: NavigationItemsProps) {
 
-export function NavigationItems({ mobile = false }: NavigationItemsProps) {
   const pathname = usePathname()
-  const items = [
-    {
-      label: 'Start',
-      href: '/',
-      isActive: pathname === '/'
-    },
-    {
-      label: 'News',
-      href: '/news',
-      isActive: pathname === '/news' || pathname.startsWith('/news/')
-    },
-  ]
+  console.log(navigation);
 
-  return (
+
+
+  return navigation ? (
     <ul className={clsx(
       "flex",
-      mobile ? "text-xl" : "text-2xl",
-      mobile ? "font-sans" : "font-brand",
-      mobile ? "flex-col" : "flex-row",
       mobile ? "gap-4" : "gap-12",
-      mobile ? "mt-16" : "mt-0",
+      mobile ? "flex-col" : "flex-row",
     )}>
-      {items.map((item) =>
-        <li key={item.href}>
-          <Link href={item.href} className={item.isActive ? 'font-bold' : 'font-normal'}>
-            {item.label}
-          </Link>
+      {navigation.map((item) =>
+        <li key={item.label}>
+          {isNavGroup(item) ? (
+            <DropdownMenu>
+              <NavigationiDropdown item={item} pathname={pathname} mobile={mobile} />
+            </DropdownMenu>
+          ) : (
+            <NavigationLink item={item} pathname={pathname} mobile={mobile} />
+          )}
         </li>
       )}
     </ul>
-  )
+  ) : "All angels weep about missing navigation"
 }

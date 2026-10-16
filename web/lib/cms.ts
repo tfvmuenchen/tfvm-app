@@ -1,4 +1,5 @@
 import { CmsPage } from '@/types/page'
+import type { NavItem } from '../types/navigation'
 import type { Paginated, PostDetail, PostListItem } from '../types/post'
 
 const cmsOrigin = process.env.CMS_ORIGIN ?? 'http://localhost:8080'
@@ -40,6 +41,10 @@ export function fetchPosts(page = 1, perPage = 10) {
 
 export function fetchPost(slug: string) {
   return request<{ data: PostDetail }>(`/api/v1/posts/${encodeURIComponent(slug)}`)
+}
+
+export function fetchNavigation() {
+  return request<{ data: NavItem[] }>('/api/v1/navigation')
 }
 
 export function fetchPage(path: string) {
