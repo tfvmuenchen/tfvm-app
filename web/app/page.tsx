@@ -19,20 +19,23 @@ export default function HomePage() {
   return (
     <>
       <Header >
-        <Brand />
+        <Brand nolong />
       </Header>
       <MainContent>
         <ColsLayout>
           <section>
-            <Card>
-              <p>
-                Dies ist die Next.js-Vorschau. Die öffentliche Website läuft weiter über
-                das October-Theme, bis der Umstieg erfolgt.
-              </p>
-            </Card>
+            <h1 className='font-bold text-4xl mt-0'>
+              Tischfussball aus der Landeshauptstadt
+            </h1>
+            <p className='font-brand font-medium text-3xl mb-16'>
+              Willkommen auf der offiziellen Seite
+              der Tischfussballvereinigung München e.V.
+            </p>
+
+
             <ErrorBoundary fallback={LoadError}>
               <Suspense fallback={<p>Loading News...</p>}>
-                <NewsHeader as="h2" />
+                <NewsHeader as="h2" className='text-2xl' />
                 <ListNews result={fetchPosts} page={1} perPage={3} showPagination={false} />
                 <p
                   className='block text-right'

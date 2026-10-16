@@ -2,7 +2,7 @@ import { Paginated, PostListItem } from "@/types/post";
 import { use } from "react";
 import { PaginationNews } from "./PaginationNews";
 import Link from "next/link";
-import clsx from "clsx";
+import { cn } from "cn";
 import { NewsMeta } from "./NewsMeta";
 import { Card } from "@/components/layout/card/Card";
 
@@ -22,7 +22,7 @@ export function ListNews({ result, page, perPage = 10, showPagination = true }: 
           return (
             <li key={post.id}>
               <Card as="article" className="mx-auto">
-                <h2 className={clsx(
+                <h2 className={cn(
                   'font-brand',
                   'text-brand',
                   'text-2xl',

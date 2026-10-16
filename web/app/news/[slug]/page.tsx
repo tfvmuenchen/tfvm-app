@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { fetchPost, isNotFound } from '@/lib/cms'
+import { rewriteCmsHrefs } from '@/lib/paths'
 import { formatDate } from '@/lib/formatDate'
 import { BasicLayout, ColsLayout } from '@/components/layout/ColsLayout'
 import Image from 'next/image'
@@ -49,7 +50,7 @@ export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
           {post.excerpt ? <p className="excerpt">{post.excerpt}</p> : null}
           <div
             className="content"
-            dangerouslySetInnerHTML={{ __html: post.content_html }}
+            dangerouslySetInnerHTML={{ __html: rewriteCmsHrefs(post.content_html) }}
           />
         </article>
         {post.featured_images.map((image) => (

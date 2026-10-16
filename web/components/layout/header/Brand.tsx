@@ -1,14 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
-import clsx from "clsx";
+import { cn } from "cn";
 import { ContentHeader } from "./Headers";
 
-type BrandProps = Readonly<{ className?: string; }>
+type BrandProps = Readonly<{
+  className?: string;
+  nolong?: boolean;
+}>
 
-export function Brand({ className: css }: BrandProps) {
+export function Brand({ className: css, nolong = false }: BrandProps) {
   return (
     <ContentHeader>
-      <section className={clsx(
+      <section className={cn(
         "h-full",
         "flex",
         "items-center",
@@ -27,7 +30,7 @@ export function Brand({ className: css }: BrandProps) {
         </Link>
         <div className="flex gap-3">
           <h1 className="text-6xl">TFVM</h1>
-          <span className='text-lg'>Tischfussballvereinigung München</span>
+          {!nolong && <span className='text-lg'>Tischfussballvereinigung München</span>}
         </div>
       </section>
     </ContentHeader>

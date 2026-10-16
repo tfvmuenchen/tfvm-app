@@ -1,4 +1,4 @@
-import clsx from "clsx"
+import { cn } from "cn"
 import React from "react"
 import { BasicLayout } from "../ColsLayout";
 import { SiteNav } from "../../navigation/SiteNav";
@@ -8,7 +8,7 @@ type HeaderProps = Readonly<{ children: React.ReactNode }>
 export function Header({ children }: HeaderProps) {
   return (
     <>
-      <header className={clsx(
+      <header className={cn(
         'flex',
         'flex-col',
         'text-xl',
@@ -16,7 +16,7 @@ export function Header({ children }: HeaderProps) {
         'border-brand',
         'text-brand',
       )}>
-        <div data-brand-wrapper className={clsx(
+        <div data-brand-wrapper className={cn(
           "w-full",
           "border-t-8",
           "border-brand",
@@ -26,7 +26,7 @@ export function Header({ children }: HeaderProps) {
           "bg-cover",
         )}>
 
-          <BasicLayout className={clsx(
+          <BasicLayout className={cn(
             "h-full",
             "flex",
             "items-center",
@@ -52,7 +52,7 @@ type HeaderContent = Readonly<{
 }>
 export function ContentHeader({ sticky = false, children }: HeaderContent) {
   return (
-    <div className={clsx(
+    <div className={cn(
       'h-32',
       'flex',
       'items-center',

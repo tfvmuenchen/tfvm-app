@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ColsLayout } from '@/components/layout/ColsLayout'
 import { fetchPage, isNotFound } from '@/lib/cms'
+import { toCmsPath, toPublicPath } from '@/lib/paths'
 
 import { Suspense } from 'react'
 import { LoadError } from '@/components/errorBoundary/LoadError'
@@ -14,14 +15,20 @@ type CmsPageProps = Readonly<{
   params: Promise<{ slug: string[] }>
 }>
 
+function requestPath(slug: string[]) {
+  return `/${slug.join('/')}`
+}
+
 export async function generateMetadata({ params }: CmsPageProps): Promise<Metadata> {
   const { slug } = await params
+  const path = requestPath(slug)
 
   try {
-    const { data: page } = await fetchPage(slug.join('/'))
+    const { data: page } = await fetchPage(toCmsPath(path))
     return {
       title: page.meta_title || page.title,
       description: page.meta_description ?? undefined,
+      alternates: { canonical: toPublicPath(path) },
     }
   } catch (error) {
     if (isNotFound(error)) {
@@ -34,8 +41,7 @@ export async function generateMetadata({ params }: CmsPageProps): Promise<Metada
 
 export default async function CmsPageRoute({ params }: CmsPageProps) {
   const { slug } = await params
-  const path = slug.join('/')
-  const promise = fetchPage(path)
+  const promise = fetchPage(toCmsPath(requestPath(slug)))
 
   try {
     await promise

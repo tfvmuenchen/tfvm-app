@@ -1,6 +1,6 @@
 'use client'
 
-import { clsx } from "clsx"
+import { cn } from "cn"
 import { OffcanvasState, OffcanvasStateProps } from "./OffcanvasStateProvider"
 import { useContext } from "react"
 import { NavigationItems } from "../../navigation/NavigationItems"
@@ -15,7 +15,7 @@ export function OffcanvasFrame({ children }: OffcanvasFrameProps) {
   return (
     <div data-offcanvas="clip" className="w-full overflow-hidden scrollbar-none relative">
       <OffcanvasButton />
-      <div data-offcanvas="Frame" className={clsx(
+      <div data-offcanvas="Frame" className={cn(
         "flex",
         "w-full",
         "transition-transform",
@@ -28,7 +28,7 @@ export function OffcanvasFrame({ children }: OffcanvasFrameProps) {
           id="navigation"
           inert={!open}
           aria-label="Mobile Navigation"
-          className={clsx(
+          className={cn(
             "w-[80vw]",
             "shrink-0",
             "bg-brand-background",
@@ -37,7 +37,7 @@ export function OffcanvasFrame({ children }: OffcanvasFrameProps) {
           )}>
           <NavigationItems mobile />
         </nav>
-        <div className={clsx(
+        <div className={cn(
           "h-dvh",
           "w-full",
           "shrink-0",

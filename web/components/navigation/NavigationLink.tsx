@@ -1,27 +1,28 @@
 
 import { NavLink } from "@/types/navigation";
-import { clsx } from "clsx";
+import { cn } from "cn";
 import Link from "next/link";
 
 type NavigationLinkProps = Readonly<{
   item: NavLink;
   pathname: string;
-  mobile: boolean;
+  className: string;
+  sub?: boolean;
 }>
 
-export default function NavigationLink({ item, pathname, mobile }: NavigationLinkProps) {
+export default function NavigationLink({ item, pathname, className, sub = false }: NavigationLinkProps) {
+  const css = className
   return (
     <Link href={item.href}
       target={item.external ? "_blank" : "_self"}
-      className={clsx(
-        "whitespace-nowrap",
-        "text-black",
-        mobile ? "text-xl" : "text-2xl",
-        mobile ? "font-sans" : "font-brand",
-        mobile ? "mt-16" : "mt-0",
-        item.href === pathname && "font-bold"
-      )}>
+      className={cn(
+        css,
+        item.href === pathname && "font-bold",
+        sub && "text-md text-white"
+      )}
+    >
       {item.label}
+
     </Link>
   )
 };

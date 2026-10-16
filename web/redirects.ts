@@ -1,3 +1,5 @@
+import { cmsPathRedirects, publicPathForCms } from './lib/paths'
+
 export const redirects = [
   {
     source: '/story/:slug',
@@ -9,6 +11,7 @@ export const redirects = [
     destination: '/news/:slug',
     statusCode: 301,
   },
+  ...cmsPathRedirects,
   {
     source: '/kalender',
     destination: 'http://www.kickerstudio.de/base/de/kalender/?select_venue=city_22',
@@ -16,12 +19,12 @@ export const redirects = [
   },
   {
     source: '/s/jugendtraining',
-    destination: '/tut/kjt',
+    destination: publicPathForCms('/tut/kjt'),
     statusCode: 303,
   },
   {
     source: '/s/dypturnier',
-    destination: '/tut/dyp',
+    destination: publicPathForCms('/tut/dyp'),
     statusCode: 303,
   },
   {

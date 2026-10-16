@@ -1,8 +1,8 @@
 
 import { ContentHeader, Header } from "@/components/layout/header/Headers";
 import MainContent from "@/components/layout/MainContent";
-import { NewsHeader } from "./page";
 import { Footer } from "@/components/layout/footer/Footer";
+import { Brand } from "@/components/layout/header/Brand";
 
 type LayoutProps = Readonly<{ children: React.ReactNode }>;
 
@@ -11,10 +11,11 @@ export default function Layout({ children }: LayoutProps) {
     <>
       <Header >
         <ContentHeader>
-          <NewsHeader />
+          <Brand />
         </ContentHeader>
       </Header>
       <MainContent>
+
         {children}
       </MainContent>
       <Footer />

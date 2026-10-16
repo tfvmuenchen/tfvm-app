@@ -1,4 +1,4 @@
-import clsx from "clsx"
+import { cn } from "cn"
 import React from "react";
 
 type CardProps = Readonly<{
@@ -9,7 +9,7 @@ type CardProps = Readonly<{
 
 export function Card({ as: Tag = 'div', className, children }: CardProps) {
 
-  const css = clsx(
+  const css = cn(
     'p-8',
     'my-5',
     'rounded-4xl',

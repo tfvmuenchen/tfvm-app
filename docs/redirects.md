@@ -33,17 +33,28 @@ Inventory verified against live backend, October 2026.
 
 | From | To |
 |------|-----|
-| `/s/jugendtraining` | `/tut/kjt` |
-| `/s/dypturnier` | `/tut/dyp` |
+| `/s/jugendtraining` | `/turniere-und-trainings/jugendtraining` |
+| `/s/dypturnier` | `/turniere-und-trainings/doppelturnierserie` |
 | `/s/whatsapp` | `https://chat.whatsapp.com/EoHqZgGIBehIcIhnvuVzYp` |
 | `/s/facebook` | `https://www.facebook.com/Tischfussballvereinigung/` |
 | `/s/youtube` | `https://www.youtube.com/@tfv_muenchen` |
 | `/s/instagram` | `https://www.instagram.com/tfv_muenchen/` |
 
 VDLP maps `/s/jugendtraining` and `/s/dypturnier` to CMS pages
-(`turniere-trainings/kjt`, `turniere-trainings/dyp`), which publish at `/tut/kjt` and
-`/tut/dyp`. Next does not implement those pages yet; add the redirects below so short
-links keep working once those routes exist.
+(`turniere-trainings/kjt`, `turniere-trainings/dyp`), which October still publishes at
+`/tut/kjt` and `/tut/dyp`. Next serves those pages at
+`/turniere-und-trainings/jugendtraining` and
+`/turniere-und-trainings/doppelturnierserie`. The short links go straight there.
+
+### CMS short paths (301)
+
+October keeps the short URLs. Next redirects them to the public slugs.
+
+| From | To |
+|------|-----|
+| `/tut/kjt` | `/turniere-und-trainings/jugendtraining` |
+| `/tut/dyp` | `/turniere-und-trainings/doppelturnierserie` |
+| `/tfvm/mitgliedwerden` | `/tfvm/mitglied-werden` |
 
 ### Theme PHP (not in VDLP)
 
@@ -58,6 +69,21 @@ existing `/story` and `/results` rules):
 
 ```ts
       {
+        source: '/tut/kjt',
+        destination: '/turniere-und-trainings/jugendtraining',
+        statusCode: 301,
+      },
+      {
+        source: '/tut/dyp',
+        destination: '/turniere-und-trainings/doppelturnierserie',
+        statusCode: 301,
+      },
+      {
+        source: '/tfvm/mitgliedwerden',
+        destination: '/tfvm/mitglied-werden',
+        statusCode: 301,
+      },
+      {
         source: '/kalender',
         destination:
           'http://www.kickerstudio.de/base/de/kalender/?select_venue=city_22',
@@ -65,12 +91,12 @@ existing `/story` and `/results` rules):
       },
       {
         source: '/s/jugendtraining',
-        destination: '/tut/kjt',
+        destination: '/turniere-und-trainings/jugendtraining',
         statusCode: 303,
       },
       {
         source: '/s/dypturnier',
-        destination: '/tut/dyp',
+        destination: '/turniere-und-trainings/doppelturnierserie',
         statusCode: 303,
       },
       {

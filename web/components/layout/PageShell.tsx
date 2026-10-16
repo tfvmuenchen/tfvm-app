@@ -1,10 +1,10 @@
-import clsx from "clsx";
+import { cn } from "cn";
 
 type PageShellProps = Readonly<{ children: React.ReactNode }>;
 
 export function PageShell({ children }: PageShellProps) {
   return (
-    <div className={clsx(
+    <div className={cn(
       'flex',
       'flex-col',
       'min-h-dvh',

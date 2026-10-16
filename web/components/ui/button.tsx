@@ -1,6 +1,6 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
-import clsx from "clsx"
+import { cn } from "cn"
 
 const buttonVariants = cva(
   [
@@ -81,6 +81,14 @@ const buttonVariants = cva(
           "underline-offset-4",
           "hover:underline",
         ],
+        mainMenu: [
+          "font-brand",
+          "whitespace-nowrap",
+          "text-black",
+          "text-2xl",
+          "font-brand",
+          "mt-0",
+        ]
       },
       size: {
         default: [
@@ -121,6 +129,7 @@ const buttonVariants = cva(
         "icon-sm": "size-8",
         "icon-lg": "size-10",
         "icon-xl": ["size-11", "px-6", "px-4"],
+
       },
     },
     defaultVariants: {
@@ -139,7 +148,7 @@ function Button({
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={clsx(buttonVariants({ variant, size, className }))}
+      className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />
   )

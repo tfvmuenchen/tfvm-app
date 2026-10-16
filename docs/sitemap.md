@@ -36,10 +36,10 @@ flowchart TD
   TEAMS --> T4["TFVM 4<br/>/saison/aktuell/team4"]
   TEAMS --> T5["TFVM 5<br/>/saison/aktuell/team5"]
 
-  TUT --> DYP["Doppelturnierserie DYP<br/>/tut/dyp"]
-  TUT --> KJT["Kinder- und Jugendtraining<br/>/tut/kjt"]
+  TUT --> DYP["Doppelturnierserie DYP<br/>/turniere-und-trainings/doppelturnierserie"]
+  TUT --> KJT["Kinder- und Jugendtraining<br/>/turniere-und-trainings/jugendtraining"]
 
-  CLUB --> MEMBER["Mitglied werden<br/>/tfvm/mitgliedwerden"]
+  CLUB --> MEMBER["Mitglied werden<br/>/tfvm/mitglied-werden"]
   CLUB --> HIST["Geschichte<br/>/tfvm/geschichte"]
   CLUB --> PRESS["Presse<br/>/tfvm/presse"]
   CLUB --> LEGAL["Vereinsrechtliches<br/>/tfvm/vereinsrechtliches"]

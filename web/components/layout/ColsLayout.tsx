@@ -1,5 +1,5 @@
 
-import clsx from 'clsx';
+import { cn } from 'cn';
 import React from 'react';
 
 type ColsLayoutProps = Readonly<{
@@ -9,7 +9,7 @@ type ColsLayoutProps = Readonly<{
 
 export function ColsLayout({ children, className: css }: ColsLayoutProps) {
   return (
-    <BasicLayout className={clsx(
+    <BasicLayout className={cn(
       'grid',
       'grid-cols-1',
       'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]',
@@ -23,7 +23,7 @@ export function ColsLayout({ children, className: css }: ColsLayoutProps) {
 }
 export function BasicLayout({ children, className: css }: ColsLayoutProps) {
   return (
-    <div className={clsx(
+    <div className={cn(
       'max-w-full',
       'lg:w-7xl',
       'mx-auto',

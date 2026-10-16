@@ -1,10 +1,10 @@
-import clsx from "clsx";
+import { cn } from "cn";
 
 type MainProps = Readonly<{ children: React.ReactNode }>;
 
 export default function MainContent({ children }: MainProps) {
   return (
-    <main className={clsx(
+    <main className={cn(
       'grow',
       'text-xl',
       'text-white',

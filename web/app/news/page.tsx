@@ -6,6 +6,7 @@ import { ListNews } from './_components/ListNews'
 import { ColsLayout } from '@/components/layout/ColsLayout'
 import { InfoBlock } from '@/components/info-block/InfoBlock'
 import { NewsError } from './_components/NewsError'
+import { Section } from 'lucide-react'
 
 
 type NewsPageProps = Readonly<{
@@ -30,16 +31,22 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
   const page = Math.max(1, Number(pageParam) || 1)
 
   return (
-    <ColsLayout>
-      <ErrorBoundary fallback={NewsError}>
-        <Suspense fallback={<p>Loading News...</p>}>
-          <ListNews result={fetchPosts} page={page} />
-        </Suspense>
-      </ErrorBoundary>
-      <aside>
-        <InfoBlock />
-      </aside>
-    </ColsLayout>
+    <section>
+      <ColsLayout>
+        <NewsHeader />
+      </ColsLayout>
+      <ColsLayout>
+        <ErrorBoundary fallback={NewsError}>
+          <Suspense fallback={<p>Loading News...</p>}>
+            <ListNews result={fetchPosts} page={page} />
+          </Suspense>
+        </ErrorBoundary>
+        <aside>
+          <InfoBlock />
+        </aside>
+      </ColsLayout>
+
+    </section>
 
   )
 }

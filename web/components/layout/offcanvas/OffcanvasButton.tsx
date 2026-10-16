@@ -1,7 +1,7 @@
 'use client'
 
 import { useContext } from "react"
-import clsx from "clsx";
+import { cn } from "cn";
 import { OffcanvasState, OffcanvasStateProps } from "./OffcanvasStateProvider";
 import { Button } from "@/components/ui/button";
 import { RxHamburgerMenu } from "react-icons/rx";
@@ -17,7 +17,7 @@ export function OffcanvasButton() {
       type="button"
       onClick={handleToggle}
       size="icon-xl"
-      className={clsx(
+      className={cn(
         "md:hidden",
         "absolute",
         "top-4",

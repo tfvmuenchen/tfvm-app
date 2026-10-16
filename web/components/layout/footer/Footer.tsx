@@ -1,4 +1,4 @@
-import clsx from "clsx";
+import { cn } from "cn";
 import Link from "next/link";
 import type { IconType } from "react-icons";
 import { FaFacebook, FaYoutube, FaInstagram, FaWhatsapp } from "react-icons/fa";
@@ -94,7 +94,7 @@ function LegalFooter() {
   return (
     <>
       <p>{`© ${new Date().getFullYear()} ${copyright?.label}`}</p>
-      <ul className={clsx(
+      <ul className={cn(
         "flex",
         "flex-wrap",
         "lg:gap-4",
@@ -106,12 +106,12 @@ function LegalFooter() {
         {
           links.map((item) => (
             <li key={item.label}
-              className={clsx(
+              className={cn(
                 "not-first:lg:before:content-['|']",
                 "lg:before:pr-4",
               )}
             >
-              <span className={clsx(
+              <span className={cn(
                 "lg:whitespace-nowrap",
                 "border-l",
               )}>
