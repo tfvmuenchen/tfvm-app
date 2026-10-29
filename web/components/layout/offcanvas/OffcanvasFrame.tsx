@@ -1,9 +1,7 @@
 'use client'
-
 import { cn } from "cn"
 import { OffcanvasState, OffcanvasStateProps } from "./OffcanvasStateProvider"
 import { useContext } from "react"
-import { NavigationItems } from "../../navigation/NavigationItems"
 import { OffcanvasButton } from "./OffcanvasButton"
 
 
@@ -24,27 +22,9 @@ export function OffcanvasFrame({ children }: OffcanvasFrameProps) {
         "md:transition-none",
         "md:translate-x-0",
       )}>
-        <nav
-          id="navigation"
-          inert={!open}
-          aria-label="Mobile Navigation"
-          className={cn(
-            "w-[80vw]",
-            "shrink-0",
-            "bg-brand-background",
-            "p-6",
-            "md:hidden",
-          )}>
-          <NavigationItems mobile />
-        </nav>
-        <div className={cn(
-          "h-dvh",
-          "w-full",
-          "shrink-0",
-          "overflow-y-auto"
-        )}>
-          {children}
-        </div>
+
+        {children}
+
       </div>
     </div>
   )

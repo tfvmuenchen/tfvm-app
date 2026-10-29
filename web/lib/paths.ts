@@ -2,7 +2,7 @@ const cmsPublicPaths = [
   { cms: '/tut/kjt', publicPath: '/turniere-und-trainings/jugendtraining' },
   { cms: '/tut/dyp', publicPath: '/turniere-und-trainings/doppelturnierserie' },
   { cms: '/tfvm/mitgliedwerden', publicPath: '/tfvm/mitglied-werden' },
-] as const
+]
 
 const cmsByPublic = new Map(cmsPublicPaths.map((entry) => [entry.publicPath, entry.cms]))
 const publicByCms = new Map(cmsPublicPaths.map((entry) => [entry.cms, entry.publicPath]))

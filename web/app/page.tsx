@@ -1,5 +1,4 @@
 import { InfoBlock } from '@/components/info-block/InfoBlock'
-import { Card } from '@/components/layout/card/Card'
 import { ColsLayout } from '@/components/layout/ColsLayout'
 import { Brand } from '@/components/layout/header/Brand'
 import Link from 'next/link'

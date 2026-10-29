@@ -6,6 +6,8 @@ import { Montserrat, Roboto } from "next/font/google";
 import { PageShell } from '@/components/layout/PageShell'
 import { OffcanvasStateProvider } from '@/components/layout/offcanvas/OffcanvasStateProvider'
 import { OffcanvasFrame } from '@/components/layout/offcanvas/OffcanvasFrame'
+import { SiteNav } from '@/components/navigation/SiteNav';
+import { NavigationOffcanvas } from '@/components/navigation/NavigationOffcanvas';
 
 const montserrat = Montserrat({ subsets: ['latin'], variable: '--font-montserrat' });
 const roboto = Roboto({ subsets: ['latin'], variable: '--font-roboto' });
@@ -22,9 +24,22 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       <body className="min-h-dvh">
         <OffcanvasStateProvider>
           <OffcanvasFrame>
-            <PageShell>
-              {children}
-            </PageShell>
+            <>
+              <NavigationOffcanvas>
+                <SiteNav mobile={true} />
+              </NavigationOffcanvas>
+              <div className={cn(
+                "h-dvh",
+                "w-full",
+                "shrink-0",
+                "overflow-y-auto"
+              )}>
+                <PageShell>
+                  {children}
+                </PageShell>
+              </div>
+            </>
+
           </OffcanvasFrame>
         </OffcanvasStateProvider>
         {process.env.NODE_ENV === "development" && (
