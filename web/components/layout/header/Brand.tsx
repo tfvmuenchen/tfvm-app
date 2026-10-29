@@ -5,10 +5,10 @@ import { ContentHeader } from "./Headers";
 
 type BrandProps = Readonly<{
   className?: string;
-  nolong?: boolean;
+  short?: boolean;
 }>
 
-export function Brand({ className: css, nolong = false }: BrandProps) {
+export function Brand({ className: css, short = false }: BrandProps) {
   return (
     <ContentHeader>
       <section className={cn(
@@ -30,7 +30,7 @@ export function Brand({ className: css, nolong = false }: BrandProps) {
         </Link>
         <div className="flex gap-3">
           <h1 className="text-6xl">TFVM</h1>
-          {!nolong && <span className='text-lg'>Tischfussballvereinigung München</span>}
+          {!short && <span className='text-lg'>Tischfussballvereinigung München</span>}
         </div>
       </section>
     </ContentHeader>

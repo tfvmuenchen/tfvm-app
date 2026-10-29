@@ -6,7 +6,6 @@ import { ListNews } from './_components/ListNews'
 import { ColsLayout } from '@/components/layout/ColsLayout'
 import { InfoBlock } from '@/components/info-block/InfoBlock'
 import { NewsError } from './_components/NewsError'
-import { Section } from 'lucide-react'
 
 
 type NewsPageProps = Readonly<{

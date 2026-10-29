@@ -81,14 +81,6 @@ const buttonVariants = cva(
           "underline-offset-4",
           "hover:underline",
         ],
-        mainMenu: [
-          "font-brand",
-          "whitespace-nowrap",
-          "text-black",
-          "text-2xl",
-          "font-brand",
-          "mt-0",
-        ]
       },
       size: {
         default: [

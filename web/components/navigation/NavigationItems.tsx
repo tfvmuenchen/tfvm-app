@@ -1,6 +1,6 @@
 'use client'
 
-import { isNavGroup, NavItem, NavLink } from "@/types/navigation"
+import { isNavGroup, NavItem, } from "@/components/navigation/navigation"
 import { cn } from "cn"
 import { usePathname } from "next/navigation"
 import { NavigationiDropdown } from "./NavigationiDropdown"
@@ -16,35 +16,70 @@ type NavigationItemsProps = Readonly<{
 export function NavigationItems({ navigation, mobile = false }: NavigationItemsProps) {
 
   const pathname = usePathname()
-  const sharedCss = cn(
+  const defaultCss = cn(
+    "mt-0",
     "whitespace-nowrap",
     "text-black",
-    "font-medium",
     "cursor-pointer",
-    mobile ? "text-xl" : "text-2xl",
-    mobile ? "font-sans" : "font-brand",
-    mobile ? "mt-16" : "mt-0",
+    "font-medium",
+    "font-brand",
   )
 
+  const responsiveCss = cn(
+    "md:text-base",
+    "xl:text-xl",
+    "3xl:text-2xl",
+  )
 
+  const offcanvasCss = cn(
+    "text-xl",
+    "font-sans",
+    "mt-16",
+  )
 
-  return navigation ? (
-    <ul className={cn(
-      "flex",
-      mobile ? "gap-4" : "gap-12",
-      mobile ? "flex-col" : "flex-row",
-    )}>
+  const css = cn(
+    defaultCss,
+    mobile ? offcanvasCss : responsiveCss
+  )
+
+  const wrapperCss = cn(
+    "flex",
+    "items-stretch",
+    "justify-between",
+    "flex-wrap",
+    mobile ? cn(
+      "flex-col",
+      "gap-4",
+    ) : cn(
+      "flex-row",
+    ),
+  )
+
+  if (!navigation || navigation.length === 0) {
+    return <p className="error">All angels weep about missing navigation</p>
+  }
+
+  return (
+    <ul className={wrapperCss}>
       {navigation.map((item) =>
-        <li key={item.label}>
+        <li key={item.label} className="flex items-center px-1.5">
           {isNavGroup(item) ? (
             <DropdownMenu>
-              <NavigationiDropdown item={item} pathname={pathname} mobile={mobile} className={sharedCss} />
+              <NavigationiDropdown
+                item={item}
+                pathname={pathname}
+                mobile={mobile}
+                className={css} />
             </DropdownMenu>
           ) : (
-            <NavigationLink item={item} pathname={pathname} className={sharedCss} />
+            <NavigationLink
+              item={item}
+              pathname={pathname}
+              className={css}
+            />
           )}
         </li>
       )}
     </ul>
-  ) : "All angels weep about missing navigation"
+  )
 }

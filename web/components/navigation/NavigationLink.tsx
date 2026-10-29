@@ -1,5 +1,5 @@
 
-import { NavLink } from "@/types/navigation";
+import { NavLink } from "@/components/navigation/navigation";
 import { cn } from "cn";
 import Link from "next/link";
 

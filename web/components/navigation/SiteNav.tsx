@@ -3,7 +3,7 @@ import { BasicLayout } from '../layout/ColsLayout';
 import { NavigationItems } from './NavigationItems';
 import { fetchNavigation } from '@/lib/cms';
 import { toPublicPath } from '@/lib/paths';
-import { isNavGroup, type NavItem } from '@/types/navigation';
+import { isNavGroup, type NavItem } from '@/components/navigation/navigation';
 
 type SiteNavProps = Readonly<{
   sticky?: boolean;
@@ -13,12 +13,12 @@ function withPublicHrefs(items: NavItem[]): NavItem[] {
   return items.map((item) =>
     isNavGroup(item)
       ? {
-          ...item,
-          children: item.children.map((child) => ({
-            ...child,
-            href: toPublicPath(child.href),
-          })),
-        }
+        ...item,
+        children: item.children.map((child) => ({
+          ...child,
+          href: toPublicPath(child.href),
+        })),
+      }
       : { ...item, href: toPublicPath(item.href) },
   )
 }
@@ -43,11 +43,6 @@ export async function SiteNav({ sticky = false }: SiteNavProps) {
       <BasicLayout className='relative text-black'>
         <nav
           aria-label="Hauptnavigation"
-          className={cn(
-            "flex",
-            "gap-16",
-            "text-4xl",
-          )}
         >
 
           <NavigationItems navigation={navigation} />

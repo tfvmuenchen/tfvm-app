@@ -1,5 +1,5 @@
 import { CmsPage } from '@/types/page'
-import type { NavItem } from '../types/navigation'
+import type { NavItem } from '../components/navigation/navigation'
 import type { Paginated, PostDetail, PostListItem } from '../types/post'
 
 const cmsOrigin = process.env.CMS_ORIGIN ?? 'http://localhost:8080'

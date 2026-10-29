@@ -19,7 +19,7 @@ export default function HomePage() {
   return (
     <>
       <Header >
-        <Brand nolong />
+        <Brand short />
       </Header>
       <MainContent>
         <ColsLayout>
