@@ -32,6 +32,11 @@ export function NavigationOffcanvas({ children }: NavigationOffcanvasProps) {
         className={cn(
           "w-[80vw]",
           "shrink-0",
+          "sticky",
+          "top-0",
+          "self-start",
+          "h-dvh",
+          "overflow-y-auto",
           "bg-brand-background",
           "p-6",
           "md:hidden",

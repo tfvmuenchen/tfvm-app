@@ -1,29 +1,17 @@
 
 import { fetchPosts } from '@/lib/cms'
-import React, { Suspense } from 'react'
+import { Suspense } from 'react'
 import ErrorBoundary from '@/components/errorBoundary/ErrorBoundary'
 import { ListNews } from './_components/ListNews'
 import { ColsLayout } from '@/components/layout/ColsLayout'
 import { InfoBlock } from '@/components/info-block/InfoBlock'
 import { NewsError } from './_components/NewsError'
+import { NewsHeader } from './_components/NewsHeader'
 
 
 type NewsPageProps = Readonly<{
   searchParams: Promise<{ page?: string }>
 }>
-
-type NewsHeaderProps = Readonly<{
-  as?: keyof React.JSX.IntrinsicElements;
-  className?: string;
-}>
-
-export function NewsHeader({ as: Tag = 'h1', className: css }: NewsHeaderProps) {
-  return (
-    <Tag className={css}>Was gibt's Neues?</Tag>
-  )
-}
-
-
 
 export default async function NewsPage({ searchParams }: NewsPageProps) {
   const { page: pageParam } = await searchParams

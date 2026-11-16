@@ -19,7 +19,7 @@ export function OffcanvasButton() {
       size="icon-xl"
       className={cn(
         "md:hidden",
-        "absolute",
+        "fixed",
         "top-4",
         "left-6",
         "z-10",

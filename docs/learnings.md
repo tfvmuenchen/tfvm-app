@@ -170,3 +170,23 @@ footers, `web/next.config.ts`, `cms/plugins/tfvm/api/routes.php`, and
 Dropdown parents are `"href": null`. Kickerstudio stays the absolute `http://www.kickerstudio.de/…` URL with `"external": true`.
 
 Verified with `curl -H 'Accept: application/json' http://localhost:8080/api/v1/navigation` (HTTP 200).
+
+## 2026-11-16 — Unknown URLs end at `(site)/not-found.tsx`
+
+`web/app/(site)/[...slug]/page.tsx` matches every URL that no other route claims, so
+there is no path to Next's bare root 404. The catch-all calls `notFound()` when
+`/api/v1/pages/…` returns 404, and `web/app/(site)/not-found.tsx` renders
+"Seite nicht gefunden." inside the normal header and footer with HTTP 404. This covers
+`/does-not-exist`, `/foo/bar/baz` and `/medien` alike. `/news/does-not-exist` instead
+hits `news/[slug]/not-found.tsx` (also 404, with a link back to `/news`).
+
+`/medien` is a 404 because `GET /api/v1/pages/medien` itself returns 404, even though
+the navigation links to it. `/tut/dyp` answers 301 to
+`/turniere-und-trainings/doppelturnierserie` (from `web/redirects.ts`), which returns 200.
+
+Running `pnpm build` while `pnpm dev` is up overwrites the shared `web/.next` folder.
+The dev server then returns 500 with `Cannot find module './NNN.js'` until it is
+stopped, `.next` is deleted, and it is restarted.
+
+Verified with `curl -w '%{http_code}'` against `next start` after a clean
+`pnpm build`, and again against `pnpm dev`, with the local CMS container running.

@@ -6,7 +6,6 @@ import { formatDate } from '@/lib/formatDate'
 import { BasicLayout, ColsLayout } from '@/components/layout/ColsLayout'
 import Image from 'next/image'
 import { NewsDetailPageProps } from './_meta/generateMetadata'
-import { Card } from '@/components/layout/card/Card'
 
 export { generateMetadata } from './_meta/generateMetadata'
 

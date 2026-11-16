@@ -159,7 +159,7 @@ The allowlist is checked before render, so those other pages' PHP never runs.
 
 `meta_title` and `meta_description` are `null` when the theme file leaves them empty.
 The TypeScript shape is `CmsPage` in `web/types/page.ts`. The Next catch-all
-`web/app/[...slug]/page.tsx` loads it with `fetchPage()`.
+`web/app/(site)/[...slug]/page.tsx` loads it with `fetchPage()`.
 
 Unknown, hidden, or disallowed path:
 

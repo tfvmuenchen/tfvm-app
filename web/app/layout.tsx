@@ -29,10 +29,8 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                 <SiteNav mobile={true} />
               </NavigationOffcanvas>
               <div className={cn(
-                "h-dvh",
                 "w-full",
                 "shrink-0",
-                "overflow-y-auto"
               )}>
                 <PageShell>
                   {children}
