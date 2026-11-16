@@ -1,22 +1,37 @@
 
 import { cn } from 'cn';
 import React from 'react';
+import { Card } from './card/Card';
 
 type ColsLayoutProps = Readonly<{
   children: React.ReactNode;
   className?: string;
+  card?: boolean;
 }>
 
-export function ColsLayout({ children, className: css }: ColsLayoutProps) {
+export function ColsLayout({ children, className: css, card = true }: ColsLayoutProps) {
+
+  const layoutCss = cn(
+    'grid',
+    'grid-cols-1',
+    'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]',
+    'mb-8',
+    'gap-24',
+    css
+  )
+
+  if (card) {
+    return (
+      <BasicLayout>
+        <Card className={cn(layoutCss, "p-16")}>
+          {children}
+        </Card>
+      </BasicLayout>
+    );
+  }
+
   return (
-    <BasicLayout className={cn(
-      'grid',
-      'grid-cols-1',
-      'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]',
-      'mb-8',
-      'gap-24',
-      css
-    )}>
+    <BasicLayout className={layoutCss}>
       {children}
     </BasicLayout>
   );
@@ -24,8 +39,8 @@ export function ColsLayout({ children, className: css }: ColsLayoutProps) {
 export function BasicLayout({ children, className: css }: ColsLayoutProps) {
   return (
     <div className={cn(
-      'max-w-full',
-      'lg:w-7xl',
+      "container",
+      'max-w-screen-3xl',
       'mx-auto',
       'px-8 md:px-10',
       css

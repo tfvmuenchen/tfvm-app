@@ -25,14 +25,13 @@ export function NavigationItems({ navigation, mobile }: NavigationItemsProps) {
 
   const responsiveCss = cn(
     "md:text-base",
-    "xl:text-xl",
+    "xl:text-lg",
     "3xl:text-2xl",
   )
 
   const offcanvasCss = cn(
     "text-xl",
     "text-brand",
-    "font-sans",
     "mt-2",
   )
 
@@ -52,8 +51,8 @@ export function NavigationItems({ navigation, mobile }: NavigationItemsProps) {
       "mt-16",
     ) : cn(
       "flex-row",
-      "gap-x-[1%]",
-      "gap-y-0",
+      "gap-x-[1.2%]",
+      "gap-y-[0]",
     ),
   )
 
@@ -65,7 +64,7 @@ export function NavigationItems({ navigation, mobile }: NavigationItemsProps) {
           item={item}
           pathname={pathname}
           mobile={mobile}
-          css={css}
+          className={css}
         />
       )}
     </ul>

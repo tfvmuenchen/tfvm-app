@@ -4,19 +4,18 @@ import { Button } from "../../ui/button"
 import NavigationLink from "./NavigationLink"
 import { ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 import { cn } from "cn"
-import { useContext } from "react"
-import { OffcanvasState, OffcanvasStateProps } from "@/components/layout/offcanvas/OffcanvasStateProvider"
+
 
 
 type NavigationiDropdownProps = Readonly<{
+  open: boolean;
   item: NavGroup;
   pathname: string;
   mobile: boolean;
   className: string;
 }>
 
-export function NavigationDropdown({ item: { label, children }, pathname, className }: NavigationiDropdownProps) {
-  const { open } = useContext(OffcanvasState) as OffcanvasStateProps
+export function NavigationDropdown({ item: { label, children }, open, pathname, className }: NavigationiDropdownProps) {
   const css = className;
   const buttonEqualsText = "h-auto min-h-0 p-0"
   return (
@@ -32,7 +31,6 @@ export function NavigationDropdown({ item: { label, children }, pathname, classN
         )}>
 
           {label} {
-            // TODO: does not work
             open ? <ChevronUpIcon /> : <ChevronDownIcon />
           }
         </span>

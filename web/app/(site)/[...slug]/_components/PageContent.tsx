@@ -10,7 +10,11 @@ type PageContentProps = Readonly<{
 
 export function PageContent({ promise }: PageContentProps) {
   const page = use(promise).data;
+  console.log('page', page);
   return (
-    <div className="content">{parse(rewriteCmsHrefs(page.content_html ?? ''))}</div>
+    <article>
+      <h2>{parse(rewriteCmsHrefs(page.meta_title ?? ''))}</h2>
+      <div>{parse(rewriteCmsHrefs(page.content_html ?? ''))}</div>
+    </article>
   );
 }

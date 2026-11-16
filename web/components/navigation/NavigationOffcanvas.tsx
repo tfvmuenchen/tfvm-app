@@ -8,21 +8,36 @@ type NavigationOffcanvasProps = Readonly<{
 }>
 
 export function NavigationOffcanvas({ children }: NavigationOffcanvasProps) {
-  const { open } = useContext(OffcanvasState) as OffcanvasStateProps
+  const { open, handleToggle } = useContext(OffcanvasState) as OffcanvasStateProps
 
   return (
-    <section
-      id="navigation"
-      inert={!open}
-      aria-label="Mobile Navigation"
-      className={cn(
-        "w-[80vw]",
-        "shrink-0",
-        "bg-brand-background",
-        "p-6",
-        "md:hidden",
-      )}>
-      {children}
-    </section>
+    <>
+      <button
+        className={
+          cn(
+            open ? "block" : "hidden",
+            "absolute",
+            "inset-y-0",
+            "left-[80vw]",
+            "right-0",
+            "z-10",
+          )
+        }
+        onClick={handleToggle}
+      />
+      <section
+        id="navigation"
+        inert={!open}
+        aria-label="Mobile Navigation"
+        className={cn(
+          "w-[80vw]",
+          "shrink-0",
+          "bg-brand-background",
+          "p-6",
+          "md:hidden",
+        )}>
+        {children}
+      </section>
+    </>
   )
 };

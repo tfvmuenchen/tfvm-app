@@ -21,7 +21,7 @@ export default function HomePage() {
         <Brand short />
       </Header>
       <MainContent>
-        <ColsLayout>
+        <ColsLayout card={false}>
           <section>
             <h1 className='font-bold text-4xl mt-0'>
               Tischfussball aus der Landeshauptstadt
@@ -30,8 +30,6 @@ export default function HomePage() {
               Willkommen auf der offiziellen Seite
               der Tischfussballvereinigung München e.V.
             </p>
-
-
             <ErrorBoundary fallback={LoadError}>
               <Suspense fallback={<p>Loading News...</p>}>
                 <NewsHeader as="h2" className='text-2xl' />

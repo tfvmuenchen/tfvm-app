@@ -1,27 +1,41 @@
-import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { cn } from "cn";
 import { NavItem, isNavGroup } from "../navigation";
-import { NavigationDropdown } from "./NavigationDropdown";
 import NavigationLink from "./NavigationLink";
 import { MobileGroupNavigation } from "./MobileGroupNavigation";
+import { DropdownMenuControlled } from "./DropdownMenuControlled";
+import { ChevronRight } from "lucide-react"
+import { useContext } from "react";
+import { OffcanvasState, OffcanvasStateProps } from "@/components/layout/offcanvas/OffcanvasStateProvider";
 
 export type RenderNavigationItemProps = Readonly<{
   item: NavItem;
   pathname: string;
   mobile: boolean;
-  css: string;
+  className: string;
 }>
 
 export function RenderNavigationItem({
   item,
   pathname,
   mobile,
-  css,
+  className: css,
 }: RenderNavigationItemProps) {
 
+  const { handleToggle } = useContext(OffcanvasState) as OffcanvasStateProps;
+
   const listCss = cn(
-    "flex px-1.5",
+    "flex",
+    "relative",
     mobile && "flex-col"
+  )
+
+  const indicatorCss = cn(
+    "absolute",
+    "-left-9",
+    "top-3",
+    "w-5",
+    "text-brand",
+    "stroke-4",
   )
 
   if (isNavGroup(item) && mobile) {
@@ -29,8 +43,10 @@ export function RenderNavigationItem({
       <MobileGroupNavigation
         item={item}
         pathname={pathname}
-        css={css}
+        className={css}
         listCss={listCss}
+        indicator={() => <ChevronRight className={indicatorCss} />}
+        toggleOffcanvas={mobile ? handleToggle : undefined}
       />
     )
   }
@@ -38,19 +54,20 @@ export function RenderNavigationItem({
   return (
     <li className={listCss}>
       {isNavGroup(item) ? (
-        <DropdownMenu>
-          <NavigationDropdown
-            item={item}
-            pathname={pathname}
-            mobile={mobile}
-            className={css}
-          />
-        </DropdownMenu>
+        <DropdownMenuControlled
+          item={item}
+          pathname={pathname}
+          mobile={mobile}
+          className={css}
+        />
+
       ) : (
         <NavigationLink
           item={item}
           pathname={pathname}
           className={css}
+          indicator={mobile ? () => <ChevronRight className={indicatorCss} /> : undefined}
+          toggleOffcanvas={mobile ? handleToggle : undefined}
         />
       )}
     </li>
