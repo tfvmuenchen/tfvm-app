@@ -11,7 +11,7 @@ class PagesController extends Controller
 {
     /**
      * Theme page file names without the .htm extension.
-     * News, teams, calendar, newsletter, Medien, and the member apps stay off this list.
+     * News, calendar, newsletter, livestream, and the member apps stay off this list.
      */
     private const EXPOSED = [
         'turniere-trainings/dyp',
@@ -29,6 +29,13 @@ class PagesController extends Controller
         'rechtliches/impressum',
         'rechtliches/datenschutz',
         'orte/spielstaetten',
+        'team/mitmachen',
+        'team/team1',
+        'team/team2',
+        'team/team3',
+        'team/team4',
+        'team/team5',
+        'media/medien',
     ];
 
     public function show(string $path): JsonResponse
