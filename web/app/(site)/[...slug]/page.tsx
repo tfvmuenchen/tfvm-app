@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { ColsLayout } from '@/components/layout/ColsLayout'
+import { BasicLayout, } from '@/components/layout/ColsLayout'
 import { fetchPage, isNotFound } from '@/lib/cms'
 import { toCmsPath, toPublicPath } from '@/lib/paths'
 
@@ -56,13 +56,13 @@ export default async function CmsPageRoute({ params }: CmsPageProps) {
   }
 
   return (
-    <ColsLayout>
+    <BasicLayout>
       <ErrorBoundary fallback={LoadError}>
         <Suspense fallback={<p>Loading Page...</p>}>
           <PageContent promise={promise} />
         </Suspense>
       </ErrorBoundary>
-    </ColsLayout>
+    </BasicLayout>
   )
 }
 

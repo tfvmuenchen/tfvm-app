@@ -190,3 +190,33 @@ stopped, `.next` is deleted, and it is restarted.
 
 Verified with `curl -w '%{http_code}'` against `next start` after a clean
 `pnpm build`, and again against `pnpm dev`, with the local CMS container running.
+
+## 2026-11-16 — All header menu links resolve in Next; API rate limit surfaces as 500
+
+This supersedes the `/medien` 404 noted in the previous entry. With `team/mitmachen`,
+`team/team1`–`team5` and `media/medien` added to `PagesController::EXPOSED`, and
+`/members-verify` ported to its own Next route, all eight menu links that used to 404
+in Next return 200: `/saison/aktuell/mitmachen`, `/saison/aktuell/team1`–`team5`,
+`/medien`, `/members-verify`. The BTFV Sportdirector and YouTube iframes in those
+pages come through `PageContent` unchanged (one per team page, ten on Medien).
+`medien.htm` also yields seven empty `<videostuff>` elements and one iframe with an
+empty `src`; that is theme content, not a rendering fault.
+
+`POST /api/v1/members/verify` reads `storage/app/media/mastore-2026/mastore-2026-verify.csv`.
+That file exists in the local container. A code from it returned `found: true`, `T00000`
+returned `found: false`, and a malformed value returned 422. The route needs no CSRF token.
+
+The CMS API limit (60 requests per minute per IP) is easy to hit: a link crawl of the
+frontend tripped it within seconds. Once it is exceeded, the CMS answers `429` and Next
+renders `500` for any page whose fetch fails with a status other than 404. All requests
+from Next reach the CMS from the Next server's IP, so the budget is shared by every
+visitor.
+
+Footer links (still open): `web/components/layout/footer/Footer.tsx` uses relative
+hrefs `rechtliches/impressum`, `rechtliches/datenschutz` and `tfvm/foerderer`. On any
+page two or more segments deep they resolve under the current path and 404. The
+Förderer page's URL is `/foerderer`, so `tfvm/foerderer` 404s everywhere.
+
+Verified by crawling `pnpm dev` from `/` with a Python script (83 pages), then
+rechecking failures with `curl` spaced 3–4 s apart, and testing the verify form in the
+browser.

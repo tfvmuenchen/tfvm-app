@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Tfvm\Api\Http\Controllers\MembersController;
 use Tfvm\Api\Http\Controllers\NavigationController;
 use Tfvm\Api\Http\Controllers\PagesController;
 use Tfvm\Api\Http\Controllers\PostsController;
@@ -12,4 +13,5 @@ Route::prefix('api/v1')
         Route::get('posts/{slug}', [PostsController::class, 'show']);
         Route::get('navigation', [NavigationController::class, 'index']);
         Route::get('pages/{path}', [PagesController::class, 'show'])->where('path', '.*');
+        Route::post('members/verify', [MembersController::class, 'verify']);
     });

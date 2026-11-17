@@ -14,9 +14,6 @@ export default function HomePage() {
   return (
     <ColsLayout card={false}>
       <section>
-        <h1 className='font-bold text-4xl mt-0'>
-          Tischfussball aus der Landeshauptstadt
-        </h1>
         <p className='font-brand font-medium text-3xl mb-16'>
           Willkommen auf der offiziellen Seite
           der Tischfussballvereinigung München e.V.

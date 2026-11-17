@@ -5,7 +5,7 @@ JSON API that the React frontends consume from October CMS.
 Source: plugin `cms/plugins/tfvm/api`.
 
 - **Routes:** `cms/plugins/tfvm/api/routes.php`
-- **Controllers:** `cms/plugins/tfvm/api/http/controllers/PostsController.php`, `cms/plugins/tfvm/api/http/controllers/PagesController.php`, `cms/plugins/tfvm/api/http/controllers/NavigationController.php`
+- **Controllers:** `cms/plugins/tfvm/api/http/controllers/PostsController.php`, `cms/plugins/tfvm/api/http/controllers/PagesController.php`, `cms/plugins/tfvm/api/http/controllers/NavigationController.php`, `cms/plugins/tfvm/api/http/controllers/MembersController.php`
 - **Response shapes:** `cms/plugins/tfvm/api/classes/PostTransformer.php` (posts). Page JSON is built in `PagesController`.
 - **Client:** `web/lib/cms.ts` (server-side), `web2/src/api/posts.ts` (browser)
 
@@ -33,10 +33,11 @@ Rate limit: **60 requests per minute per IP** (`throttle:tfvm-api`, defined in
 | `GET` | `/api/v1/posts/{slug}` | Single published blog post incl. content |
 | `GET` | `/api/v1/pages/{path}` | One allowlisted static theme page |
 | `GET` | `/api/v1/navigation` | Header menu mirrored from the Twig theme |
+| `POST` | `/api/v1/members/verify` | Look up a member verification number |
 
 `/api/v1/posts` serves **RainLab.Blog posts only**. `/api/v1/pages/{path}` serves an
-allowlist of static theme pages under `cms/themes/tfvm/pages/`. Home, news, teams,
-calendar, newsletter, Medien, and the member apps are not on that list. The full site
+allowlist of static theme pages under `cms/themes/tfvm/pages/`. Home, news, calendar,
+newsletter, livestream, and the member apps are not on that list. The full site
 map is in `docs/sitemap.md`.
 
 ### `GET /api/v1/posts`
@@ -141,6 +142,8 @@ Only these theme files are exposed (names without `.htm`):
 - `orga/vsatzung`, `orga/vstrafordnung`, `orga/vbeitragsordnung`, `orga/vleistungen`, `orga/vausweis`
 - `rechtliches/impressum`, `rechtliches/datenschutz`
 - `orte/spielstaetten`
+- `team/mitmachen`, `team/team1` … `team/team5`
+- `media/medien`
 
 A missing URL, a hidden page (`is_hidden`), or any file not on that list returns `404`.
 The allowlist is checked before render, so those other pages' PHP never runs.
@@ -219,6 +222,38 @@ If a referenced theme page cannot be resolved, the endpoint returns `500`:
 ```json
 { "message": "Navigation could not be resolved" }
 ```
+
+### `POST /api/v1/members/verify`
+
+Replaces the `onVerifyMember` AJAX handler of the Twig page
+`cms/themes/tfvm/pages/dadm/mitglieder-verifizierung.htm` (`/members-verify`). It reads
+the same file, `storage/app/media/mastore-2026/mastore-2026-verify.csv`, and matches the
+trimmed first column. The second column is the member name.
+
+Request body (JSON or form-encoded):
+
+```json
+{ "verification_number": "T12345" }
+```
+
+Match:
+
+```json
+{ "data": { "found": true, "member": "Max Mustermann", "verification": "T12345" } }
+```
+
+No match, or the CSV file is missing:
+
+```json
+{ "data": { "found": false } }
+```
+
+A number that is not `T` followed by five digits returns `422` with
+`{ "message": "Invalid verification number" }`.
+
+The TypeScript shape is `MemberVerification` in `web/types/member.ts`. The Next page
+`web/app/(site)/members-verify/page.tsx` calls it server-side through a server action
+and `verifyMember()` in `web/lib/cms.ts`, so the browser never posts to the CMS directly.
 
 ## Object shapes
 

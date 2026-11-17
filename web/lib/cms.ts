@@ -1,4 +1,5 @@
 import { CmsPage } from '@/types/page'
+import type { MemberVerification } from '@/types/member'
 import type { NavItem } from '../components/navigation/navigation'
 import type { Paginated, PostDetail, PostListItem } from '../types/post'
 
@@ -13,9 +14,14 @@ class CmsRequestError extends Error {
   }
 }
 
-async function request<T>(path: string): Promise<T> {
+async function request<T>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(`${cmsOrigin}${path}`, {
-    headers: { Accept: 'application/json' },
+    method: body === undefined ? 'GET' : 'POST',
+    headers: {
+      Accept: 'application/json',
+      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
     cache: 'no-store',
   })
 
@@ -54,4 +60,10 @@ export function fetchPage(path: string) {
     .map((segment) => encodeURIComponent(segment))
 
   return request<{ data: CmsPage }>(`/api/v1/pages/${segments.join('/')}`)
+}
+
+export function verifyMember(verificationNumber: string) {
+  return request<{ data: MemberVerification }>('/api/v1/members/verify', {
+    verification_number: verificationNumber,
+  })
 }
