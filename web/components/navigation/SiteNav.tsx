@@ -15,12 +15,16 @@ export async function SiteNav({ sticky = false, mobile = false }: SiteNavProps) 
   return (
     <div className={cn(
       mobile ? "block" : "hidden",
-      mobile ? "bg-brand-background" : "bg-brand",
+      // "bg-brand",
+      "border-y-2",
+      "border-brand",
       "md:block",
+      "md:py-4",
+      "md:bg-brand-background",
       'mb-10',
       sticky && 'sticky top-0 z-10',
     )}>
-      <BasicLayout className='relative text-black'>
+      <BasicLayout className='relative'>
         <NavigationSetup mobile={mobile} />
       </BasicLayout>
     </div>

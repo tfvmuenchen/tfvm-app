@@ -12,18 +12,20 @@ export function Header({ children }: HeaderProps) {
         'flex',
         'flex-col',
         'text-xl',
-        'border-t-32',
-        'border-brand',
+        // 'border-t-32',
+        // 'border-brand',
         'text-brand',
       )}>
         <div data-brand-wrapper className={cn(
           "w-full",
-          "border-t-8",
-          "border-brand",
-          "mt-2",
-          "bg-[url(/assets/images/banner.png)]",
-          "bg-position-[center_bottom_-35rem]",
+          // "border-t-8",
+          // "border-brand",
+          // "mt-2",
+          "bg-[url(/assets/images/tfvm-header.png)]",
+          "bg-position-[center_center]",
           "bg-cover",
+          "bg-fixed",
+          "xl:h-64"
         )}>
 
           <BasicLayout className={cn(

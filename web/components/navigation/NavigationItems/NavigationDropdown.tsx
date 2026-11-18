@@ -17,7 +17,7 @@ type NavigationiDropdownProps = Readonly<{
 
 export function NavigationDropdown({ item: { label, children }, open, pathname, className }: NavigationiDropdownProps) {
   const css = className;
-  const buttonEqualsText = "h-auto min-h-0 p-0"
+  const buttonEqualsText = "h-auto min-h-0 p-0 bg-transparent rounded-none "
   return (
     <>
       <DropdownMenuTrigger render={

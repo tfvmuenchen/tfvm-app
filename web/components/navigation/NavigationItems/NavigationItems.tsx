@@ -17,7 +17,7 @@ export function NavigationItems({ navigation, mobile }: NavigationItemsProps) {
   const defaultCss = cn(
     "mt-0",
     "whitespace-nowrap",
-    "text-black",
+    "text-white",
     "cursor-pointer",
     "font-medium",
     "font-brand",
