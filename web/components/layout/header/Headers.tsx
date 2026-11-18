@@ -8,6 +8,8 @@ type HeaderProps = Readonly<{ children: React.ReactNode }>
 export function Header({ children }: HeaderProps) {
   return (
     <>
+
+      <SiteNav sticky />
       <header className={cn(
         'flex',
         'flex-col',
@@ -25,7 +27,10 @@ export function Header({ children }: HeaderProps) {
           "bg-position-[center_center]",
           "bg-cover",
           "bg-fixed",
-          "xl:h-64"
+          "xl:h-64",
+          "border-b-2",
+          "border-brand",
+          "mb-10",
         )}>
 
           <BasicLayout className={cn(
@@ -39,7 +44,6 @@ export function Header({ children }: HeaderProps) {
           </BasicLayout>
         </div>
       </header>
-      <SiteNav sticky />
 
     </>
   )

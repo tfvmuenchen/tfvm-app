@@ -1,0 +1,95 @@
+'use client'
+
+import { NavGroup, NavItem, isNavGroup } from "@/components/navigation/navigation"
+import { NavigationLink } from "@/components/navigation/NavigationLink"
+import { desktopLinkCss } from "@/components/navigation/navStyles"
+import { Button } from "@/components/ui/button"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLinkItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { cn } from "cn"
+import { ChevronDownIcon, ChevronUpIcon } from "lucide-react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { useState } from "react"
+
+const wrapperCss = cn(
+  "flex",
+  "items-stretch",
+  "flex-wrap",
+  "py-[1px]",
+  "flex-row",
+  "gap-x-[1.2%]",
+  "gap-y-[0]",
+)
+
+const listCss = cn(
+  "flex",
+  "relative",
+)
+
+const buttonEqualsText = "h-auto min-h-0 p-0 bg-transparent rounded-none "
+
+type DesktopNavProps = Readonly<{
+  navigation: NavItem[]
+}>
+
+export function DesktopNav({ navigation }: DesktopNavProps) {
+  const pathname = usePathname()
+
+  return (
+    <ul className={wrapperCss}>
+      {navigation.map((item) =>
+        <li key={item.label} className={listCss}>
+          {isNavGroup(item) ? (
+            <NavDropdown item={item} pathname={pathname} />
+          ) : (
+            <NavigationLink item={item} pathname={pathname} className={desktopLinkCss} />
+          )}
+        </li>
+      )}
+    </ul>
+  )
+}
+
+type NavDropdownProps = Readonly<{
+  item: NavGroup;
+  pathname: string;
+}>
+
+function NavDropdown({ item: { label, children }, pathname }: NavDropdownProps) {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <DropdownMenu onOpenChange={setOpen}>
+      <DropdownMenuTrigger render={
+        <Button className={buttonEqualsText} />
+      }>
+        <span className={cn(
+          desktopLinkCss,
+          "leading-0",
+          "flex",
+          "items-center"
+        )}>
+          {label} {
+            open ? <ChevronUpIcon /> : <ChevronDownIcon />
+          }
+        </span>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className={"w-auto min-w-2xs"}>
+        <DropdownMenuGroup>
+          {children.map((child) =>
+            <DropdownMenuLinkItem
+              key={child.label + child.href}
+              closeOnClick
+              render={
+                <Link href={child.href} target={child.external ? "_blank" : "_self"} />
+              }
+              className={cn(desktopLinkCss, child.href === pathname && "font-bold")}
+            >
+              {child.label}
+            </DropdownMenuLinkItem>
+          )}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}

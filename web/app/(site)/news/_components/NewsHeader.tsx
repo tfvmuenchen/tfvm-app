@@ -7,6 +7,6 @@ type NewsHeaderProps = Readonly<{
 
 export function NewsHeader({ as: Tag = 'h1', className: css }: NewsHeaderProps) {
   return (
-    <Tag className={css}>Was gibt's Neues?</Tag>
+    <Tag className={css}>Was gibt&apos;s Neues?</Tag>
   )
 }

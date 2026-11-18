@@ -1,36 +1,33 @@
-
 import { NavLink } from "@/components/navigation/navigation";
+import { indicatorCss } from "@/components/navigation/navStyles";
 import { cn } from "cn";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import React, { JSX } from "react";
 
 type NavigationLinkProps = Readonly<{
   item: NavLink;
   pathname: string;
   className: string;
-  indicator?: () => JSX.Element;
-  sub?: boolean;
+  showIndicator?: boolean;
   toggleOffcanvas?: () => void
 }>
 
-export default function NavigationLink({
+export function NavigationLink({
   item,
   pathname,
   className: css,
-  sub = false,
-  indicator: Indicator,
+  showIndicator = false,
   toggleOffcanvas
 }: NavigationLinkProps) {
   const active = item.href === pathname
   return (
     <>
-      {Indicator && active && <Indicator />}
+      {showIndicator && active && <ChevronRight className={indicatorCss} />}
       <Link href={item.href}
         target={item.external ? "_blank" : "_self"}
         className={cn(
           css,
           active && "font-bold",
-          sub && "text-md text-white",
         )}
         onClick={toggleOffcanvas}
       >

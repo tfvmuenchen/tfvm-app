@@ -220,3 +220,35 @@ Förderer page's URL is `/foerderer`, so `tfvm/foerderer` 404s everywhere.
 Verified by crawling `pnpm dev` from `/` with a Python script (83 pages), then
 rechecking failures with `curl` spaced 3–4 s apart, and testing the verify form in the
 browser.
+
+## 2026-11-17 — Frontend lint setup and its ESLint version ceiling
+
+`web` had no ESLint before this date; only the editor linted. It now uses ESLint 9 with
+`eslint-config-next` pinned to the installed Next version (15.5.25), configured in
+`web/eslint.config.mjs` through `FlatCompat`, and run with `pnpm --dir web lint`.
+
+ESLint cannot go to 10 while Next is on 15: `eslint-config-next@15.5.25` declares
+`eslint: ^7.23.0 || ^8.0.0 || ^9.0.0`, and its bundled `eslint-plugin-react` declares up
+to `^9.7`. pnpm flags ESLint 9 as unsupported upstream; that warning is expected until a
+Next 16 upgrade. `next lint` is deprecated in 15.5, so the script calls `eslint` directly.
+
+`next build` (and therefore the `web` Docker image build) runs ESLint and fails on lint
+errors: `next/dist/lib/verifyAndLint.js` throws a `CompileError` when the lint result is
+an error, and `next.config.ts` does not set `eslint.ignoreDuringBuilds`.
+
+Verified by reading both packages' `peerDependencies` in `node_modules`, reading the Next
+build source, and running `pnpm --dir web lint` (clean after fixing one
+`react/no-unescaped-entities` error in `NewsHeader.tsx`).
+
+## 2026-11-17 — Hydration warnings caused by the Cursor browser tool
+
+Opening a page with the Cursor IDE browser's navigate or snapshot tool adds
+`data-cursor-ref="eNN"` attributes to the DOM before React hydrates. Next's dev overlay
+then reports "A tree hydrated but some attributes of the server rendered HTML didn't
+match the client properties", and the diff lists only `data-cursor-ref` lines. That
+warning does not point to an app bug. After a reload done with `location.reload()`
+through CDP, with no snapshot taken, the page had no `data-cursor-ref` attributes and
+no hydration issue was logged.
+
+Verified on `pnpm dev` at `/` and `/news` by reading the overlay's diff text, then
+reloading without a snapshot.

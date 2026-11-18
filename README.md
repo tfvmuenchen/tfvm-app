@@ -57,6 +57,16 @@ pnpm --dir web dev
 
 `web/.env.local` sets `CMS_ORIGIN=http://localhost:8080` so the dev server can reach October on the host. For October commands, use `docker compose exec cms php artisan <command>`.
 
+Check the frontend before committing:
+
+```bash
+pnpm --dir web lint        # ESLint (next/core-web-vitals + next/typescript)
+pnpm --dir web lint:fix    # apply autofixes
+pnpm --dir web typeCheck   # tsc --noEmit
+```
+
+The rules live in `web/eslint.config.mjs`. `next build`, including the Docker image build, also runs ESLint and fails on lint errors.
+
 ## Production-like run
 
 Stop `pnpm dev` first. Both servers use port 3000.
