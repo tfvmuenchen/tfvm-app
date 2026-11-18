@@ -2,14 +2,18 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import './globals.css'
 import { cn } from 'cn'
-import { Montserrat, Roboto } from "next/font/google";
+import { Barlow_Condensed, Roboto } from "next/font/google";
 import { PageShell } from '@/components/layout/PageShell'
 import { OffcanvasStateProvider } from '@/components/layout/offcanvas/OffcanvasStateProvider'
 import { OffcanvasFrame } from '@/components/layout/offcanvas/OffcanvasFrame'
 import { SiteNav } from '@/components/navigation/SiteNav';
 import { NavigationOffcanvas } from '@/components/navigation/NavigationOffcanvas';
 
-const montserrat = Montserrat({ subsets: ['latin'], variable: '--font-montserrat' });
+const barlowCondensed = Barlow_Condensed({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-barlow-condensed',
+});
 const roboto = Roboto({ subsets: ['latin'], variable: '--font-roboto' });
 
 
@@ -20,7 +24,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="de" className={cn("dark", "min-h-dvh", "font-sans", montserrat.variable, roboto.variable)}>
+    <html lang="de" className={cn("dark", "min-h-dvh", "font-sans", barlowCondensed.variable, roboto.variable)}>
       <body className="min-h-dvh">
         <OffcanvasStateProvider>
           <OffcanvasFrame>

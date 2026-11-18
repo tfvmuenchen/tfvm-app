@@ -5,19 +5,17 @@ import { Brand } from "@/components/layout/header/Brand";
 
 type SiteFrameProps = Readonly<{
   children: React.ReactNode;
-  shortBrand?: boolean;
+  brand?: React.ReactNode;
 }>;
 
-export function SiteFrame({ children, shortBrand = false }: SiteFrameProps) {
+export function SiteFrame({ children, brand = <Brand /> }: SiteFrameProps) {
   return (
     <>
-      <Header>
-        <Brand short={shortBrand} />
-      </Header>
+      <Header>{brand}</Header>
       <MainContent>
         {children}
       </MainContent>
       <Footer />
     </>
-  )
+  );
 }

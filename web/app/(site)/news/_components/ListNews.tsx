@@ -5,31 +5,36 @@ import Link from "next/link";
 import { cn } from "cn";
 import { NewsMeta } from "./NewsMeta";
 import { Card } from "@/components/layout/card/Card";
+import { SectionTitle } from "@/components/ui/section-title";
 
 type ListNewsProps = Readonly<{
   result: (page?: number, perPage?: number) => Promise<Paginated<PostListItem>>;
   page: number;
   perPage?: number;
   showPagination?: boolean;
+  tag?: keyof React.JSX.IntrinsicElements;
 }>
 
-export function ListNews({ result, page, perPage = 10, showPagination = true }: ListNewsProps) {
+export function ListNews({ result, page, perPage = 10, showPagination = true, tag: Tag = 'h2' }: ListNewsProps) {
   const news = use(result(page, perPage))
   return (
     <div>
+      <SectionTitle>
+        Aktuelles aus dem Verein
+      </SectionTitle>
       <ul>
         {news.data.map((post) => {
           return (
             <li key={post.id}>
               <Card as="article" className="mx-auto">
-                <h2 className={cn(
+                <Tag className={cn(
                   'font-brand',
                   'text-brand',
                   'text-2xl',
                   'mb-8',
                 )}>
                   <Link href={`/news/${post.slug}`}>{post.title}</Link>
-                </h2>
+                </Tag>
 
                 {post.excerpt ? <p className="mb-4 lg:w-text text-xl">{post.excerpt}</p> : null}
 

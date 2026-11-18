@@ -12,8 +12,9 @@ export function Card({ as: Tag = 'div', className, children }: CardProps) {
   const css = cn(
     'p-8',
     'my-5',
-    'rounded-4xl',
-    'bg-brand-background',
+    'rounded-sm',
+    'bg-card',
+    'text-card-foreground',
     className
   )
 

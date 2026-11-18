@@ -8,13 +8,11 @@ export function PageShell({ children }: PageShellProps) {
       'flex',
       'flex-col',
       'min-h-dvh',
-      'bg-black',
+      'color-brand-background',
       'text-xl',
-      'text-black',
     )}>
       {children}
     </div>
   )
-
 }
 

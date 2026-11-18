@@ -12,9 +12,10 @@
 
 :root {
   /* palette */
-  --brand: #F7EC2E;
-  --bg: oklch(0.145 0 0);
-  --surface: oklch(21% 0.034 264.665);
+  --brand: oklch(0.9261 0.1817 108.46);
+  --bg: oklch(0.3086 0.0155 264.32);
+  --surface: oklch(0.3703 0.0206 262.61);
+  --surface-dark: oklch(0.2794 0.0164 259.78);
   --text: oklch(0.985 0 0);
   --text-muted: oklch(0.708 0 0);
   --radius: 0.5rem;
@@ -42,7 +43,7 @@
 
 @theme inline {
   --font-sans: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-barlow-condensed), ui-sans-serif, system-ui, sans-serif;
   --font-brand: var(--font-heading);
 
   --color-brand: var(--brand);
@@ -51,6 +52,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
+  --color-card-dark: var(--surface-dark);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
@@ -81,9 +83,13 @@
     @apply border-border outline-ring/50;
   }
 
+  main h1 {
+    @apply font-brand
+  }
+
   main h1,
   main h2 {
-    @apply font-brand text-brand text-4xl my-10;
+    @apply text-4xl my-10;
   }
 
   main p {

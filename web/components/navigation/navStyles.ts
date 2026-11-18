@@ -6,7 +6,6 @@ export const linkBaseCss = cn(
   "text-white",
   "cursor-pointer",
   "font-medium",
-  "font-brand",
 )
 
 export const desktopLinkCss = cn(

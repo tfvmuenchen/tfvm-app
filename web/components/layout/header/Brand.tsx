@@ -1,14 +1,13 @@
-import Image from "next/image";
-import Link from "next/link";
 import { cn } from "cn";
 import { ContentHeader } from "./Headers";
+import { SectionTitle } from "@/components/ui/section-title";
 
-type BrandProps = Readonly<{
+type LockupProps = Readonly<{
   className?: string;
-  short?: boolean;
-}>
+  children: React.ReactNode;
+}>;
 
-export function Brand({ className: css, short = false }: BrandProps) {
+function BrandLockup({ className: css, children }: LockupProps) {
   return (
     <ContentHeader>
       <section className={cn(
@@ -18,26 +17,44 @@ export function Brand({ className: css, short = false }: BrandProps) {
         "gap-8",
         css,
       )}>
-        <Link href="/" className="brand">
-          <Image
-            src={"/assets/images/tfvm-logo.svg"}
-            alt="Logo des TFV München"
-            width={0}
-            height={0}
-            sizes="(min-width: 1024px) 50, 100"
-            style={{ width: "100px", height: "auto" }}
-          />
-        </Link>
-        <div className="flex gap-3">
-
-          {!short
-            ? <h1 className="text-6xl">TFV <span className='text-lg'>Tischfussballvereinigung München e.V</span></h1>
-            : <h1 className="text-5xl">Tischfussball aus der Landeshauptstadt</h1>
-          }
-
+        <div className="flex flex-col gap-3">
+          {children}
         </div>
       </section>
     </ContentHeader>
-  )
+  );
+}
 
-};
+const clubTitle = (
+  <span className="text-2xl text-brand font-sans mb-4">Tischfussballvereinigung München e.V</span>
+);
+
+const slogan = <h1 className="text-7xl leading-16 text-white mb-9">Vier Stangen. Zwei Tore.<br />Eine Leidenschaft.</h1>
+
+const subSlogan = (
+  <SectionTitle>
+    Tischfussball aus der Landeshauptstadt
+  </SectionTitle>
+);
+
+type BrandProps = Readonly<{
+  className?: string;
+}>;
+
+export function Brand({ className }: BrandProps) {
+  return (
+    <BrandLockup className={className}>
+      {clubTitle}
+    </BrandLockup>
+  );
+}
+
+export function HomeBrand({ className }: BrandProps) {
+  return (
+    <BrandLockup className={className}>
+      {clubTitle}
+      {slogan}
+      {subSlogan}
+    </BrandLockup>
+  );
+}

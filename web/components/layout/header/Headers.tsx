@@ -16,18 +16,18 @@ export function Header({ children }: HeaderProps) {
         'text-xl',
         // 'border-t-32',
         // 'border-brand',
-        'text-brand',
+        'text-white',
       )}>
         <div data-brand-wrapper className={cn(
           "w-full",
           // "border-t-8",
           // "border-brand",
           // "mt-2",
-          "bg-[url(/assets/images/tfvm-header.png)]",
+          "bg-[linear-gradient(90deg,rgba(0,0,0,1)_0%,rgba(255,255,255,0)_25%,rgba(255,255,255,0)_100%),url(/assets/images/tfvm-header.png)]",
           "bg-position-[center_center]",
           "bg-cover",
           "bg-fixed",
-          "xl:h-64",
+          "md:h-84",
           "border-b-2",
           "border-brand",
           "mb-10",
@@ -65,7 +65,6 @@ export function ContentHeader({ sticky = false, children }: HeaderContent) {
       'w-full',
       'font-brand',
       'font-semibold',
-      'text-brand',
       'text-5xl',
       sticky && 'sticky top-0 z-10'
     )}>

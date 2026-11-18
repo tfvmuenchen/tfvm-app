@@ -7,6 +7,8 @@ import { DesktopNav } from './DesktopNav';
 import { MobileNav } from './MobileNav';
 import NavigationLoadError from './NavigationLoadError';
 import { withPublicHrefs } from './withPublicHrefs';
+import Link from 'next/link';
+import Image from 'next/image';
 
 type SiteNavProps = Readonly<{
   sticky?: boolean;
@@ -39,8 +41,14 @@ async function NavigationData({ mobile }: Readonly<{ mobile: boolean }>) {
   const navigation = withPublicHrefs(data)
 
   return (
-    <nav aria-label="Hauptnavigation">
-      {mobile ? <MobileNav navigation={navigation} /> : <DesktopNav navigation={navigation} />}
+    <nav aria-label="Hauptnavigation" className="md:min[h-10.5]">
+      {mobile
+        ? <MobileNav navigation={navigation} />
+        : (
+
+          <DesktopNav navigation={navigation} />
+        )
+      }
     </nav>
   )
 }
