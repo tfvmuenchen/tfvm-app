@@ -1,5 +1,4 @@
 import { cn } from "cn";
-import { ContentHeader } from "./Headers";
 import { SectionTitle } from "@/components/ui/section-title";
 
 type LockupProps = Readonly<{
@@ -9,7 +8,15 @@ type LockupProps = Readonly<{
 
 function BrandLockup({ className: css, children }: LockupProps) {
   return (
-    <ContentHeader>
+    <div className={cn(
+      'h-32',
+      'flex',
+      'items-center',
+      'w-full',
+      'font-brand',
+      'font-semibold',
+      'text-5xl',
+    )}>
       <section className={cn(
         "h-full",
         "flex",
@@ -21,7 +28,7 @@ function BrandLockup({ className: css, children }: LockupProps) {
           {children}
         </div>
       </section>
-    </ContentHeader>
+    </div>
   );
 }
 

@@ -7,6 +7,7 @@ type ColsLayoutProps = Readonly<{
   children: React.ReactNode;
   className?: string;
   card?: boolean;
+  attr?: "basic-layout" | "cols-layout"
 }>
 
 export function ColsLayout({ children, className: css, card = true }: ColsLayoutProps) {
@@ -22,7 +23,7 @@ export function ColsLayout({ children, className: css, card = true }: ColsLayout
 
   if (card) {
     return (
-      <BasicLayout>
+      <BasicLayout attr='cols-layout'>
         <Card className={cn(layoutCss, "p-16")}>
           {children}
         </Card>
@@ -31,20 +32,22 @@ export function ColsLayout({ children, className: css, card = true }: ColsLayout
   }
 
   return (
-    <BasicLayout className={layoutCss}>
+    <BasicLayout attr='cols-layout' className={layoutCss}>
       {children}
     </BasicLayout>
   );
 }
-export function BasicLayout({ children, className: css }: ColsLayoutProps) {
+export function BasicLayout({ children, className: css, attr = "basic-layout" }: ColsLayoutProps) {
   return (
-    <div className={cn(
-      "container",
-      'max-w-screen-3xl',
-      'mx-auto',
-      'px-8 md:px-10',
-      css
-    )}>
+    <div
+      data-layout={attr}
+      className={cn(
+        "container",
+        'max-w-screen-3xl',
+        'mx-auto',
+        'px-8 md:px-10',
+        css
+      )}>
       {children}
     </div>
   );

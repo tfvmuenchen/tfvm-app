@@ -15,14 +15,16 @@ const wrapperCss = cn(
   "flex",
   "items-stretch",
   "flex-wrap",
-  "py-[1px]",
   "flex-row",
   "gap-x-[1.2%]",
   "gap-y-[0]",
+  "py-[1px]",
+  "min-h-15"
 )
 
 const listCss = cn(
   "flex",
+  "items-center",
   "relative",
 )
 

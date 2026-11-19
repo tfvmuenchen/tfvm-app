@@ -1,5 +1,5 @@
 import { InfoBlock } from '@/components/info-block/InfoBlock'
-import { ColsLayout } from '@/components/layout/ColsLayout'
+import { BasicLayout, ColsLayout } from '@/components/layout/ColsLayout'
 import Link from 'next/link'
 import ErrorBoundary from '@/components/errorBoundary/ErrorBoundary'
 import { fetchPosts } from '@/lib/cms'
@@ -7,27 +7,43 @@ import { Suspense } from 'react'
 import { ListNews } from '@/app/(site)/news/_components/ListNews'
 import { LoadError } from '@/components/errorBoundary/LoadError'
 import { SectionTitle } from '@/components/ui/section-title'
+import Image from 'next/image'
 
 export const dynamic = 'force-dynamic'
 
 export default function HomePage() {
   return (
     <>
-      <ColsLayout card={false}>
-        <section>
-          <SectionTitle>
-            Unsere Leidenschaft
-          </SectionTitle>
-          <p className='font-brand font-medium text-3xl mb-16'>
-            Tischfußball ist Sport.<br />
-            Präzision, Reaktion und Taktik machen Tischfußball zu einem anspruchsvollen Wettkampfsport. Wir fördern Talente, leben den Wettbewerb und setzen uns für die Anerkennung unseres Sports ein.
-            {/* Willkommen auf der offiziellen Seite<br />
-          der Tischfussballvereinigung<br />
-          München e.V. */}
-          </p>
-        </section>
+      <div
+        data-layout="home-club-credo"
+        className="w-full bg-card-dark pt-10 pb-5 mb-16"
+      >
+        <ColsLayout card={false} className="mb-0">
+          <section>
+            <SectionTitle>
+              Unsere Leidenschaft
+            </SectionTitle>
+            <section className="flex gap-16 items-center-safe">
+              <Image
+                src={"/assets/images/tfvm-logo.svg"}
+                alt="Logo des TFV München"
+                width={0}
+                height={0}
+                sizes="(min-width: 1024px) 50, 100"
+                style={{ width: "160px", height: "auto", margin: "0", marginTop: "-30px" }}
+              />
+              <article>
+                <h2 className="mt-0 font-brand">Tischfußball ist Sport.</h2>
+                <p className='font-brand font-medium text-2xl mt-5 mb-16'>
+                  Präzision, Reaktion und Taktik machen Tischfußball zu einem anspruchsvollen Wettkampfsport. Wir fördern Talente, leben den Wettbewerb und setzen uns für die Anerkennung unseres Sports ein.
+                </p>
 
-      </ColsLayout>
+              </article>
+
+            </section>
+          </section>
+        </ColsLayout>
+      </div>
       <ColsLayout card={false}>
         <section>
           <ErrorBoundary fallback={LoadError}>
