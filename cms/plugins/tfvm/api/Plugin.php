@@ -30,4 +30,19 @@ class Plugin extends PluginBase
             return Limit::perMinute(60)->by((string) $request->ip());
         });
     }
+
+    public function registerSettings()
+    {
+        return [
+            'site' => [
+                'label' => 'Startseite',
+                'description' => 'Texte der Startseite für die öffentliche Website.',
+                'category' => 'TFVM',
+                'icon' => 'icon-home',
+                'class' => \Tfvm\Api\Models\SiteSettings::class,
+                'order' => 500,
+                'keywords' => 'startseite homepage',
+            ],
+        ];
+    }
 }

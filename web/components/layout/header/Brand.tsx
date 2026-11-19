@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import { SectionTitle } from "@/components/ui/section-title";
+import { withLineBreaks } from "@/lib/lineBreaks";
 
 type LockupProps = Readonly<{
   className?: string;
@@ -36,16 +37,13 @@ const clubTitle = (
   <span className="text-2xl text-brand font-sans mb-4">Tischfussballvereinigung München e.V</span>
 );
 
-const slogan = <h1 className="text-7xl leading-16 text-white mb-9">Vier Stangen. Zwei Tore.<br />Eine Leidenschaft.</h1>
-
-const subSlogan = (
-  <SectionTitle>
-    Tischfussball aus der Landeshauptstadt
-  </SectionTitle>
-);
-
 type BrandProps = Readonly<{
   className?: string;
+}>;
+
+type HomeBrandProps = BrandProps & Readonly<{
+  heroTitle: string;
+  heroSubtitle: string;
 }>;
 
 export function Brand({ className }: BrandProps) {
@@ -56,12 +54,14 @@ export function Brand({ className }: BrandProps) {
   );
 }
 
-export function HomeBrand({ className }: BrandProps) {
+export function HomeBrand({ className, heroTitle, heroSubtitle }: HomeBrandProps) {
   return (
     <BrandLockup className={className}>
       {clubTitle}
-      {slogan}
-      {subSlogan}
+      <h1 className="text-7xl leading-16 text-white mb-9">{withLineBreaks(heroTitle)}</h1>
+      <SectionTitle>
+        {heroSubtitle}
+      </SectionTitle>
     </BrandLockup>
   );
 }

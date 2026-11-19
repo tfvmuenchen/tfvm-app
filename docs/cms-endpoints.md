@@ -5,7 +5,7 @@ JSON API that the React frontends consume from October CMS.
 Source: plugin `cms/plugins/tfvm/api`.
 
 - **Routes:** `cms/plugins/tfvm/api/routes.php`
-- **Controllers:** `cms/plugins/tfvm/api/http/controllers/PostsController.php`, `cms/plugins/tfvm/api/http/controllers/PagesController.php`, `cms/plugins/tfvm/api/http/controllers/NavigationController.php`, `cms/plugins/tfvm/api/http/controllers/MembersController.php`
+- **Controllers:** `cms/plugins/tfvm/api/http/controllers/PostsController.php`, `cms/plugins/tfvm/api/http/controllers/PagesController.php`, `cms/plugins/tfvm/api/http/controllers/NavigationController.php`, `cms/plugins/tfvm/api/http/controllers/SiteController.php`, `cms/plugins/tfvm/api/http/controllers/MembersController.php`
 - **Response shapes:** `cms/plugins/tfvm/api/classes/PostTransformer.php` (posts). Page JSON is built in `PagesController`.
 - **Client:** `web/lib/cms.ts` (server-side), `web2/src/api/posts.ts` (browser)
 
@@ -33,6 +33,7 @@ Rate limit: **60 requests per minute per IP** (`throttle:tfvm-api`, defined in
 | `GET` | `/api/v1/posts/{slug}` | Single published blog post incl. content |
 | `GET` | `/api/v1/pages/{path}` | One allowlisted static theme page |
 | `GET` | `/api/v1/navigation` | Header menu mirrored from the Twig theme |
+| `GET` | `/api/v1/site` | Homepage copy from the Startseite settings form |
 | `POST` | `/api/v1/members/verify` | Look up a member verification number |
 
 `/api/v1/posts` serves **RainLab.Blog posts only**. `/api/v1/pages/{path}` serves an
@@ -223,6 +224,34 @@ If a referenced theme page cannot be resolved, the endpoint returns `500`:
 { "message": "Navigation could not be resolved" }
 ```
 
+### `GET /api/v1/site`
+
+Homepage copy edited under **Einstellungen → TFVM → Startseite**. The controller is
+`SiteController` in `cms/plugins/tfvm/api/http/controllers/SiteController.php`. It reads
+the single settings record `tfvm_api_site_settings` (`Tfvm\Api\Models\SiteSettings`).
+
+Each value is trimmed. A field saved empty comes back as `""`. Before the first save,
+the response is the copy on the public site today, from `initSettingsData()`. A newline
+the editor types in a textarea is returned as that character. The payload does not
+contain `<br>`.
+
+```json
+{
+  "data": {
+    "heroTitle": "Vier Stangen. Zwei Tore.\nEine Leidenschaft.",
+    "heroSubtitle": "Tischfussball aus der Landeshauptstadt",
+    "missionTitle": "Unsere Leidenschaft",
+    "missionHeadline": "Tischfußball ist Sport.",
+    "missionDescription": "Präzision, Reaktion und Taktik machen Tischfußball zu einem anspruchsvollen Wettkampfsport. Wir fördern Talente, leben den Wettbewerb und setzen uns für die Anerkennung unseres Sports ein.",
+    "newsTitle": "Aktuelles aus dem Verein",
+    "communityTitle": "Gemeinsam am Tisch"
+  }
+}
+```
+
+`heroTitle` and `missionDescription` are the textarea fields, so they are the ones that
+can contain a newline. The other five are single lines.
+
 ### `POST /api/v1/members/verify`
 
 Replaces the `onVerifyMember` AJAX handler of the Twig page
@@ -264,6 +293,7 @@ Mirrored in TypeScript in `web/types/post.ts` and `web2/src/types/post.ts`.
 | `author` | `name` — full name, falling back to the backend login. `null` when no user is attached |
 | `category` | `id`, `name`, `slug` |
 | `navigation item` | `label`, `href` (`null` on a dropdown parent), optional `external`, optional `children` |
+| `site copy` | `heroTitle`, `heroSubtitle`, `missionTitle`, `missionHeadline`, `missionDescription`, `newsTitle`, `communityTitle` — trimmed strings; `""` when the saved field is empty |
 | `featured_image` | `url` (root-relative), `title`, `description` — the latter two may be `null` |
 | `excerpt` | Manual excerpt if the editor wrote one, otherwise the first 40 words of the content with tags stripped. `null` when both are empty |
 

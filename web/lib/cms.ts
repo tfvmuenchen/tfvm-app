@@ -1,5 +1,7 @@
+import { cache } from 'react'
 import { CmsPage } from '@/types/page'
 import type { MemberVerification } from '@/types/member'
+import type { SiteCopy } from '@/types/site'
 import type { NavItem } from '../components/navigation/navigation'
 import type { Paginated, PostDetail, PostListItem } from '../types/post'
 
@@ -52,6 +54,8 @@ export function fetchPost(slug: string) {
 export function fetchNavigation() {
   return request<{ data: NavItem[] }>('/api/v1/navigation')
 }
+
+export const fetchSite = cache(() => request<{ data: SiteCopy }>('/api/v1/site'))
 
 export function fetchPage(path: string) {
   const segments = path

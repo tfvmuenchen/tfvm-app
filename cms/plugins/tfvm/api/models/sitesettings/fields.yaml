@@ -1,0 +1,40 @@
+fields:
+    heroTitle:
+        label: Titel im Kopfbereich
+        type: textarea
+        size: small
+        span: full
+        comment: Ein Zeilenumbruch im Feld ist ein Zeilenumbruch auf der Startseite.
+
+    heroSubtitle:
+        label: Untertitel im Kopfbereich
+        type: text
+        span: full
+
+    missionTitle:
+        label: Abschnittstitel
+        type: text
+        span: full
+
+    missionHeadline:
+        label: Zwischenüberschrift
+        type: text
+        span: full
+
+    missionDescription:
+        label: Beschreibung
+        type: textarea
+        size: large
+        span: full
+        comment: Ein Zeilenumbruch im Feld ist ein Zeilenumbruch auf der Startseite.
+
+    newsTitle:
+        label: Titel der Nachrichten
+        type: text
+        span: full
+        comment: Erscheint auf der Startseite und auf der News-Seite.
+
+    communityTitle:
+        label: Titel neben dem Infoblock
+        type: text
+        span: full

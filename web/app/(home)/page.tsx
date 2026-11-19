@@ -3,6 +3,8 @@ import { BasicLayout, ColsLayout } from '@/components/layout/ColsLayout'
 import Link from 'next/link'
 import ErrorBoundary from '@/components/errorBoundary/ErrorBoundary'
 import { fetchPosts } from '@/lib/cms'
+import { withLineBreaks } from '@/lib/lineBreaks'
+import { loadSiteCopy } from '@/lib/siteCopy'
 import { Suspense } from 'react'
 import { ListNews } from '@/app/(site)/news/_components/ListNews'
 import { LoadError } from '@/components/errorBoundary/LoadError'
@@ -11,7 +13,9 @@ import Image from 'next/image'
 
 export const dynamic = 'force-dynamic'
 
-export default function HomePage() {
+export default async function HomePage() {
+  const site = await loadSiteCopy()
+
   return (
     <>
       <div
@@ -21,7 +25,7 @@ export default function HomePage() {
         <ColsLayout card={false} className="mb-0">
           <section>
             <SectionTitle>
-              Unsere Leidenschaft
+              {site.missionTitle}
             </SectionTitle>
             <section className="flex gap-16 items-center-safe">
               <Image
@@ -33,9 +37,9 @@ export default function HomePage() {
                 style={{ width: "160px", height: "auto", margin: "0", marginTop: "-30px" }}
               />
               <article>
-                <h2 className="mt-0 font-brand">Tischfußball ist Sport.</h2>
+                <h2 className="mt-0 font-brand">{site.missionHeadline}</h2>
                 <p className='font-brand font-medium text-2xl mt-5 mb-16'>
-                  Präzision, Reaktion und Taktik machen Tischfußball zu einem anspruchsvollen Wettkampfsport. Wir fördern Talente, leben den Wettbewerb und setzen uns für die Anerkennung unseres Sports ein.
+                  {withLineBreaks(site.missionDescription)}
                 </p>
 
               </article>
@@ -48,7 +52,7 @@ export default function HomePage() {
         <section>
           <ErrorBoundary fallback={LoadError}>
             <Suspense fallback={<p>Loading News...</p>}>
-              <ListNews result={fetchPosts} page={1} perPage={3} showPagination={false} tag='h2' />
+              <ListNews result={fetchPosts} page={1} perPage={3} showPagination={false} tag='h2' title={site.newsTitle} />
               <p
                 className='block text-right'
               >
@@ -65,7 +69,7 @@ export default function HomePage() {
         </section>
         <aside>
           <SectionTitle>
-            Gemeinsam am Tisch
+            {site.communityTitle}
           </SectionTitle>
           <InfoBlock />
         </aside>

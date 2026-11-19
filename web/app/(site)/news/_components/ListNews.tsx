@@ -13,14 +13,15 @@ type ListNewsProps = Readonly<{
   perPage?: number;
   showPagination?: boolean;
   tag?: keyof React.JSX.IntrinsicElements;
+  title: string;
 }>
 
-export function ListNews({ result, page, perPage = 10, showPagination = true, tag: Tag = 'h2' }: ListNewsProps) {
+export function ListNews({ result, page, perPage = 10, showPagination = true, tag: Tag = 'h2', title }: ListNewsProps) {
   const news = use(result(page, perPage))
   return (
     <div>
       <SectionTitle>
-        Aktuelles aus dem Verein
+        {title}
       </SectionTitle>
       <ul>
         {news.data.map((post) => {

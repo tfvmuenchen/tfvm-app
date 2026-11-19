@@ -1,2 +1,4 @@
 1.0.0:
     - First version of the TFVM JSON API
+1.0.1:
+    - Homepage copy is editable under Einstellungen, TFVM, Startseite
