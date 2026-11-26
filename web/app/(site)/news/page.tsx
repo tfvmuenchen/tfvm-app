@@ -1,6 +1,5 @@
 
 import { fetchPosts } from '@/lib/cms'
-import { loadSiteCopy } from '@/lib/siteCopy'
 import { Suspense } from 'react'
 import ErrorBoundary from '@/components/errorBoundary/ErrorBoundary'
 import { ListNews } from './_components/ListNews'
@@ -15,7 +14,7 @@ type NewsPageProps = Readonly<{
 }>
 
 export default async function NewsPage({ searchParams }: NewsPageProps) {
-  const [{ page: pageParam }, site] = await Promise.all([searchParams, loadSiteCopy()])
+  const { page: pageParam } = await searchParams
   const page = Math.max(1, Number(pageParam) || 1)
 
   return (
@@ -26,7 +25,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
       <ColsLayout>
         <ErrorBoundary fallback={NewsError}>
           <Suspense fallback={<p>Loading News...</p>}>
-            <ListNews result={fetchPosts} page={page} title={site.newsTitle} />
+            <ListNews result={fetchPosts} page={page} />
           </Suspense>
         </ErrorBoundary>
         <aside>

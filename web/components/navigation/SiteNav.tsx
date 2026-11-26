@@ -19,7 +19,7 @@ export function SiteNav({ sticky = false, mobile = false }: SiteNavProps) {
       mobile ? "block" : "hidden",
       "md:block",
       "md:py-4",
-      "md:bg-black",
+      "md:bg-background-ink",
       sticky && 'sticky top-0 z-10',
     )}>
       <BasicLayout className='relative'>

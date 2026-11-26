@@ -11,17 +11,40 @@
 }
 
 :root {
+  /* theme */
+  --color-50: oklch(0.608 0.028 17.96);
+  --color-100: oklch(0.528 0.025 17.96);
+  --color-200: oklch(0.448 0.021 17.96);
+  --color-300: oklch(0.368 0.017 17.96);
+  --color-400: oklch(0.287 0.013 17.96);
+  --color-500: oklch(0.208 0.01 17.96);
+  --color-600: oklch(0.176 0.008 17.96);
+  --color-700: oklch(0.145 0.007 17.96);
+  --color-800: oklch(0.113 0.005 17.96);
+  --color-900: oklch(0.082 0.004 17.96);
+  --color-950: oklch(0.05 0.002 17.96);
   /* palette */
   --brand: oklch(0.9261 0.1817 108.46);
-  --bg: oklch(0.3086 0.0155 264.32);
-  --surface: oklch(0.3703 0.0206 262.61);
-  --surface-dark: oklch(0.2794 0.0164 259.78);
+  --bg: var(--color-400);
+  --bg-dark: var(--color-600);
+  /* header nav and footer */
+  --bg-ink: var(--color-800);
+  --surface: var(--color-300);
+  --surface-dark: var(--color-500);
   --text: oklch(0.985 0 0);
   --text-muted: oklch(0.708 0 0);
+  /* previous palette
+  --bg: oklch(0.3086 0.0155 264.32);
+  --bg-dark: oklch(0.2794 0.0164 259.78);
+  --surface: oklch(0.3703 0.0206 262.61);
+  --surface-dark: oklch(0.2838 0.0206 262.61);
+  */
   --radius: 0.5rem;
 
   /* shadcn tokens mapped onto the palette */
   --background: var(--bg);
+  --background-dark: var(--bg-dark);
+  --background-ink: var(--bg-ink);
   --foreground: var(--text);
   --card: var(--surface);
   --card-foreground: var(--text);
@@ -50,6 +73,8 @@
   --color-brand-background: var(--surface);
 
   --color-background: var(--background);
+  --color-background-dark: var(--background-dark);
+  --color-background-ink: var(--background-ink);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-dark: var(--surface-dark);

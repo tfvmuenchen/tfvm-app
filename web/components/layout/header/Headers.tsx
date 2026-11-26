@@ -19,7 +19,8 @@ export function Header({ children }: HeaderProps) {
         )}>
         <div data-layout="brand-wrapper" className={cn(
           "w-full",
-          "bg-[linear-gradient(90deg,rgba(0,0,0,1)_0%,rgba(255,255,255,0)_65%,rgba(255,255,255,0)_100%),url(/assets/images/tfvm-header.png)]",
+          // "bg-[linear-gradient(90deg,var(--bg-ink)_0%,rgba(255,255,255,0)_65%,rgba(255,255,255,0)_100%),url(/assets/images/tfvm-header.png)]",
+          "bg-[url(/assets/images/tfvm-header.png)]",
           "bg-position-[center_center]",
           "bg-cover",
           "bg-fixed",

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { cn } from "cn";
 import { NewsMeta } from "./NewsMeta";
 import { Card } from "@/components/layout/card/Card";
-import { SectionTitle } from "@/components/ui/section-title";
 
 type ListNewsProps = Readonly<{
   result: (page?: number, perPage?: number) => Promise<Paginated<PostListItem>>;
@@ -13,16 +12,12 @@ type ListNewsProps = Readonly<{
   perPage?: number;
   showPagination?: boolean;
   tag?: keyof React.JSX.IntrinsicElements;
-  title: string;
 }>
 
-export function ListNews({ result, page, perPage = 10, showPagination = true, tag: Tag = 'h2', title }: ListNewsProps) {
+export function ListNews({ result, page, perPage = 10, showPagination = true, tag: Tag = 'h2' }: ListNewsProps) {
   const news = use(result(page, perPage))
   return (
     <div>
-      <SectionTitle>
-        {title}
-      </SectionTitle>
       <ul>
         {news.data.map((post) => {
           return (

@@ -11,7 +11,7 @@ export default function MainContent({ children }: MainProps) {
         'text-xl',
         'text-white',
         'border-b-8',
-        'border-brand',
+        'border-background-ink',
         'mb-2',
         'relative',
       )}>

@@ -252,6 +252,9 @@ contain `<br>`.
 `heroTitle` and `missionDescription` are the textarea fields, so they are the ones that
 can contain a newline. The other five are single lines.
 
+`newsTitle` is the section title above the news list on the homepage. The news page
+heading stays in `web/app/(site)/news/_components/NewsHeader.tsx` and is not this field.
+
 ### `POST /api/v1/members/verify`
 
 Replaces the `onVerifyMember` AJAX handler of the Twig page

@@ -32,7 +32,7 @@ fields:
         label: Titel der Nachrichten
         type: text
         span: full
-        comment: Erscheint auf der Startseite und auf der News-Seite.
+        comment: Abschnittstitel der Nachrichten auf der Startseite.
 
     communityTitle:
         label: Titel neben dem Infoblock

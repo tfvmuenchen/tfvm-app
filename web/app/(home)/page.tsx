@@ -1,5 +1,5 @@
 import { InfoBlock } from '@/components/info-block/InfoBlock'
-import { BasicLayout, ColsLayout } from '@/components/layout/ColsLayout'
+import { ColsLayout } from '@/components/layout/ColsLayout'
 import Link from 'next/link'
 import ErrorBoundary from '@/components/errorBoundary/ErrorBoundary'
 import { fetchPosts } from '@/lib/cms'
@@ -10,6 +10,7 @@ import { ListNews } from '@/app/(site)/news/_components/ListNews'
 import { LoadError } from '@/components/errorBoundary/LoadError'
 import { SectionTitle } from '@/components/ui/section-title'
 import Image from 'next/image'
+import { ArrowUpRight } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,7 +21,7 @@ export default async function HomePage() {
     <>
       <div
         data-layout="home-club-credo"
-        className="w-full bg-card-dark pt-10 pb-5 mb-16"
+        className="w-full bg-background-dark pt-10 pb-5 mb-16"
       >
         <ColsLayout card={false} className="mb-0">
           <section>
@@ -49,21 +50,25 @@ export default async function HomePage() {
         </ColsLayout>
       </div>
       <ColsLayout card={false}>
+
         <section>
+          <div data-layout="home news" className='flex text-base justify-between items-end mb-5'>
+            <SectionTitle className='mb-0'>
+              {site.newsTitle}
+            </SectionTitle>
+            <div>
+              <Link
+                className='flex'
+                href={'/news/'}
+              >
+                Weitere Beiträge unter News <ArrowUpRight />
+              </Link>
+            </div>
+          </div>
+
           <ErrorBoundary fallback={LoadError}>
             <Suspense fallback={<p>Loading News...</p>}>
-              <ListNews result={fetchPosts} page={1} perPage={3} showPagination={false} tag='h2' title={site.newsTitle} />
-              <p
-                className='block text-right'
-              >
-                Weitere Beiträge unter {" "}
-                <Link
-                  href={'/news/'}
-                >
-                  News
-                </Link>
-
-              </p>
+              <ListNews result={fetchPosts} page={1} perPage={3} showPagination={false} tag='h2' />
             </Suspense>
           </ErrorBoundary>
         </section>

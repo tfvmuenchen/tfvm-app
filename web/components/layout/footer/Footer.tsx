@@ -62,7 +62,7 @@ const legal: Legal[] = [
 
 function SocialFooter() {
   return (
-    <ul className="flex flex-wrap gap-2">
+    <ul className="flex flex-wrap gap-2 mb-12 mt-8">
       {social.map(
         ({ icon: Icon, generic, label, target }) => (
           <li key={generic}>
@@ -127,8 +127,8 @@ function LegalFooter() {
 
 export function Footer() {
   return (
-    <footer className=" bg-brand font-brand text-xl text-black">
-      <BasicLayout className="flex flex-col flex-wrap items-center min-h-40 w-full">
+    <footer className="bg-background-ink text-brand font-brand text-xl">
+      <BasicLayout className="flex flex-col flex-wrap items-center min-h-80 w-full">
         <SocialFooter />
         <LegalFooter />
       </BasicLayout>
