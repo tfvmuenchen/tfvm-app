@@ -24,17 +24,16 @@ export function ListNews({ result, page, perPage = 10, showPagination = true, ta
             <li key={post.id}>
               <Card as="article" className="mx-auto">
                 <Tag className={cn(
-                  'font-brand',
-                  'text-brand',
-                  'text-2xl',
+                  'text-white',
+                  'text-3xl',
                   'mb-8',
                 )}>
-                  <Link href={`/news/${post.slug}`}>{post.title}</Link>
+                  <Link href={`/news/${post.slug}`} className="text-white">{post.title}!</Link>
+                  <NewsMeta post={post} />
                 </Tag>
 
                 {post.excerpt ? <p className="mb-4 lg:w-text text-xl">{post.excerpt}</p> : null}
 
-                <NewsMeta post={post} />
 
               </Card>
             </li>
