@@ -10,7 +10,6 @@ export function PageShell({ children }: PageShellProps) {
         'flex',
         'flex-col',
         'min-h-dvh',
-        'color-brand-background',
         'text-xl',
       )}>
       {children}

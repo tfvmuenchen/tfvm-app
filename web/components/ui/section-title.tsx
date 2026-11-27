@@ -4,8 +4,9 @@ import { ReactNode } from "react"
 type SectionTitleProps = Readonly<{
   children: ReactNode;
   className?: string;
+  iconColor?: string;
 }>
-export function SectionTitle({ children, className: css = "" }: SectionTitleProps) {
+export function SectionTitle({ children, className: css = "", iconColor }: SectionTitleProps) {
   return (
     <p className={cn(
       "flex",
@@ -18,7 +19,10 @@ export function SectionTitle({ children, className: css = "" }: SectionTitleProp
       "mb-5",
       css
     )}>
-      <span aria-hidden className="h-1 w-8 shrink-0 bg-brand" />
+      <span aria-hidden className={cn(
+        "h-1 w-8 shrink-0 bg-brand",
+        iconColor,
+      )} />
       {children}
     </p>
   )

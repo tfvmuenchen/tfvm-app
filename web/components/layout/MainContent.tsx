@@ -9,7 +9,7 @@ export default function MainContent({ children }: MainProps) {
       className={cn(
         'grow',
         'text-xl',
-        'text-white',
+        'text-foreground',
         'border-b-8',
         'border-background-ink',
         'mb-2',

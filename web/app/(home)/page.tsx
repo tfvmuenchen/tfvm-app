@@ -21,11 +21,11 @@ export default async function HomePage() {
     <>
       <div
         data-layout="home-club-credo"
-        className="w-full bg-background-dark pt-10 pb-5 mb-16"
+        className="w-full bg-background-light pt-10 pb-5 mb-16"
       >
         <ColsLayout card={false} className="mb-0">
           <section>
-            <SectionTitle>
+            <SectionTitle iconColor='bg-black'>
               {site.missionTitle}
             </SectionTitle>
             <section className="flex gap-16 items-center-safe">
@@ -53,7 +53,7 @@ export default async function HomePage() {
 
         <section>
           <div data-layout="home news" className='flex text-base justify-between items-end mb-5'>
-            <SectionTitle className='mb-0'>
+            <SectionTitle className='mb-0' iconColor='bg-black'>
               {site.newsTitle}
             </SectionTitle>
             <div>
@@ -73,7 +73,7 @@ export default async function HomePage() {
           </ErrorBoundary>
         </section>
         <aside>
-          <SectionTitle>
+          <SectionTitle iconColor='bg-black'>
             {site.communityTitle}
           </SectionTitle>
           <InfoBlock />

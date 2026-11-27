@@ -37,7 +37,7 @@ export function NavigationOffcanvas({ children }: NavigationOffcanvasProps) {
           "self-start",
           "h-dvh",
           "overflow-y-auto",
-          "bg-brand-background",
+          "bg-background-ink",
           "p-6",
           "md:hidden",
         )}>

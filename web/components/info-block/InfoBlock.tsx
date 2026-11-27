@@ -49,7 +49,7 @@ function WhatsAppQr({ value }: Readonly<{ value: string }>) {
 
 export function InfoBlock() {
   return (
-    <Card className="bg-card-dark">
+    <Card className="bg-card">
       <h3>WhatsApp Social Links</h3>
       <ul className="mb-6 flex flex-wrap justify-between">
         {groups.map(({ title, url }) => (

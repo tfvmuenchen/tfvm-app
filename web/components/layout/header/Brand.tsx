@@ -7,6 +7,15 @@ type LockupProps = Readonly<{
   children: React.ReactNode;
 }>;
 
+type BrandProps = Readonly<{
+  className?: string;
+}>;
+
+type HomeBrandProps = BrandProps & Readonly<{
+  heroTitle: string;
+  heroSubtitle: string;
+}>;
+
 function BrandLockup({ className: css, children }: LockupProps) {
   return (
     <div className={cn(
@@ -37,15 +46,6 @@ const clubTitle = (
   <span className="text-2xl text-brand font-sans mb-4">Tischfussballvereinigung München e.V</span>
 );
 
-type BrandProps = Readonly<{
-  className?: string;
-}>;
-
-type HomeBrandProps = BrandProps & Readonly<{
-  heroTitle: string;
-  heroSubtitle: string;
-}>;
-
 export function Brand({ className }: BrandProps) {
   return (
     <BrandLockup className={className}>
@@ -56,7 +56,9 @@ export function Brand({ className }: BrandProps) {
 
 export function HomeBrand({ className, heroTitle, heroSubtitle }: HomeBrandProps) {
   return (
-    <BrandLockup className={className}>
+    <BrandLockup className={cn(
+      className,
+    )}>
       {clubTitle}
       <h1 className="text-7xl leading-16 text-white mb-9">{withLineBreaks(heroTitle)}</h1>
       <SectionTitle>
