@@ -53,15 +53,15 @@ export default async function HomePage() {
 
         <section>
           <div data-layout="home news" className='flex text-base justify-between items-end mb-5'>
-            <SectionTitle className='mb-0' iconColor='bg-black'>
+            <SectionTitle className='mb-0 text-white' /*iconColor='bg-black'*/>
               {site.newsTitle}
             </SectionTitle>
             <div>
               <Link
-                className='flex'
+                className='flex text-white'
                 href={'/news/'}
               >
-                Weitere Beiträge unter News <ArrowUpRight />
+                Weitere Beiträge unter News <ArrowUpRight className="stroke-brand" />
               </Link>
             </div>
           </div>
@@ -73,7 +73,7 @@ export default async function HomePage() {
           </ErrorBoundary>
         </section>
         <aside>
-          <SectionTitle iconColor='bg-black'>
+          <SectionTitle className='text-white' /*iconColor='bg-black'*/>
             {site.communityTitle}
           </SectionTitle>
           <InfoBlock />

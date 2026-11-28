@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="de" className={cn("dark", "min-h-dvh", "font-sans", barlowCondensed.variable, roboto.variable)}>
-      <body className="min-h-dvh">
+      <body className="min-h-dvh bg-background text-foreground">
         <OffcanvasStateProvider>
           <OffcanvasFrame>
             <>
