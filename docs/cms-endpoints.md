@@ -188,16 +188,29 @@ Dropdown parents (Mannschaften, Turniere und Trainings, Verein) have `"href": nu
 and a `children` array. Leaf items omit `children`. Only the external link sets
 `"external": true`.
 
+`heading` is the page-header slogan for the section. It is set on the three groups and
+on the top-level in-app links (Startseite, News, Spielstätten, Medien). Children carry no
+`heading` of their own; a child page prints its group's. Kickerstudio and Login leave
+the app and omit it.
+
+Subpage headers print the matching item's `label` as the big title and its `heading` as
+the slogan below it; on a child page both come from its group, so a team page shows
+"Mannschaften". The frontend picks the item from the current pathname in
+`resolveSection()` (`web/components/navigation/resolveSection.ts`). The home header
+ignores the menu `heading` and shows the site copy's `heroTitle` and `heroSubtitle`
+instead, so the Startseite `heading` is required by the endpoint but not displayed.
+
 The Twig partial swaps the last item’s label when a backend user is signed in. This
 endpoint always returns `Login` pointing at `/adm`.
 
 ```json
 {
   "data": [
-    { "label": "Startseite", "href": "/" },
-    { "label": "News", "href": "/news" },
+    { "label": "Startseite", "heading": "Startseite", "href": "/" },
+    { "label": "News", "heading": "News", "href": "/news" },
     {
       "label": "Mannschaften",
+      "heading": "Mannschaften",
       "href": null,
       "children": [
         { "label": "Lust, Liga zu spielen?", "href": "/saison/aktuell/mitmachen" },
@@ -216,13 +229,19 @@ endpoint always returns `Login` pointing at `/adm`.
 
 The example omits the rest of the children and the Spielstätten, Medien, Turniere und
 Trainings, and Verein items. Those follow the same shape. The TypeScript type is
-`NavItem` in `web/types/navigation.ts`. `fetchNavigation()` in `web/lib/cms.ts` loads it.
+`NavItem` in `web/components/navigation/navigation.ts`. `fetchNavigation()` in
+`web/lib/cms.ts` loads it, wrapped in React `cache()` so the header and the mobile nav
+share one request per render.
 
-If a referenced theme page cannot be resolved, the endpoint returns `500`:
+If a referenced theme page cannot be resolved, or a top-level in-app entry has no
+non-empty `heading`, the endpoint returns `500`:
 
 ```json
 { "message": "Navigation could not be resolved" }
 ```
+
+The missing-heading case is checked in `NavigationMenu::items()` and reported to the log
+as `Navigation heading missing: <label>`; the response body stays the same.
 
 ### `GET /api/v1/site`
 
@@ -295,7 +314,7 @@ Mirrored in TypeScript in `web/types/post.ts` and `web2/src/types/post.ts`.
 |---|---|
 | `author` | `name` — full name, falling back to the backend login. `null` when no user is attached |
 | `category` | `id`, `name`, `slug` |
-| `navigation item` | `label`, `href` (`null` on a dropdown parent), optional `external`, optional `children` |
+| `navigation item` | `label`, `href` (`null` on a dropdown parent), `heading` (required on in-app groups and top-level links, absent on children and on links that leave the app), optional `external`, optional `children` |
 | `site copy` | `heroTitle`, `heroSubtitle`, `missionTitle`, `missionHeadline`, `missionDescription`, `newsTitle`, `communityTitle` — trimmed strings; `""` when the saved field is empty |
 | `featured_image` | `url` (root-relative), `title`, `description` — the latter two may be `null` |
 | `excerpt` | Manual excerpt if the editor wrote one, otherwise the first 40 words of the content with tags stripped. `null` when both are empty |

@@ -102,9 +102,9 @@ Home is the exception to the default brand slot. `web/app/(home)/layout.tsx` pas
 
 When this is implemented, update the navigation example and the `navigation item` row in `docs/cms-endpoints.md`, and `NavGroup` / `NavLink` in `web/components/navigation/navigation.ts`.
 
-- [ ] Add `heading` on each in-app group and top-level item in `NavigationMenu.php`. Leave Kickerstudio and Login without it.
-- [ ] Include `heading` in the JSON from `item()`, and fail the endpoint when an in-app entry has none.
-- [ ] Add `heading` to the TypeScript nav types and to `docs/cms-endpoints.md`.
-- [ ] Wrap `fetchNavigation` in `cache()`.
-- [ ] Pass the menu from `SiteFrame` into `SiteNav` and into a client heading that resolves the slogan from the pathname.
-- [ ] Render the Startseite heading in the home layout as well.
+- [x] Add `heading` on each in-app group and top-level item in `NavigationMenu.php`. Leave Kickerstudio and Login without it.
+- [x] Include `heading` in the JSON from `item()`, and fail the endpoint when an in-app entry has none.
+- [x] Add `heading` to the TypeScript nav types and to `docs/cms-endpoints.md`.
+- [x] Wrap `fetchNavigation` in `cache()`.
+- [x] Pass the menu from `SiteFrame` into `SiteNav` and into a client heading that resolves the slogan from the pathname.
+- [x] Render the Startseite heading in the home layout as well.

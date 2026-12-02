@@ -6,14 +6,18 @@ import { BasicLayout } from '../layout/ColsLayout';
 import { DesktopNav } from './DesktopNav';
 import { MobileNav } from './MobileNav';
 import NavigationLoadError from './NavigationLoadError';
+import type { NavItem } from './navigation';
 import { withPublicHrefs } from './withPublicHrefs';
+
+type NavigationPromise = Promise<{ data: NavItem[] }>
 
 type SiteNavProps = Readonly<{
   sticky?: boolean;
   mobile?: boolean;
+  navigation?: NavigationPromise;
 }>
 
-export function SiteNav({ sticky = false, mobile = false }: SiteNavProps) {
+export function SiteNav({ sticky = false, mobile = false, navigation }: SiteNavProps) {
   return (
     <div className={cn(
       mobile ? "block" : "hidden",
@@ -25,7 +29,7 @@ export function SiteNav({ sticky = false, mobile = false }: SiteNavProps) {
       <BasicLayout className='relative'>
         <ErrorBoundary fallback={NavigationLoadError}>
           <Suspense fallback={"Loading navigation..."}>
-            <NavigationData mobile={mobile} />
+            <NavigationData mobile={mobile} source={navigation} />
           </Suspense>
         </ErrorBoundary>
       </BasicLayout>
@@ -33,10 +37,9 @@ export function SiteNav({ sticky = false, mobile = false }: SiteNavProps) {
   )
 }
 
-async function NavigationData({ mobile }: Readonly<{ mobile: boolean }>) {
-  const { data } = await fetchNavigation()
+async function NavigationData({ mobile, source }: Readonly<{ mobile: boolean; source?: NavigationPromise }>) {
+  const { data } = await (source ?? fetchNavigation())
   const navigation = withPublicHrefs(data)
-  console.log(navigation);
 
   return (
     <nav aria-label="Hauptnavigation">

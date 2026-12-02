@@ -45,7 +45,7 @@ export default async function HomePage() {
 
           <ErrorBoundary fallback={LoadError}>
             <Suspense fallback={<p>Loading News...</p>}>
-              <ListNews result={fetchPosts} page={1} perPage={3} showPagination={false} tag='h2' />
+              <ListNews result={fetchPosts} page={1} perPage={3} showPagination={false} tag='h2' home />
             </Suspense>
           </ErrorBoundary>
         </section>

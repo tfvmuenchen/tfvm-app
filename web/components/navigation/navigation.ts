@@ -1,11 +1,13 @@
 export type NavLink = {
   label: string
   href: string
+  heading?: string
   external?: boolean
 }
 
 export type NavGroup = {
   label: string
+  heading: string
   href: null
   children: NavLink[]
 }

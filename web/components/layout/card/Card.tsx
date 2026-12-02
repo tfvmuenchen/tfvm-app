@@ -7,17 +7,21 @@ type CardProps = Readonly<{
   children: React.ReactNode;
 }>
 
-export function Card({ as: Tag = 'div', className, children }: CardProps) {
+export function Card({ as: Tag = 'div', className: css, children }: CardProps) {
 
-  const css = cn(
-    'p-8',
-    'my-5',
-    'rounded-sm',
-    'bg-card',
-    'text-card-foreground',
-    className
+  return (
+    <Tag
+      data-layout="card"
+      className={cn(
+        'p-8',
+        'my-5',
+        'rounded-sm',
+        'bg-card',
+        'text-card-foreground',
+        css
+      )}>
+      {children}
+    </Tag>
   )
-
-  return <Tag className={css}>{children}</Tag>
 }
 

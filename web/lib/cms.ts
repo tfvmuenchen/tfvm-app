@@ -51,9 +51,7 @@ export function fetchPost(slug: string) {
   return request<{ data: PostDetail }>(`/api/v1/posts/${encodeURIComponent(slug)}`)
 }
 
-export function fetchNavigation() {
-  return request<{ data: NavItem[] }>('/api/v1/navigation')
-}
+export const fetchNavigation = cache(() => request<{ data: NavItem[] }>('/api/v1/navigation'))
 
 export const fetchSite = cache(() => request<{ data: SiteCopy }>('/api/v1/site'))
 

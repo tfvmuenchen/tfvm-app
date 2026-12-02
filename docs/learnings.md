@@ -267,3 +267,83 @@ so a single post response contains both keys.
 Verified by reading `cms/plugins/tfvm/api/classes/PostTransformer.php`, the theme
 partials under `cms/themes/tfvm/partials/news/`, and
 `models/Post.php` at tag `v1.7.3` of `rainlab/blog-plugin`.
+
+## 2026-12-02 — The `cms` bind mount went stale; a clean Docker start fixed it
+
+Symptom: every request to the `cms` container returned Apache 404, and the log showed
+`script '/var/www/html/index.php' not found`. `docker inspect` still listed the
+correct WSL bind source (`…/TFVM App/cms`), but inside the container `/var/www/html`
+held only the `.env` file mount. The Next frontend's calls to `/api/v1/*` failed the
+same way.
+
+Recreating only the container did not fully help. `docker compose up -d
+--force-recreate cms` brought the files back and the API answered 200, but files saved
+from the editor still did not reach the container. A `grep` inside it kept finding
+the old text several seconds after a save.
+
+A clean start of Docker, followed by a restart of the Next dev server, fixed it. The
+exact Docker steps were not recorded. Afterwards a new file, an edit to it, and its
+deletion each showed up in the container within 2 seconds, and `NavigationMenu.php`
+inside the container matched the host copy. The cause was not identified.
+
+To check whether the container is serving current code after a PHP edit, `diff` the
+output of `docker exec tfvm-cms cat /var/www/html/<path>` against the host file.
+
+Verified with `docker compose logs cms`, `docker exec tfvm-cms ls /var/www/html`, and
+probe-file writes from the editor checked with `docker exec tfvm-cms cat`.
+
+## 2026-12-02 — Next dedupes the navigation fetch per render, even with `no-store`
+
+Each page render calls `fetchNavigation()` twice: once from the mobile `SiteNav` in
+`web/app/layout.tsx`, and once from the sticky `SiteNav` in
+`web/components/layout/header/Headers.tsx`. At the time of this check,
+`fetchNavigation()` was not wrapped in React `cache()`, and `request()` in
+`web/lib/cms.ts` passes `cache: 'no-store'`. The CMS still received exactly one
+`GET /api/v1/navigation` per page load. Next 15's request memoization (identical
+`GET` `fetch` calls during one render) therefore applies despite `no-store`, which
+only skips the persistent Data Cache.
+
+That memoization works on the `fetch` level. Each caller still gets its own response
+copy and parses the JSON again. React `cache()` would share one promise as well.
+
+Verified by loading `/` and `/tfvm/geschichte` on `pnpm dev` (port 3000), and the same
+two paths on `next start` (port 3001), one request at a time with `curl`. Navigation
+requests were counted in `docker compose logs --since <timestamp> cms`. Every load
+showed one navigation request, next to the page's own `/api/v1/pages/…` request.
+
+## 2026-12-02 — Navigation headings: API, missing-heading 500, and header output
+
+`GET /api/v1/navigation` returns `heading` on Startseite, News, Spielstätten, Medien
+and the three groups. Children, Kickerstudio and Login have none. Removing Medien's
+heading made the endpoint return `500` with `{"message":"Navigation could not be
+resolved"}`. The reason does not go to `docker compose logs`. It is in
+`storage/logs/system-<date>.log` inside the container, as
+`Navigation heading missing: Medien`.
+
+In the header, `/` shows Startseite between the club title and the hero `h1`.
+`/news` and `/news/pizza-cat` show News, `/saison/aktuell/team1` shows Mannschaften,
+`/tfvm/mitglied-werden` shows Verein, and `/turniere-und-trainings/doppelturnierserie`
+shows Turniere und Trainings. These also update on client-side navigation inside
+`(site)`, so `usePathname()` re-resolves without a reload. `/does-not-exist` has no
+`<p>` in `<header>`.
+
+Verified with `curl` against `localhost:8080` and by reading `header p.font-brand`
+through CDP on `pnpm dev`, after a `location.reload()` that cleared the
+`data-cursor-ref` hydration warning.
+
+## 2026-12-02 — Header title now comes from the menu label (`resolveSection`)
+
+This supersedes the header output in the previous entry. `/` no longer shows
+Startseite. Its lockup is the club title, the hero `h1` and `heroSubtitle`
+("Tischfussball aus der Landeshauptstadt"). On subpages the lockup is the club title,
+then a `<p class="text-7xl …">` with the matching menu `label` (the group's label for a
+child), then the menu `heading` as the slogan. `/news` shows News / News, and its only
+`h1` is still `NewsHeader`'s "Was gibt es Neues aus unserem Verein?".
+`/saison/aktuell/team1` shows Mannschaften / Mannschaften, and the page has no `h1` of
+its own (its first heading is the `h2` "Aktuelle Saison:"). `/does-not-exist` shows only
+the club title.
+
+Verified by reading the children of `header .font-brand .flex-col` and all `h1`
+elements through CDP on `pnpm dev`, plus a `tsx` run of `resolveSection` against a
+sample menu (`/teams/a` → `{ label: 'Mannschaften', heading: <group heading> }`,
+unknown paths → `null`).

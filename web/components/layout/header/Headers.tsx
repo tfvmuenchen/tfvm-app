@@ -2,13 +2,18 @@ import { cn } from "cn"
 import React from "react"
 import { BasicLayout } from "../ColsLayout";
 import { SiteNav } from "../../navigation/SiteNav";
+import type { NavItem } from "../../navigation/navigation";
 
-type HeaderProps = Readonly<{ children: React.ReactNode }>
+type HeaderProps = Readonly<{
+  children: React.ReactNode;
+  navigation: Promise<{ data: NavItem[] }>;
+  home?: boolean;
+}>
 
-export function Header({ children }: HeaderProps) {
+export function Header({ children, navigation, home = false }: HeaderProps) {
   return (
     <>
-      <SiteNav sticky />
+      <SiteNav sticky navigation={navigation} />
       <header
         data-layout="header"
         className={cn(
@@ -24,21 +29,17 @@ export function Header({ children }: HeaderProps) {
           "bg-position-[center_center]",
           "bg-cover",
           "bg-fixed",
-          "md:h-84",
+          home ? "md:h-84" : "md:h-54",
         )}>
 
           <BasicLayout className={cn(
             "h-full",
-            "flex",
-            "items-center",
-            "gap-8",
             "py-3.5",
           )}>
             {children}
           </BasicLayout>
         </div>
       </header>
-
     </>
   )
 }

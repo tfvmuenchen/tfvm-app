@@ -2,13 +2,34 @@
 
 use Cms\Facades\Cms;
 use October\Rain\Support\Facades\Url;
-use RuntimeException;
 
 class NavigationMenu
 {
     public function items(): array
     {
-        return array_map(fn (array $item) => $this->item($item), $this->definition());
+        return array_map(function (array $item) {
+            $this->assertHeading($item);
+
+            return $this->item($item);
+        }, $this->definition());
+    }
+
+    /**
+     * Every top-level entry that stays inside the app needs a heading for the page
+     * header. Children inherit their group's heading; external links and the
+     * admin login leave the app and carry none.
+     */
+    protected function assertHeading(array $item): void
+    {
+        if (!empty($item['external']) || ($item['href'] ?? null) === '/adm') {
+            return;
+        }
+
+        $heading = $item['heading'] ?? null;
+
+        if (!is_string($heading) || trim($heading) === '') {
+            throw new NavigationMenuException('Navigation heading missing: ' . $item['label']);
+        }
     }
 
     /**
@@ -19,10 +40,11 @@ class NavigationMenu
     protected function definition(): array
     {
         return [
-            ['label' => 'Startseite', 'href' => '/'],
-            ['label' => 'News', 'page' => 'news/news'],
+            ['label' => 'Startseite', 'heading' => 'Startseite', 'href' => '/'],
+            ['label' => 'News', 'heading' => 'Was sich bei uns so tut.', 'page' => 'news/news'],
             [
                 'label' => 'Mannschaften',
+                'heading' => 'Wer spielt eigentlich wo?',
                 'children' => [
                     ['label' => 'Lust, Liga zu spielen?', 'page' => 'team/mitmachen'],
                     ['label' => 'TFVM 1', 'page' => 'team/team1'],
@@ -34,15 +56,17 @@ class NavigationMenu
             ],
             [
                 'label' => 'Turniere und Trainings',
+                'heading' => 'Für alle, die mehr vom Kickern wollen.',
                 'children' => [
                     ['label' => 'Doppelturnierserie (DYP)', 'page' => 'turniere-trainings/dyp'],
                     ['label' => 'Kinder- und Jugendtraining', 'page' => 'turniere-trainings/kjt'],
                 ],
             ],
-            ['label' => 'Spielstätten', 'page' => 'orte/spielstaetten'],
-            ['label' => 'Medien', 'page' => 'media/medien'],
+            ['label' => 'Spielstätten', 'heading' => 'Unsere Tische haben ein Zuhause.', 'page' => 'orte/spielstaetten'],
+            ['label' => 'Medien', 'heading' => 'Bilder, Videos und Erinnerungen.', 'page' => 'media/medien'],
             [
                 'label' => 'Verein',
+                'heading' => 'Wer wir sind und was uns antreibt.',
                 'children' => [
                     ['label' => 'Mitglied werden', 'page' => 'tfvm/mitgliedwerden'],
                     ['label' => 'Geschichte', 'page' => 'tfvm/geschichte'],
@@ -65,6 +89,7 @@ class NavigationMenu
         if (isset($item['children'])) {
             return [
                 'label' => $item['label'],
+                'heading' => $item['heading'],
                 'href' => null,
                 'children' => array_map(fn (array $child) => $this->item($child), $item['children']),
             ];
@@ -74,6 +99,10 @@ class NavigationMenu
             'label' => $item['label'],
             'href' => $this->href($item),
         ];
+
+        if (isset($item['heading'])) {
+            $resolved['heading'] = $item['heading'];
+        }
 
         if (!empty($item['external'])) {
             $resolved['external'] = true;
@@ -92,13 +121,13 @@ class NavigationMenu
         $url = is_string($page) ? Cms::pageUrl($page) : null;
 
         if (!is_string($url) || $url === '') {
-            throw new RuntimeException($this->unresolvedMessage($page));
+            throw new NavigationMenuException($this->unresolvedMessage($page));
         }
 
         $relative = Url::makeRelative($url);
 
         if (!is_string($relative) || $relative === '') {
-            throw new RuntimeException($this->unresolvedMessage($page));
+            throw new NavigationMenuException($this->unresolvedMessage($page));
         }
 
         return $relative;
