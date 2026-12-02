@@ -5,6 +5,8 @@ import Link from "next/link";
 import { cn } from "cn";
 import { NewsMeta } from "./NewsMeta";
 import { Card } from "@/components/layout/card/Card";
+import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
 
 type ListNewsProps = Readonly<{
   result: (page?: number, perPage?: number) => Promise<Paginated<PostListItem>>;
@@ -19,19 +21,46 @@ export function ListNews({ result, page, perPage = 10, showPagination = true, ta
   return (
     <div>
       <ul>
-        {news.data.map((post) => {
+        {news.data.map((post, index) => {
+          if (index === 0 || index === 1) {
+            console.log(post)
+          }
           return (
             <li key={post.id}>
               <Card as="article" className="mx-auto">
-                <Tag className={cn(
-                  'text-3xl',
-                  'mb-8',
-                )}>
-                  <Link href={`/news/${post.slug}`}>{post.title}!</Link>
+                <header>
+                  <Tag className={cn(
+                    'text-3xl',
+                    'mb-8',
+                  )}>
+                    <Link href={`/news/${post.slug}`}>{post.title}!</Link>
+                  </Tag>
                   <NewsMeta post={post} />
-                </Tag>
-
-                {post.excerpt ? <p className="mb-4 lg:w-text text-xl">{post.excerpt}</p> : null}
+                </header>
+                <section className="gap-4">
+                  <div className="flex">
+                    <p className="flex mb-4 lg:w-text text-xl">
+                      {post.excerpt}
+                    </p>
+                    {
+                      post.featured_image?.url && <Image
+                        key={post.featured_image.url}
+                        src={post.featured_image.url}
+                        alt={post.featured_image.description ?? post.title}
+                        width={0}
+                        height={0}
+                        className="m-0"
+                        sizes="(min-width: 1024px) 33vw, 100vw"
+                        style={{ width: "250px", height: "auto" }}
+                      />
+                    }
+                  </div>
+                  <footer >
+                    <Link className="flex text-sm justify-end my-3" href={`/news/${post.slug}`}>
+                      zum Artikel <ArrowUpRight size={15} className="self-center" />
+                    </Link>
+                  </footer>
+                </section>
 
 
               </Card>

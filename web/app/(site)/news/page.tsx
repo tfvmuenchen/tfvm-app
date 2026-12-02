@@ -19,10 +19,10 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
 
   return (
     <section>
-      <ColsLayout>
+      <ColsLayout card={false}>
         <NewsHeader />
       </ColsLayout>
-      <ColsLayout>
+      <ColsLayout card={false}>
         <ErrorBoundary fallback={NewsError}>
           <Suspense fallback={<p>Loading News...</p>}>
             <ListNews result={fetchPosts} page={page} />

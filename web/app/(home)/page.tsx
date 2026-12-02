@@ -3,14 +3,13 @@ import { ColsLayout } from '@/components/layout/ColsLayout'
 import Link from 'next/link'
 import ErrorBoundary from '@/components/errorBoundary/ErrorBoundary'
 import { fetchPosts } from '@/lib/cms'
-import { withLineBreaks } from '@/lib/lineBreaks'
 import { loadSiteCopy } from '@/lib/siteCopy'
 import { Suspense } from 'react'
 import { ListNews } from '@/app/(site)/news/_components/ListNews'
 import { LoadError } from '@/components/errorBoundary/LoadError'
 import { SectionTitle } from '@/components/ui/section-title'
-import Image from 'next/image'
 import { ArrowUpRight } from 'lucide-react'
+import { Mission } from './_components/mission'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,33 +19,11 @@ export default async function HomePage() {
   return (
     <>
       <div
-        data-layout="home-club-credo"
+        data-layout="home-mission"
         className="w-full bg-background-light pt-10 pb-5 mb-16"
       >
         <ColsLayout card={false} className="mb-0">
-          <section>
-            <SectionTitle iconColor='bg-black'>
-              {site.missionTitle}
-            </SectionTitle>
-            <section className="flex gap-16 items-center-safe">
-              <Image
-                src={"/assets/images/tfvm-logo.svg"}
-                alt="Logo des TFV München"
-                width={0}
-                height={0}
-                sizes="(min-width: 1024px) 50, 100"
-                style={{ width: "160px", height: "auto", margin: "0", marginTop: "-30px" }}
-              />
-              <article>
-                <h2 className="mt-0 font-brand">{site.missionHeadline}</h2>
-                <p className='font-brand font-medium text-2xl mt-5 mb-16'>
-                  {withLineBreaks(site.missionDescription)}
-                </p>
-
-              </article>
-
-            </section>
-          </section>
+          <Mission site={site} />
         </ColsLayout>
       </div>
       <ColsLayout card={false}>
@@ -58,7 +35,7 @@ export default async function HomePage() {
             </SectionTitle>
             <div>
               <Link
-                className='flex text-white'
+                className='flex text-brand'
                 href={'/news/'}
               >
                 Weitere Beiträge unter News <ArrowUpRight className="stroke-brand" />

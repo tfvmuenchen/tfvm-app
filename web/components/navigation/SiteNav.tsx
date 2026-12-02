@@ -36,6 +36,7 @@ export function SiteNav({ sticky = false, mobile = false }: SiteNavProps) {
 async function NavigationData({ mobile }: Readonly<{ mobile: boolean }>) {
   const { data } = await fetchNavigation()
   const navigation = withPublicHrefs(data)
+  console.log(navigation);
 
   return (
     <nav aria-label="Hauptnavigation">

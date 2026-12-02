@@ -109,15 +109,6 @@
     @apply text-foreground no-underline hover:underline;
   }
 
-  main p.excerpt {
-    @apply text-xl font-bold mb-5 mt-8;
-  }
-
-  main footer,
-  main .meta {
-    @apply text-lg text-muted-foreground;
-  }
-
   html {
     @apply font-sans;
   }

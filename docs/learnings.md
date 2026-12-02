@@ -252,3 +252,18 @@ no hydration issue was logged.
 
 Verified on `pnpm dev` at `/` and `/news` by reading the overlay's diff text, then
 reloading without a snapshot.
+
+## 2026-11-29 — Blog images are one `featured_images` relation
+
+RainLab.Blog `v1.7.3` (`cms/composer.lock`) has no singular featured-image field.
+`RainLab\Blog\Models\Post` declares `attachMany`: `featured_images` (ordered by
+`sort_order`) and `content_images`. The Twig article loops `post.featured_images`;
+the list partial shows no images at all.
+
+`featured_image` exists only in `PostTransformer`. `listItem()` keeps the first
+file, or `null`. `detail()` merges that and adds the full `featured_images` array,
+so a single post response contains both keys.
+
+Verified by reading `cms/plugins/tfvm/api/classes/PostTransformer.php`, the theme
+partials under `cms/themes/tfvm/partials/news/`, and
+`models/Post.php` at tag `v1.7.3` of `rainlab/blog-plugin`.

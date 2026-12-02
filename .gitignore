@@ -52,3 +52,6 @@ Desktop.ini
 *~
 .idea/
 .vscode/
+
+# Third-party agent skills
+/.agents/skills/modern-web-guidance/

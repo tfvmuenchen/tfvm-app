@@ -7,7 +7,7 @@ type NewsMetaProps = Readonly<{
 
 export function NewsMeta({ post }: NewsMetaProps) {
   return (
-    <footer className="text-md text-muted-foreground">
+    <div className="flex text-md text-muted-foreground">
       {post.published_at ? (
         <time dateTime={post.published_at}>
           {formatDate(post.published_at)}
@@ -16,7 +16,7 @@ export function NewsMeta({ post }: NewsMetaProps) {
       {post.author?.name ? (
         <>
           {" · "}
-          <span rel="author">{post.author.name}</span>
+          <address rel="author">{post.author.name}</address>
         </>
       ) : null}
       {post.categories.length > 0 ? (
@@ -31,6 +31,6 @@ export function NewsMeta({ post }: NewsMetaProps) {
           </ul>
         </>
       ) : null}
-    </footer>
+    </div>
   );
 }

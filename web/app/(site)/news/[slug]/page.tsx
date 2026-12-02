@@ -32,6 +32,8 @@ export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
     )
   }
 
+  console.log(post)
+
   return (
     <>
       <BasicLayout>
@@ -54,16 +56,17 @@ export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
           />
         </article>
         {post.featured_images.map((image) => (
-          <figure key={image.url}>
-            <Image
-              src={image.url}
-              alt={image.description || post.title}
-              width={0}
-              height={0}
-              sizes="(min-width: 1024px) 33vw, 100vw"
-              style={{ width: "100%", height: "auto" }}
-            />
-          </figure>
+
+          <Image
+            key={image.url}
+            src={image.url}
+            alt={image.description || post.title}
+            width={0}
+            height={0}
+            sizes="(min-width: 1024px) 33vw, 100vw"
+            style={{ width: "100%", height: "auto" }}
+          />
+
         ))}
       </ColsLayout>
     </>

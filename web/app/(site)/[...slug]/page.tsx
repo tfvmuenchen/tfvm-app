@@ -43,7 +43,6 @@ export default async function CmsPageRoute({ params }: CmsPageProps) {
   const { slug } = await params
   const promise = fetchPage(toCmsPath(requestPath(slug)))
 
-
   // Todo: is this still needed
   try {
     await promise
