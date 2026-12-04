@@ -1,19 +1,28 @@
 import { isNavGroup, type NavItem } from './navigation'
 
-export type ResolvedSection = { label: string; heading: string }
+export type ResolvedSection = { title: string; heading: string; href: string }
 
-type SectionTarget = ResolvedSection & { href: string }
 
-/** Group children carry their group's label and heading; external links and links without a heading are dropped. */
-function sectionTargets(items: NavItem[]): SectionTarget[] {
+
+/** An explicit title wins; otherwise the link label, or the group's label for a child. */
+function displayTitle(title: string | undefined, label: string): string {
+  return title ?? label
+}
+
+/** Group children carry their group's heading; external links and links without a heading are dropped. */
+function sectionTargets(items: NavItem[]): ResolvedSection[] {
   return items.flatMap((item) => {
     if (isNavGroup(item)) {
       return item.children
         .filter((child) => !child.external)
-        .map((child) => ({ href: child.href, label: item.label, heading: item.heading }))
+        .map((child) => ({
+          href: child.href,
+          title: displayTitle(child.title, item.label),
+          heading: item.heading,
+        }))
     }
     return !item.external && item.heading
-      ? [{ href: item.href, label: item.label, heading: item.heading }]
+      ? [{ href: item.href, title: displayTitle(item.title, item.label), heading: item.heading }]
       : []
   })
 }
@@ -23,8 +32,8 @@ function isBelow(pathname: string, href: string): boolean {
   return href !== '/' && pathname.startsWith(`${href}/`)
 }
 
-function toSection({ label, heading }: SectionTarget): ResolvedSection {
-  return { label, heading }
+function toSection({ title, heading, href }: ResolvedSection): ResolvedSection {
+  return { title, heading, href }
 }
 
 /** Expects hrefs already passed through `withPublicHrefs`. */

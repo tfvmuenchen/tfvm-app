@@ -20,8 +20,6 @@ class SiteSettings extends SettingModel
      */
     public function initSettingsData()
     {
-        $this->heroTitle = "Vier Stangen. Zwei Tore.\nEine Leidenschaft.";
-        $this->heroSubtitle = 'Tischfussball aus der Landeshauptstadt';
         $this->missionTitle = 'Unsere Leidenschaft';
         $this->missionHeadline = 'Tischfußball ist Sport.';
         $this->missionDescription = 'Präzision, Reaktion und Taktik machen Tischfußball zu einem anspruchsvollen Wettkampfsport. Wir fördern Talente, leben den Wettbewerb und setzen uns für die Anerkennung unseres Sports ein.';

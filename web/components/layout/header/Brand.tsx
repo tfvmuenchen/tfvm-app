@@ -1,14 +1,9 @@
 import { cn } from "cn";
-import { PageTitle } from "@/components/layout/header/PageTitle";
 import { SectionHeading } from "@/components/layout/header/SectionHeading";
 import type { NavItem } from "@/components/navigation/navigation";
-import { SectionTitle } from "@/components/ui/section-title";
-import { withLineBreaks } from "@/lib/lineBreaks";
-import { loadSiteCopy } from "@/lib/siteCopy";
 
 type BrandProps = Readonly<{
   className?: string;
-  home?: boolean;
   navigation: Promise<{ data: NavItem[] }>;
 }>;
 
@@ -18,9 +13,7 @@ const clubTitle = (
     className="text-2xl text-brand font-sans mt-4">Tischfussballvereinigung München e.V</span>
 );
 
-export async function Brand({ className: css, home = false, navigation }: BrandProps) {
-  const site = home ? await loadSiteCopy() : null;
-
+export function Brand({ className: css, navigation }: BrandProps) {
   return (
 
     <section
@@ -37,14 +30,7 @@ export async function Brand({ className: css, home = false, navigation }: BrandP
         css,
       )}>
       {clubTitle}
-      {site ? (
-        <>
-          <PageTitle>{withLineBreaks(site.heroTitle)}</PageTitle>
-          <SectionTitle>{site.heroSubtitle}</SectionTitle>
-        </>
-      ) : (
-        <SectionHeading navigation={navigation} />
-      )}
+      <SectionHeading navigation={navigation} />
     </section>
   );
 }

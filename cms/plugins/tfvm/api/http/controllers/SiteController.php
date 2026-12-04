@@ -10,8 +10,6 @@ class SiteController extends Controller
      * Keys returned by GET /api/v1/site, in response order.
      */
     private const FIELDS = [
-        'heroTitle',
-        'heroSubtitle',
         'missionTitle',
         'missionHeadline',
         'missionDescription',

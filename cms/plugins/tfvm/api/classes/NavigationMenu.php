@@ -9,6 +9,7 @@ class NavigationMenu
     {
         return array_map(function (array $item) {
             $this->assertHeading($item);
+            $this->assertTitle($item);
 
             return $this->item($item);
         }, $this->definition());
@@ -33,6 +34,23 @@ class NavigationMenu
     }
 
     /**
+     * The homepage (href `/`) carries the multiline hero as `title`. Every other
+     * entry leaves it unset, and the header uses `label` instead.
+     */
+    protected function assertTitle(array $item): void
+    {
+        if (($item['href'] ?? null) !== '/') {
+            return;
+        }
+
+        $title = $item['title'] ?? null;
+
+        if (!is_string($title) || trim($title) === '') {
+            throw new NavigationMenuException('Navigation title missing: ' . $item['label']);
+        }
+    }
+
+    /**
      * Labels mirror cms/themes/tfvm/partials/nav-items.htm. Theme pages are stored
      * as file names so the href can follow October's page URL, the same way the
      * Twig `| page` filter does. The partial itself is left unchanged.
@@ -40,7 +58,12 @@ class NavigationMenu
     protected function definition(): array
     {
         return [
-            ['label' => 'Startseite', 'heading' => 'Startseite', 'href' => '/'],
+            [
+                'label' => 'Startseite',
+                'title' => "Vier Stangen. Zwei Tore.\nEine Leidenschaft.",
+                'heading' => 'Tischfussball aus der Landeshauptstadt',
+                'href' => '/',
+            ],
             ['label' => 'News', 'heading' => 'Was sich bei uns so tut.', 'page' => 'news/news'],
             [
                 'label' => 'Mannschaften',
@@ -102,6 +125,10 @@ class NavigationMenu
 
         if (isset($item['heading'])) {
             $resolved['heading'] = $item['heading'];
+        }
+
+        if (isset($item['title'])) {
+            $resolved['title'] = $item['title'];
         }
 
         if (!empty($item['external'])) {

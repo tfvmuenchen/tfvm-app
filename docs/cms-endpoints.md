@@ -193,12 +193,11 @@ on the top-level in-app links (Startseite, News, Spielstätten, Medien). Childre
 `heading` of their own; a child page prints its group's. Kickerstudio and Login leave
 the app and omit it.
 
-Subpage headers print the matching item's `label` as the big title and its `heading` as
-the slogan below it; on a child page both come from its group, so a team page shows
-"Mannschaften". The frontend picks the item from the current pathname in
-`resolveSection()` (`web/components/navigation/resolveSection.ts`). The home header
-ignores the menu `heading` and shows the site copy's `heroTitle` and `heroSubtitle`
-instead, so the Startseite `heading` is required by the endpoint but not displayed.
+The header prints the matching item's `title` when present and its `label` otherwise, as
+the big title, and its `heading` as the slogan below it. On a child page both come from
+its group, so a team page shows "Mannschaften". The frontend picks the item from the
+current pathname in `resolveSection()` (`web/components/navigation/resolveSection.ts`).
+Only Startseite sets `title`.
 
 The Twig partial swaps the last item’s label when a backend user is signed in. This
 endpoint always returns `Login` pointing at `/adm`.
@@ -206,7 +205,12 @@ endpoint always returns `Login` pointing at `/adm`.
 ```json
 {
   "data": [
-    { "label": "Startseite", "heading": "Startseite", "href": "/" },
+    {
+      "label": "Startseite",
+      "title": "Vier Stangen. Zwei Tore.\nEine Leidenschaft.",
+      "heading": "Tischfussball aus der Landeshauptstadt",
+      "href": "/"
+    },
     { "label": "News", "heading": "News", "href": "/news" },
     {
       "label": "Mannschaften",
@@ -233,15 +237,17 @@ Trainings, and Verein items. Those follow the same shape. The TypeScript type is
 `web/lib/cms.ts` loads it, wrapped in React `cache()` so the header and the mobile nav
 share one request per render.
 
-If a referenced theme page cannot be resolved, or a top-level in-app entry has no
-non-empty `heading`, the endpoint returns `500`:
+If a referenced theme page cannot be resolved, a top-level in-app entry has no
+non-empty `heading`, or the homepage entry has no non-empty `title`, the endpoint
+returns `500`:
 
 ```json
 { "message": "Navigation could not be resolved" }
 ```
 
 The missing-heading case is checked in `NavigationMenu::items()` and reported to the log
-as `Navigation heading missing: <label>`; the response body stays the same.
+as `Navigation heading missing: <label>`. A homepage entry with no title is reported as
+`Navigation title missing: Startseite`. The response body stays the same.
 
 ### `GET /api/v1/site`
 
@@ -257,8 +263,6 @@ contain `<br>`.
 ```json
 {
   "data": {
-    "heroTitle": "Vier Stangen. Zwei Tore.\nEine Leidenschaft.",
-    "heroSubtitle": "Tischfussball aus der Landeshauptstadt",
     "missionTitle": "Unsere Leidenschaft",
     "missionHeadline": "Tischfußball ist Sport.",
     "missionDescription": "Präzision, Reaktion und Taktik machen Tischfußball zu einem anspruchsvollen Wettkampfsport. Wir fördern Talente, leben den Wettbewerb und setzen uns für die Anerkennung unseres Sports ein.",
@@ -268,8 +272,8 @@ contain `<br>`.
 }
 ```
 
-`heroTitle` and `missionDescription` are the textarea fields, so they are the ones that
-can contain a newline. The other five are single lines.
+`missionDescription` is the textarea field, so it is the one that can contain a newline.
+The other four are single lines.
 
 `newsTitle` is the section title above the news list on the homepage. The news page
 heading stays in `web/app/(site)/news/_components/NewsHeader.tsx` and is not this field.
@@ -314,8 +318,8 @@ Mirrored in TypeScript in `web/types/post.ts` and `web2/src/types/post.ts`.
 |---|---|
 | `author` | `name` — full name, falling back to the backend login. `null` when no user is attached |
 | `category` | `id`, `name`, `slug` |
-| `navigation item` | `label`, `href` (`null` on a dropdown parent), `heading` (required on in-app groups and top-level links, absent on children and on links that leave the app), optional `external`, optional `children` |
-| `site copy` | `heroTitle`, `heroSubtitle`, `missionTitle`, `missionHeadline`, `missionDescription`, `newsTitle`, `communityTitle` — trimmed strings; `""` when the saved field is empty |
+| `navigation item` | `label`, optional `title` (Startseite only; the header prints it instead of `label`), `href` (`null` on a dropdown parent), `heading` (required on in-app groups and top-level links, absent on children and on links that leave the app), optional `external`, optional `children` |
+| `site copy` | `missionTitle`, `missionHeadline`, `missionDescription`, `newsTitle`, `communityTitle` — trimmed strings; `""` when the saved field is empty |
 | `featured_image` | `url` (root-relative), `title`, `description` — the latter two may be `null` |
 | `excerpt` | Manual excerpt if the editor wrote one, otherwise the first 40 words of the content with tags stripped. `null` when both are empty |
 

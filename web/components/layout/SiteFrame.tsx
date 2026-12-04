@@ -13,14 +13,14 @@ export function SiteFrame({ children, home = false }: SiteFrameProps) {
   const navigation = fetchNavigation();
 
   return (
-    <>
+    <section data-layout="site-frame">
       <Header home={home} navigation={navigation}>
-        <Brand home={home} navigation={navigation} />
+        <Brand navigation={navigation} />
       </Header>
       <MainContent>
         {children}
       </MainContent>
       <Footer />
-    </>
+    </section>
   );
 }

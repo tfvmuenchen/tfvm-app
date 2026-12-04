@@ -3,8 +3,6 @@ import type { SiteCopy } from '@/types/site'
 
 /** Copy on the public site today. Used when a field is empty or the CMS request fails. */
 export const builtinSiteCopy: SiteCopy = {
-  heroTitle: 'Vier Stangen. Zwei Tore.\nEine Leidenschaft.',
-  heroSubtitle: 'Tischfussball aus der Landeshauptstadt',
   missionTitle: 'Unsere Leidenschaft',
   missionHeadline: 'Tischfußball ist Sport.',
   missionDescription:
@@ -24,15 +22,13 @@ function textOr(value: unknown, fallback: string) {
 
 /**
  * Saved text when it is non-empty. The built-in sentence when that field is blank
- * or the request throws, so a CMS outage still shows the hero.
+ * or the request throws, so a CMS outage still shows the homepage sections.
  */
 export async function loadSiteCopy(): Promise<SiteCopy> {
   try {
     const { data } = await fetchSite()
 
     return {
-      heroTitle: textOr(data?.heroTitle, builtinSiteCopy.heroTitle),
-      heroSubtitle: textOr(data?.heroSubtitle, builtinSiteCopy.heroSubtitle),
       missionTitle: textOr(data?.missionTitle, builtinSiteCopy.missionTitle),
       missionHeadline: textOr(data?.missionHeadline, builtinSiteCopy.missionHeadline),
       missionDescription: textOr(data?.missionDescription, builtinSiteCopy.missionDescription),

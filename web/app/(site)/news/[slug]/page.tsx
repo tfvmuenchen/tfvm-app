@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { fetchPost, isNotFound } from '@/lib/cms'
 import { rewriteCmsHrefs } from '@/lib/paths'
 import { formatDate } from '@/lib/formatDate'
-import { BasicLayout, ColsLayout } from '@/components/layout/ColsLayout'
+import { BasicLayout } from '@/components/layout/ColsLayout'
 import Image from 'next/image'
 import { NewsDetailPageProps } from './_meta/generateMetadata'
 import { Card } from '@/components/layout/card/Card'
@@ -39,12 +39,6 @@ export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
   return (
     <>
       <BasicLayout>
-        <nav>
-          <Link href="/news" className='text-white flex gap mt-6'><ArrowLeft /> Zurück zu den News</Link>
-        </nav>
-      </BasicLayout>
-
-      <BasicLayout>
         <Card
           as='article'
           className='px-64'
@@ -79,7 +73,11 @@ export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
             dangerouslySetInnerHTML={{ __html: rewriteCmsHrefs(post.content_html) }}
           />
         </Card>
-
+      </BasicLayout>
+      <BasicLayout>
+        <nav>
+          <Link href="/news" className='text-brand flex gap my-6'><ArrowLeft className="stroke-brand" /> Zurück zu den News</Link>
+        </nav>
       </BasicLayout>
     </>
 

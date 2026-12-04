@@ -98,7 +98,7 @@ Lookup order:
 
 Do not lift the array from the root layout through the offcanvas. The root mobile nav keeps calling `fetchNavigation()`; `cache()` joins it to the header's call.
 
-Home is the exception to the default brand slot. `web/app/(home)/layout.tsx` passes `HomeBrand` instead of `Brand`, so the Startseite heading has to be rendered there too, next to the existing hero from the Startseite settings.
+The homepage uses the same `Brand` and `SectionHeading` as every other page. `web/app/(home)/layout.tsx` passes `home` only so the banner is taller. The hero title and slogan come from the Startseite menu entry (`title` and `heading`), not from the Startseite settings.
 
 When this is implemented, update the navigation example and the `navigation item` row in `docs/cms-endpoints.md`, and `NavGroup` / `NavLink` in `web/components/navigation/navigation.ts`.
 

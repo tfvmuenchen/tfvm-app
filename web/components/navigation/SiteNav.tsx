@@ -19,13 +19,15 @@ type SiteNavProps = Readonly<{
 
 export function SiteNav({ sticky = false, mobile = false, navigation }: SiteNavProps) {
   return (
-    <div className={cn(
-      mobile ? "block" : "hidden",
-      "md:block",
-      "md:py-4",
-      "md:bg-background-ink",
-      sticky && 'sticky top-0 z-10',
-    )}>
+    <div
+      data-layout="site-nav"
+      className={cn(
+        mobile ? "block" : "hidden",
+        "md:block",
+        "md:py-4",
+        "md:bg-background-ink",
+        sticky && 'sticky top-0 z-10',
+      )}>
       <BasicLayout className='relative'>
         <ErrorBoundary fallback={NavigationLoadError}>
           <Suspense fallback={"Loading navigation..."}>

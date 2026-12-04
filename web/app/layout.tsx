@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import './globals.css'
 import { cn } from 'cn'
 import { Barlow_Condensed, Roboto } from "next/font/google";
-import { PageShell } from '@/components/layout/PageShell'
 import { OffcanvasStateProvider } from '@/components/layout/offcanvas/OffcanvasStateProvider'
 import { OffcanvasFrame } from '@/components/layout/offcanvas/OffcanvasFrame'
 import { SiteNav } from '@/components/navigation/SiteNav';
@@ -32,13 +31,17 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
               <NavigationOffcanvas>
                 <SiteNav mobile={true} />
               </NavigationOffcanvas>
-              <div className={cn(
-                "w-full",
-                "shrink-0",
-              )}>
-                <PageShell>
-                  {children}
-                </PageShell>
+              <div
+                data-layout="root-layout:page-shell"
+                className={cn(
+                  "w-full",
+                  "shrink-0",
+                  'flex',
+                  'flex-col',
+                  'min-h-dvh',
+                  'text-xl',
+                )}>
+                {children}
               </div>
             </>
 

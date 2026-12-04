@@ -1,16 +1,4 @@
 fields:
-    heroTitle:
-        label: Titel im Kopfbereich
-        type: textarea
-        size: small
-        span: full
-        comment: Ein Zeilenumbruch im Feld ist ein Zeilenumbruch auf der Startseite.
-
-    heroSubtitle:
-        label: Untertitel im Kopfbereich
-        type: text
-        span: full
-
     missionTitle:
         label: Abschnittstitel
         type: text

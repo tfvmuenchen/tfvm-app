@@ -347,3 +347,39 @@ Verified by reading the children of `header .font-brand .flex-col` and all `h1`
 elements through CDP on `pnpm dev`, plus a `tsx` run of `resolveSection` against a
 sample menu (`/teams/a` → `{ label: 'Mannschaften', heading: <group heading> }`,
 unknown paths → `null`).
+
+## 2026-12-04 — Startseite navigation `title` and slogan `heading`
+
+`GET /api/v1/navigation` returns `title` only on Startseite:
+`Vier Stangen. Zwei Tore.` plus a newline plus `Eine Leidenschaft.`. Its `heading` is
+`Tischfussball aus der Landeshauptstadt`. News still has `heading`
+`Was sich bei uns so tut.` and no `title`. The other entries have no `title` either.
+
+Setting Startseite's `title` to `""` made the endpoint return `500` with
+`{"message":"Navigation could not be resolved"}`. The reason is not in
+`docker compose logs`. It is in `storage/logs/system-2026-12-04.log` inside the
+container, as `Navigation title missing: Startseite`. The title was restored
+after that check, and the endpoint returned `200` again.
+
+Verified with `curl` against `localhost:8080`. The public header still reads the
+hero from site settings; this check did not cover the page.
+
+## 2026-12-04 — Header reads the menu; site settings no longer include the hero
+
+This supersedes the header note in the previous entry. `GET /api/v1/site` returns
+`missionTitle`, `missionHeadline`, `missionDescription`, `newsTitle`, and
+`communityTitle`. It does not return `heroTitle` or `heroSubtitle`. The Startseite
+settings form lists those same five fields. The saved `tfvm_api_site_settings` record
+still contains `heroTitle` and `heroSubtitle`; the form and the API no longer read them.
+
+On `/`, the header `h1` is `Vier Stangen. Zwei Tore.` with a line break before
+`Eine Leidenschaft.`, and the slogan is `Tischfussball aus der Landeshauptstadt`.
+The menu label is still Startseite. The homepage body still shows the mission copy,
+`newsTitle`, and `communityTitle` from site settings. `/news` shows News as the big
+title and `Was sich bei uns so tut.` as the slogan. The menu label there is News.
+
+Verified with `curl` against `localhost:8080`, `SiteSettings::getFieldConfig()` and
+`getSettingsRecord()` inside the cms container, and by reading `header h1` inner text
+through CDP on `pnpm dev` (port 3000). The admin settings page redirected to the
+backend sign-in, so the form fields were checked through `getFieldConfig()` rather
+than the rendered page.
