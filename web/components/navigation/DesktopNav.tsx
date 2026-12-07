@@ -59,6 +59,8 @@ type NavDropdownProps = Readonly<{
 
 function NavDropdown({ item: { label, children }, pathname }: NavDropdownProps) {
   const [open, setOpen] = useState(false)
+  const childActive = children.some((child) => child.href === pathname)
+  const highlighted = open || childActive
 
   return (
     <DropdownMenu onOpenChange={setOpen}>
@@ -69,10 +71,13 @@ function NavDropdown({ item: { label, children }, pathname }: NavDropdownProps) 
           desktopLinkCss,
           "leading-0",
           "flex",
-          "items-center"
+          "items-center",
+          highlighted && "text-brand"
         )}>
           {label} {
-            open ? <ChevronUpIcon /> : <ChevronDownIcon />
+            open
+              ? <ChevronUpIcon className="stroke-brand" />
+              : <ChevronDownIcon className={cn(childActive && "stroke-brand")} />
           }
         </span>
       </DropdownMenuTrigger>
@@ -85,7 +90,7 @@ function NavDropdown({ item: { label, children }, pathname }: NavDropdownProps) 
               render={
                 <Link href={child.href} target={child.external ? "_blank" : "_self"} />
               }
-              className={cn(desktopLinkCss, child.href === pathname && "font-bold")}
+              className={cn(desktopLinkCss, child.href === pathname && "font-bold text-brand")}
             >
               {child.label}
             </DropdownMenuLinkItem>

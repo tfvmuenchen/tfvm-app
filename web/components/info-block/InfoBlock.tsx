@@ -50,8 +50,8 @@ function WhatsAppQr({ value }: Readonly<{ value: string }>) {
 export function InfoBlock() {
   return (
     <Card className="bg-card">
-      <h3>WhatsApp Social Links</h3>
-      <ul className="mb-6 flex flex-wrap justify-between">
+      <h3>WhatsApp Links</h3>
+      <ul className="mb-9 flex flex-wrap justify-between">
         {groups.map(({ title, url }) => (
           <li key={url} className="w-42 m-1">
             <a
@@ -71,7 +71,7 @@ export function InfoBlock() {
       <ul>
         {
           infos.map(({ title, url }) => <li key={title}>
-            <Link href={url} className="flex gap-1.5 mb-2">{title} <ArrowUpRight /></Link>
+            <Link href={url} className="flex gap-1.5 mb-2 pt-2 border-t-2 border-text-muted">{title} <ArrowUpRight /></Link>
           </li>)
         }
       </ul>

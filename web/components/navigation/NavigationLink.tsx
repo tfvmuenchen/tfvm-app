@@ -27,7 +27,7 @@ export function NavigationLink({
         target={item.external ? "_blank" : "_self"}
         className={cn(
           css,
-          active && "font-bold",
+          active && "text-brand",
         )}
         onClick={toggleOffcanvas}
       >
