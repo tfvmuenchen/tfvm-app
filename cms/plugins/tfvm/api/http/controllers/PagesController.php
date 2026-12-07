@@ -6,6 +6,7 @@ use Cms\Classes\Router;
 use Cms\Classes\Theme;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
+use Tfvm\Api\Classes\ImageDimensions;
 
 class PagesController extends Controller
 {
@@ -64,7 +65,7 @@ class PagesController extends Controller
                 'title' => $page->title,
                 'meta_title' => $this->nullableString($page->meta_title),
                 'meta_description' => $this->nullableString($page->meta_description),
-                'content_html' => $html,
+                'content_html' => ImageDimensions::annotateHtml($html),
             ],
         ]);
     }

@@ -6,7 +6,7 @@ Source: plugin `cms/plugins/tfvm/api`.
 
 - **Routes:** `cms/plugins/tfvm/api/routes.php`
 - **Controllers:** `cms/plugins/tfvm/api/http/controllers/PostsController.php`, `cms/plugins/tfvm/api/http/controllers/PagesController.php`, `cms/plugins/tfvm/api/http/controllers/NavigationController.php`, `cms/plugins/tfvm/api/http/controllers/SiteController.php`, `cms/plugins/tfvm/api/http/controllers/MembersController.php`
-- **Response shapes:** `cms/plugins/tfvm/api/classes/PostTransformer.php` (posts). Page JSON is built in `PagesController`.
+- **Response shapes:** `cms/plugins/tfvm/api/classes/PostTransformer.php` (posts). Page JSON is built in `PagesController`. Image sizes come from `cms/plugins/tfvm/api/classes/ImageDimensions.php`.
 - **Client:** `web/lib/cms.ts` (server-side), `web2/src/api/posts.ts` (browser)
 
 All responses are `application/json`. URLs inside a payload are root-relative once
@@ -64,6 +64,8 @@ Published posts, sorted by `published_at desc`.
       "categories": [{ "id": 3, "name": "Liga", "slug": "liga" }],
       "featured_image": {
         "url": "/storage/app/uploads/public/abc/def/spiel.jpg",
+        "width": 1920,
+        "height": 1080,
         "title": null,
         "description": null
       }
@@ -106,15 +108,18 @@ The slug must be URL-encoded by the caller. Returns the list-item fields plus th
     "updated_at": "2026-09-21T09:00:00+02:00",
     "author": { "name": "Max Mustermann" },
     "categories": [{ "id": 3, "name": "Liga", "slug": "liga" }],
-    "featured_image": { "url": "/storage/…", "title": null, "description": null },
+    "featured_image": { "url": "/storage/…", "width": 1920, "height": 1080, "title": null, "description": null },
     "content": "Markdown/HTML wie im Backend eingegeben",
-    "content_html": "<p>Gerendertes HTML</p>",
+    "content_html": "<p>Gerendertes HTML</p><img src=\"/storage/…\" width=\"1024\" height=\"684\">",
     "featured_images": [
-      { "url": "/storage/…", "title": null, "description": null }
+      { "url": "/storage/…", "width": 1920, "height": 1080, "title": null, "description": null }
     ]
   }
 }
 ```
+
+`content_html` is RainLab's rendered HTML, with `width` and `height` added to `<img>`
+tags whose file can be read. See [Image dimensions in `content_html`](#image-dimensions-in-content_html).
 
 Unknown or unpublished slug:
 
@@ -162,6 +167,8 @@ The allowlist is checked before render, so those other pages' PHP never runs.
 ```
 
 `meta_title` and `meta_description` are `null` when the theme file leaves them empty.
+`<img>` tags in `content_html` get `width` and `height` the same way as in a post body.
+See [Image dimensions in `content_html`](#image-dimensions-in-content_html).
 The TypeScript shape is `CmsPage` in `web/types/page.ts`. The Next catch-all
 `web/app/(site)/[...slug]/page.tsx` loads it with `fetchPage()`.
 
@@ -320,11 +327,31 @@ Mirrored in TypeScript in `web/types/post.ts` and `web2/src/types/post.ts`.
 | `category` | `id`, `name`, `slug` |
 | `navigation item` | `label`, optional `title` (Startseite only; the header prints it instead of `label`), `href` (`null` on a dropdown parent), `heading` (required on in-app groups and top-level links, absent on children and on links that leave the app), optional `external`, optional `children` |
 | `site copy` | `missionTitle`, `missionHeadline`, `missionDescription`, `newsTitle`, `communityTitle` — trimmed strings; `""` when the saved field is empty |
-| `featured_image` | `url` (root-relative), `title`, `description` — the latter two may be `null` |
+| `featured_image` | `url` (root-relative), `width`, `height` (pixel size of the stored file; both `null` when it cannot be read or is not a raster image, for example SVG), `title`, `description` — the latter two may be `null` |
 | `excerpt` | Manual excerpt if the editor wrote one, otherwise the first 40 words of the content with tags stripped. `null` when both are empty |
 
 `featured_image` is the first entry of `featured_images`, or `null` when the post has no
 images. Timestamps are ISO 8601 with offset, or `null`.
+
+## Image dimensions in `content_html`
+
+`ImageDimensions::annotateHtml()` runs on the post `content_html` in
+`PostTransformer::detail()` and on the page `content_html` in `PagesController`. It finds
+each `<img ...>` tag and only adds attributes to that opening tag. The rest of the HTML
+stays byte for byte the same.
+
+- Only root-relative `/storage/...` and `/public/...` sources are read, and the resolved
+  file must stay inside that folder. Absolute URLs, SVGs, missing files and theme paths
+  are left alone.
+- If `width` and `height` are both whole numbers, the tag is left alone.
+- If only one is a whole number, it is kept and the other is added from the file's
+  proportion.
+- If neither is a whole number (missing, `100%`, `auto`), the invalid attributes are
+  removed and both are written from the file.
+
+The frontend's `renderCmsHtml()` (`web/lib/cmsHtml.tsx`) swaps a tag for `CmsImage`
+(`next/image`) only when it has a `/storage/` or `/public/` source and both dimensions.
+Every other `<img>` is rendered as it is.
 
 ## Non-API paths proxied to the CMS
 

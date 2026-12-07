@@ -18,7 +18,7 @@ October still needs the `content` column so the backend can reopen a post and re
 
 CMS HTML can omit end tags. `dangerouslySetInnerHTML` inserts that string into the server-rendered document, so a stray `</div>` can close the surrounding layout. `parse` from `html-react-parser` repairs the fragment first, and React then emits balanced tags. Static pages already do this in `web/app/(site)/[...slug]/_components/PageContent.tsx`.
 
-- [ ] Replace every `dangerouslySetInnerHTML` with `parse`, still passing the HTML through `rewriteCmsHrefs`. The only current call is `post.content_html` in `web/app/(site)/news/[slug]/page.tsx`.
+- [x] Replace every `dangerouslySetInnerHTML` with `parse`, still passing the HTML through `rewriteCmsHrefs`. The only current call is `post.content_html` in `web/app/(site)/news/[slug]/page.tsx`.
 
 ## Replace CMS `<img>` tags with `next/image`
 
@@ -26,42 +26,72 @@ Do this in the `replace` option of `parse`, not with a regex. CMS images are oft
 
 Keep the original tag when `src` is empty (`cms/themes/tfvm/pages/media/medien.htm`) and for the 1×1 PayPal pixel in `cms/themes/tfvm/pages/tfvm/foerderer.htm`.
 
-`src="/public/…"` and `src="/storage/…"` are rewrites to the CMS in `web/next.config.ts`. `next/image` treats a path starting with `/` as a file in `web/public`, and these files are not there. Pass an absolute CMS URL and allow that host in `images.remotePatterns`.
+Every image keeps its own proportion. The CMS sends each image's real `width` and `height`, and the browser reserves space from those two attributes before the file loads, so nothing shifts. Next resizes the untouched originals.
 
-Pass `width` and `height` through when the tag has them. When it does not, use `fill` inside a sized wrapper, or the `width={0}` / `height={0}` plus `style={{ width: '100%', height: 'auto' }}` pattern already used for `featured_images` in `web/app/(site)/news/[slug]/page.tsx`.
+### Optimizer
+
+A relative `src` needs no `remotePatterns` and no absolute URL. In Next 15.5 (`next/dist/server/next-server.js`), a URL starting with `/` is fetched with an internal request through the Next router, so the `/storage` and `/public` rewrites in `web/next.config.ts` apply. `remotePatterns` is only checked for absolute URLs.
+
+On 4 December 2026, DevTools showed the news article's featured image with a `srcset` of `/_next/image?url=%2Fstorage%2F...` entries. The `/_next/image` responses for `/storage/...` and `/public/...` images were checked later the same day; see `docs/learnings.md`.
+
+How the optimizer works, so resizing the stored files is not planned again:
+
+- The browser picks one `srcset` entry and requests only that from `/_next/image`.
+- On a cache miss, the Next server fetches the full-size original from the CMS through the rewrites. The visitor never downloads it. This happens once for each width, quality and format combination, not once per file.
+- Next resizes the original, encodes it as WebP for browsers that accept it, and caches the result in `.next/cache/images`.
+- AVIF needs `images.formats: ['image/avif', 'image/webp']` in `web/next.config.ts`. The default is WebP only.
+- The stored CMS files stay unchanged, and the Twig site keeps serving them as before.
+- Keep `.next/cache/images` across deploys if the container allows it.
+
+### Dimensions from the CMS
+
+`next/image` cannot read the size of a runtime CMS file, and `width={0}` plus `height: auto` reserves no space. The CMS reads the size from the file.
+
+A small class under `cms/plugins/tfvm/api/classes` maps a `src` to a file and calls PHP `getimagesize()`, which only reads the file header. `/storage/...` maps to `base_path()` plus the path. `/public/...` maps the same way, because `/public` is the symlink to `storage/app/media/public`. Reject paths containing `..`. Skip external URLs, missing files and SVGs.
+
+For `content_html`, find each `<img ...>` tag with `preg_replace_callback`. Multi-line tags still match because `[^>]` also matches newlines. The regex only adds attributes to the opening tag and leaves the rest of the HTML byte for byte the same; all `<img>` replacement still happens in `parse`. `DOMDocument` is not used because it re-serializes the whole fragment and its encoding.
+
+- Both `width` and `height` present as whole numbers: leave the tag alone. The editor chose that size.
+- Only one present: keep it, and add the other from the file's proportion.
+- Neither present, or values that are not whole numbers (`100%`, `auto`): write both from the file and drop the invalid ones.
+- Never write a second `width` or `height` attribute.
+- A literal `>` inside an attribute value ends the match early. That image gets no dimensions and stays a plain `<img>`.
+
+Apply it to `detail()` in `cms/plugins/tfvm/api/classes/PostTransformer.php` and to `$html` in `PagesController::show()`. For `featured_images`, add `width` and `height` in `featuredImages()` by passing `$image->getPath()` through the same URL resolver.
+
+### Fit on the frontend
+
+A shared `CmsImage` takes `src`, `alt`, `width` and `height` and scales the image down. It never enlarges. A rendered image is never wider than 600px in landscape and never taller than 320px in portrait.
+
+- Landscape (`width > height`): at most 600px wide.
+- Portrait and square (`width <= height`): at most 320px tall. A square renders at 320×320 at most, not 600×600.
+- It passes the fitted `width` and `height` to `Image`, with `style={{ maxWidth: '100%', height: 'auto' }}`. Narrow screens shrink it further and keep the proportion.
+- No `sizes` prop. With a numeric `width` and no `sizes`, `next/image` writes a 1x and 2x `srcset` (640w and 1200w for a 600px image, per `next/dist/shared/lib/get-img-props.js`). A `vw` value in `sizes` would switch it back to the full 640w-to-3840w list.
+- `CmsImage` takes an optional `maxWidth`, default 600, and an optional `maxHeight`, default 320. News list preview images in `web/app/(site)/news/_components/ListNews.tsx` (each post's `featured_image`) pass `maxWidth` 300 instead of the fixed `300px` style. The 320px portrait cap stays.
+- When an image arrives without `width` and `height` (external URL, missing file), keep the original `<img>`.
+
+```tsx
+const scale = width > height ? Math.min(1, maxWidth / width) : Math.min(1, maxHeight / height)
+<Image
+  src={src}
+  alt={alt}
+  width={Math.round(width * scale)}
+  height={Math.round(height * scale)}
+  style={{ maxWidth: '100%', height: 'auto' }}
+/>
+```
 
 Set `priority` only on the image that is the largest contentful paint, at most one or two per page. `priority` sets `fetchpriority="high"` and disables lazy loading. Every other replaced image keeps the default lazy behavior.
 
-- [ ] Add `images.remotePatterns` for the CMS host in `web/next.config.ts`, and map `/public` and `/storage` sources to absolute CMS URLs before handing them to `Image`.
-- [ ] In `web/app/(site)/[...slug]/_components/PageContent.tsx`, replace content `<img>` tags through `parse`'s `replace` option.
-- [ ] Apply the same replacement when the news article in `web/app/(site)/news/[slug]/page.tsx` moves to `parse`.
-
-## Resize already uploaded images in place
-
-Already uploaded files are the problem. `getThumbUrl` and the `|resize` filter write a separate derivative and leave the original in place, so current URLs keep serving the large file. Theme pages use `/public/...`, featured images use `getPath()`, and blog HTML stores the original `src`.
-
-`/public` is a symlink to `storage/app/media/public`. Attachments live under `storage/app/uploads/public`. Overwriting those files keeps every existing URL.
-
-Use October's `Resizer` from a one-shot `tfvm:` artisan command, the same pattern as `tfvm:copy-legacy-uploads`. An upload hook cannot rewrite the files already on disk, so the command is what shrinks them. New files need the same rules at the moment they arrive, or the next photo is full size again. Keep the original filename and format. Converting to WebP would change filenames and break stored addresses.
-
-`system_files` stores `file_size` only. Width and height are read from the file. The command must write the new byte size back onto the matching row. Media-library files have no row.
-
-Walk JPEG, PNG, and WebP under both trees. Skip SVG, GIF, and PDF. Skip a file that is already inside the cap, so small logos are not enlarged. Fit anything larger inside the cap, save it to the same path, and delete sibling `thumb_*` files. Dry-run first, and keep a copy of both directories. Run it where those files live.
-
-The same cap and the same fit apply to new uploads. Both listeners live in `cms/plugins/tfvm/api`.
-
-The media library is what `/public/...` points at. `media.file.upload` fires after the file is stored. Fit the file at that path. There is no `system_files` row.
-
-Attachments, including RainLab `featured_images`, are `System\Models\File`. Its own `beforeSave` writes the original and sets `file_size` from that upload. The listener has to run after those bytes are on disk, fit the file in place, and set `file_size` to the new size before the row is stored.
-
-The maximum width and height are not chosen yet. Decide them when this work starts. The command and both listeners use that one cap.
-
-- [ ] Decide the maximum width and height.
-- [ ] Use the same cap and fit for the command and for new uploads.
-- [ ] Add the dry-run command under `cms/plugins/tfvm`.
-- [ ] After a dry run, run it against the directories that are actually served.
-- [ ] On `media.file.upload`, fit a new JPEG, PNG, or WebP in place.
-- [ ] On a new `System\Models\File` image, fit the stored file and save the new `file_size`.
+- [x] Add the `getimagesize` class in `cms/plugins/tfvm/api/classes`.
+- [x] Add `width` and `height` to `<img>` tags in `content_html` in `PostTransformer::detail()` and `PagesController::show()`.
+- [x] Add `width` and `height` to `featured_images` in `PostTransformer`, `web/types/post.ts` and `docs/cms-endpoints.md`.
+- [x] Add `CmsImage` under `web/components` with the 600px wide / 320px tall fit.
+- [x] In `web/app/(site)/[...slug]/_components/PageContent.tsx`, replace content `<img>` tags through `parse`'s `replace` option.
+- [x] Apply the same replacement when the news article in `web/app/(site)/news/[slug]/page.tsx` moves to `parse`.
+- [x] Render the article's `featured_images` and the news list preview images through `CmsImage`.
+- [x] Set `priority` on the article's first featured image only. Every other `CmsImage` stays lazy.
+- [x] Open one `/storage/...` and one `/public/...` image and check that the `/_next/image` request returns 200 with an image content type. Record the result in `docs/learnings.md`.
 
 ## Page header heading from the navigation menu
 

@@ -1,7 +1,6 @@
 import { CmsPage } from '@/types/page';
 import { use } from 'react';
-import parse from 'html-react-parser'
-import { rewriteCmsHrefs } from '@/lib/paths'
+import { renderCmsHtml } from '@/lib/cmsHtml'
 import { Card } from '@/components/layout/card/Card';
 
 type PageContentProps = Readonly<{
@@ -14,7 +13,7 @@ export function PageContent({ promise }: PageContentProps) {
   return page.content_html ? (
     <Card>
       <article>
-        <div>{parse(rewriteCmsHrefs(page.content_html))}</div>
+        <div>{renderCmsHtml(page.content_html)}</div>
       </article>
     </Card>
   ) : null;

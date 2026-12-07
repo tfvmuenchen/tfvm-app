@@ -24,7 +24,7 @@ class PostTransformer
     {
         return array_merge($this->listItem($post), [
             'content' => $post->content,
-            'content_html' => $post->content_html,
+            'content_html' => ImageDimensions::annotateHtml($post->content_html),
             'featured_images' => $this->featuredImages($post),
         ]);
     }
@@ -79,8 +79,13 @@ class PostTransformer
     protected function featuredImages(Post $post): array
     {
         return $post->featured_images->map(function ($image) {
+            $url = $image->getPath();
+            [$width, $height] = ImageDimensions::forUrl($url) ?? [null, null];
+
             return [
-                'url' => $image->getPath(),
+                'url' => $url,
+                'width' => $width,
+                'height' => $height,
                 'title' => $image->title,
                 'description' => $image->description,
             ];

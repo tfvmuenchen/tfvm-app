@@ -12,6 +12,8 @@ export type FeaturedImage = {
   url: string
   title: string | null
   description: string | null
+  width: number | null
+  height: number | null
 }
 
 export type PostListItem = {

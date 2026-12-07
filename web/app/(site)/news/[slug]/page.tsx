@@ -1,10 +1,10 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { fetchPost, isNotFound } from '@/lib/cms'
-import { rewriteCmsHrefs } from '@/lib/paths'
+import { renderCmsHtml } from '@/lib/cmsHtml'
 import { formatDate } from '@/lib/formatDate'
 import { BasicLayout } from '@/components/layout/ColsLayout'
-import Image from 'next/image'
+import { CmsImage } from '@/components/image/CmsImage'
 import { NewsDetailPageProps } from './_meta/generateMetadata'
 import { Card } from '@/components/layout/card/Card'
 import { ArrowLeft } from 'lucide-react'
@@ -55,23 +55,25 @@ export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
           <section
             className='mx-18'
           >
-            {post.featured_images.map((image) => (
-              <Image
-                key={image.url}
-                src={image.url}
-                alt={image.description || post.title}
-                width={0}
-                height={0}
-                sizes="(min-width: 1024px) 33vw, 100vw"
-                style={{ width: "100%", height: "auto" }}
-              />
+            {post.featured_images.map((image, index) => {
+              const alt = image.description || post.title
               // TODO: add figure
-            ))}
+              return image.width && image.height
+                ? <CmsImage
+                  key={image.url}
+                  src={image.url}
+                  alt={alt}
+                  width={image.width}
+                  height={image.height}
+                  priority={index === 0}
+                />
+                // eslint-disable-next-line @next/next/no-img-element
+                : <img key={image.url} src={image.url} alt={alt} />
+            })}
           </section>
-          <section
-            className="content"
-            dangerouslySetInnerHTML={{ __html: rewriteCmsHrefs(post.content_html) }}
-          />
+          <section className="content">
+            {renderCmsHtml(post.content_html)}
+          </section>
         </Card>
       </BasicLayout>
       <BasicLayout>

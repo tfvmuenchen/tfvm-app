@@ -383,3 +383,124 @@ Verified with `curl` against `localhost:8080`, `SiteSettings::getFieldConfig()` 
 through CDP on `pnpm dev` (port 3000). The admin settings page redirected to the
 backend sign-in, so the form fields were checked through `getFieldConfig()` rather
 than the rendered page.
+
+## 2026-12-04 — `next/image` sends relative `/storage` paths through `/_next/image`
+
+The news article's featured image, with `src`
+`/storage/app/uploads/public/6ac/df2/a49/6acdf2a4944ab103765946.jpg`, is rendered with
+a `srcset` of `/_next/image?url=%2Fstorage%2F...` entries from 256w to 3840w (it uses
+`width={0}` and a `vw` `sizes`). No `remotePatterns` is configured.
+
+In the installed Next 15.5 source, `next-server.js` fetches a `url` that starts with `/`
+through an internal request to the Next router, so the `/storage` and `/public`
+rewrites in `web/next.config.ts` reach the CMS. `remotePatterns` is only checked for
+absolute URLs.
+
+Verified from the rendered markup in DevTools and by reading
+`web/node_modules/next/dist/server/next-server.js` and `image-optimizer.js`. The HTTP
+status and content type of a `/_next/image` response were not checked, and no
+`/public/...` image was looked at.
+
+## 2026-12-04 — Local `public` is a plain directory, not the live symlink
+
+In the local `tfvm-cms` container, `/var/www/html/public` is a real directory owned by
+uid 1000, and `readlink -f public` returns `/var/www/html/public`. On the live host it
+is a symlink to `storage/app/media/public` (see "Live layout details"). Code that maps
+`/public/...` URLs to files therefore cannot assume they resolve inside `storage`.
+`ImageDimensions` checks each URL against the real path of its own top-level folder.
+
+With that check, `ImageDimensions::forUrl()` returned `[1024, 684]` for
+`/public/Spielstaetten/Flex-Ludwigsvorstadt/Flex.jpg` and `[1907, 1073]` for
+`/storage/app/uploads/public/619/a71/5c4/619a715c4d16e705373914.jpg`. It returned
+`null` for an SVG logo, a missing file, `/public/../../../../.env`, an absolute
+`http://cms/public/...` URL and a theme path.
+
+Verified with `ls -ld` and `readlink -f` in the container, and by running the class
+through `php artisan tinker`.
+
+## 2026-12-04 — CMS image dimensions and `/_next/image` responses
+
+This completes the open check in "`next/image` sends relative `/storage` paths through
+`/_next/image`".
+
+API: `featured_image` now carries `width` and `height`. `pizza-cat` returns 12000×9000
+and `btfv-challenger-im-september-bei-uns` returns 940×788. `vereinsheim-2026` has no
+featured image (`null`). `File::getPath()` returns a root-relative `/storage/app/uploads/...`
+path once `RELATIVE_LINKS=true`, so `ImageDimensions::forUrl()` can resolve it directly.
+`GET /api/v1/pages/orte/spielstaetten` returns its three `/public/Spielstaetten/...`
+images with `width="1920" height="1920"`, `width="779" height="344"` and
+`width="1024" height="684"`. These were inserted inside the existing multi-line tags.
+
+`annotateHtml()` was run on the `content_html` of all 65 posts. Only `pizza-cat` changed.
+Removing the added ` width="…" height="…"` again gave back the original string in every
+case. The single image in `vereinsheim-2026` has the absolute source
+`http://www.tischfussballvereinigung.de/storage/app/media/uploaded-files/ZF_SF2026.jpeg`,
+so it gets no dimensions and the frontend keeps it as a plain `<img>`. `width="100%"`
+was replaced by the file's `1024`×`684`. `width="512"` alone gained `height="342"`.
+
+Frontend markup from the Next server on port 3000:
+
+- `/orte/spielstaetten`: the square photo renders at 320×320, the logo at 600×265 and
+  the landscape photo at 600×401.
+- `/news/pizza-cat`: the featured image renders at 600×450 and the two content images
+  at 600×338.
+- `/news`: preview images are 300 wide (300×225, 300×251, 300×169). A square GIF renders
+  at 320×320, and a portrait PNG at 226×320.
+- Each replaced image has inline `width:<n>px;max-width:100%;height:auto` and a 1x/2x
+  `srcSet` (640w and 1200w for a 600px image).
+- On the article, only the first featured image has `fetchPriority` and a
+  `<link rel="preload" as="image">`, and it has no `loading="lazy"`. Every other image
+  is lazy.
+
+Optimizer: with `Accept: image/avif,image/webp,*/*`, four `/_next/image` URLs returned
+`200 image/webp`. Two were `/public/Spielstaetten/...` images (`w=1200` and `w=640`),
+one was a featured image under `/storage/app/uploads/...`, and one was a content image
+under `/storage/app/media/uploaded-files/...`.
+
+Layout shift was not measured in a browser. The server HTML already carries `width` and
+`height` on every replaced image, which is what reserves the space.
+
+Verified with `curl` against `localhost:8080` and `localhost:3000`, and by running
+`annotateHtml()` over every post in `php artisan tinker`. Tinker as `www-data` needs
+`-e HOME=/tmp` on `docker exec`, because otherwise psysh fails to write
+`/var/www/.config/psysh`.
+
+## 2026-12-04 — CMS images in the browser: rendered sizes and layout shift
+
+This corrects two points in the previous entry. Those points were read from server
+markup only.
+
+`priority` on Next 15.5's `Image` adds a `<link rel="preload" as="image">` and turns off
+lazy loading, but sets no `fetchpriority` on either the `img` or the link.
+`get-img-props.js` only passes `fetchPriority` through when the caller sets it.
+
+On `/news`, the preview images first rendered at 300×268, 300×240 and 199×199
+instead of 300×251, 300×169 and 320×320. The image and the excerpt share a
+`flex justify-between` row. The default `align-items` stretched the image to the
+excerpt's height, and `flex-shrink: 1` squeezed it when the excerpt was long. The
+stretch also caused a small image-driven layout shift (0.025). With `shrink-0 self-start`
+on the list image class, all five render at their `width`/`height` attributes, and no
+layout shift lists an `IMG` source. The homepage list uses the same class, plus `mx-0`.
+
+On `/orte/spielstaetten` the images render at 320×320, 600×265 and 600×401. On
+`/news/pizza-cat` the two content images render at 600×338. The featured image renders
+at 531×398 because its parent `section.mx-18` is 531 px wide and `max-width: 100%` applies;
+the 4:3 proportion is kept. Every `/_next/image` request on the three pages returned 200,
+as `image/webp` (`image/gif` for the GIF). That covers `/public/Spielstaetten/...`,
+`/storage/app/uploads/...` and `/storage/app/media/uploaded-files/...` sources.
+
+All CMS-backed pages still report one large layout shift (0.57 to 0.93) on a hard load.
+`<main>` grows from 46 px to 603 px while the footer moves, before any image has loaded.
+`/tfvm/geschichte`, which has no images, shows the same shift. On `/news` and
+`/news/pizza-cat`, a separate small shift moves the header and `<main>` down 32 px.
+Neither shift comes from images. `/does-not-exist` reports none. The cause was not
+investigated.
+
+`pnpm --dir web lint` has 0 errors. `tsc --noEmit` reports three unused imports
+(`ArrowUpRight` in `ListNews.tsx`, plus `ColsLayout` and `InfoBlock` in
+`news/page.tsx`). The `ListNews.tsx` import is only referenced inside an already
+commented-out footer. `news/page.tsx` was not part of this change.
+
+Verified on `pnpm dev` (port 3000, viewport 1281 px wide) with a `layout-shift`
+`PerformanceObserver` (`buffered: true`), `getBoundingClientRect()` and resource timing
+`responseStatus`/`contentType`, read through CDP after a navigation without snapshots.
