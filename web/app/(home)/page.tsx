@@ -20,14 +20,13 @@ export default async function HomePage() {
     <>
       <div
         data-layout="home-mission"
-        className="w-full bg-background-light pt-10 pb-5 mb-16"
+        className="w-full bg-card pt-5 pb-3 mb-16"
       >
         <ColsLayout card={false} className="mb-0">
           <Mission site={site} />
         </ColsLayout>
       </div>
       <ColsLayout card={false}>
-
         <section>
           <div data-layout="home news" className='flex text-base justify-between items-end mb-5'>
             <SectionTitle className='mb-0 text-white' /*iconColor='bg-black'*/>
@@ -45,7 +44,7 @@ export default async function HomePage() {
 
           <ErrorBoundary fallback={LoadError}>
             <Suspense fallback={<p>Loading News...</p>}>
-              <ListNews result={fetchPosts} page={1} perPage={3} showPagination={false} tag='h2' home />
+              <ListNews result={fetchPosts} page={1} perPage={4} showPagination={false} tag='h2' home />
             </Suspense>
           </ErrorBoundary>
         </section>

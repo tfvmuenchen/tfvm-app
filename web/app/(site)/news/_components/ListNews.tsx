@@ -3,10 +3,9 @@ import { use } from "react";
 import { PaginationNews } from "./PaginationNews";
 import Link from "next/link";
 import { cn } from "cn";
-import { NewsMeta } from "./NewsMeta";
 import { Card } from "@/components/layout/card/Card";
-import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { NewsHeader } from "./NewsHeader";
 
 type ListNewsProps = Readonly<{
   result: (page?: number, perPage?: number) => Promise<Paginated<PostListItem>>;
@@ -20,61 +19,26 @@ type ListNewsProps = Readonly<{
 export function ListNews({ result, page, perPage = 10, showPagination = true, tag: Tag = 'h2', home = false }: ListNewsProps) {
   const news = use(result(page, perPage))
   return (
-    <div>
-      <ul>
-        {news.data.map((post, index) => {
-          if (index === 0 || index === 1) {
-            console.log(post)
-          }
+    <section className="@container my-5">
+      <ul className={cn(
+        "grid min-w-0 grid-cols-1 @[40rem]:grid-cols-2 @[72rem]:grid-cols-3",
+        home ? "gap-5" : "gap-6"
+      )}>
+        {showPagination && <PaginationNews news={news} page={page} placement="start" />}
+        {news.data.map((post) => {
           return (
-            <li key={post.id}>
-              <Card as="article" className="mx-auto px-36">
-                <header>
-                  <Tag className={cn(
-                    'text-3xl',
-                    'mb-8',
-                  )}>
-                    <Link href={`/news/${post.slug}`}>{post.title}!</Link>
-                  </Tag>
-                  <NewsMeta post={post} />
-                </header>
-                <section className="gap-4">
-                  <div className="flex justify-between">
-                    <p className="flex mb-4 lg:w-text text-xl">
-                      {post.excerpt}
-                    </p>
-                    {
-                      post.featured_image?.url && <Image
-                        key={post.featured_image.url}
-                        src={post.featured_image.url}
-                        alt={post.featured_image.description ?? post.title}
-                        width={0}
-                        height={0}
-                        className={cn(
-                          "m-0",
-                          home
-                            ? "mx-0"
-                            : "mr-46 ml-24",
-                        )}
-                        sizes="(min-width: 1024px) 33vw, 100vw"
-                        style={{ width: "300px", height: "auto" }}
-                      />
-                    }
-                  </div>
-                  {/* <footer >
-                    <Link className="flex text-sm justify-end my-3" href={`/news/${post.slug}`}>
-                      zum Artikel <ArrowUpRight size={15} className="self-center" />
-                    </Link>
-                  </footer> */}
-                </section>
-
-
+            <li key={post.id} className="min-w-0">
+              <Card as="article" className="@container my-0 h-full flex flex-col justify-between">
+                <NewsHeader post={post} tag={Tag} linked />
+                <footer>
+                  <Link className="flex justify-end w-full mt-3" href={`/news/${post.slug}`}><ArrowRight /></Link>
+                </footer>
               </Card>
             </li>
           )
         })}
+        {showPagination && <PaginationNews news={news} page={page} placement="end" />}
       </ul>
-      {showPagination && <PaginationNews news={news} page={page} />}
-    </div>
+    </section>
   )
 }

@@ -2,6 +2,7 @@
 import { cn } from 'cn';
 import React from 'react';
 import { Card } from './card/Card';
+import { InfoBlock } from '../info-block/InfoBlock';
 
 type ColsLayoutProps = Readonly<{
   children: React.ReactNode;
