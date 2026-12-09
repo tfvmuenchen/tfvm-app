@@ -3,7 +3,7 @@
 import { OffcanvasState, OffcanvasStateProps } from "@/components/layout/offcanvas/OffcanvasStateProvider"
 import { NavGroup, NavItem, isNavGroup } from "@/components/navigation/navigation"
 import { NavigationLink } from "@/components/navigation/NavigationLink"
-import { mobileLinkCss } from "@/components/navigation/navStyles"
+import { mobileGroupLabelCss, mobileLinkCss } from "@/components/navigation/navStyles"
 import { cn } from "cn"
 import { usePathname } from "next/navigation"
 import { useContext } from "react"
@@ -14,7 +14,7 @@ const wrapperCss = cn(
   "flex-wrap",
   "py-[1px]",
   "flex-col",
-  "gap-4",
+  "gap-1",
   "mt-16",
 )
 
@@ -60,7 +60,6 @@ export function MobileNav({ navigation }: MobileNavProps) {
               item={item}
               pathname={pathname}
               className={mobileLinkCss}
-              showIndicator
               toggleOffcanvas={handleToggle}
             />
           </li>
@@ -77,17 +76,21 @@ type MobileGroupProps = Readonly<{
 }>
 
 function MobileGroup({ item: { label, children }, pathname, toggleOffcanvas }: MobileGroupProps) {
+  const childActive = children.some((child) => child.href === pathname)
+
   return (
     <li className={groupCss}>
-      <p className={cn(mobileLinkCss, "text-white", "cursor-default")}>{label}</p>
-      <ul>
+      <p className={cn(
+        mobileGroupLabelCss,
+        childActive && "text-brand",
+      )}>{label}</p>
+      <ul className="pl-4">
         {children.map((child) =>
           <li key={`${label}:${child.label}`} className={listCss}>
             <NavigationLink
               item={child}
               pathname={pathname}
               className={mobileLinkCss}
-              showIndicator
               toggleOffcanvas={toggleOffcanvas}
             />
           </li>

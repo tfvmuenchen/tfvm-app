@@ -19,18 +19,23 @@ export const desktopLinkCss = cn(
 
 export const mobileLinkCss = cn(
   linkBaseCss,
-  cn(
-    "text-xl",
-    "text-brand",
-    "mt-2",
-  ),
+  "block",
+  "py-2",
+  "text-base",
+  "leading-snug",
+  "hover:text-brand",
+  "aria-[current=page]:font-bold",
+  "aria-[current=page]:text-brand",
 )
 
-export const indicatorCss = cn(
-  "absolute",
-  "-left-9",
-  "top-3",
-  "w-5",
-  "text-brand",
-  "stroke-4",
+/** Group labels have no page of their own, so they stay quieter than the links. */
+export const mobileGroupLabelCss = cn(
+  "block",
+  "py-2",
+  "text-base",
+  "leading-snug",
+  "font-medium",
+  "whitespace-nowrap",
+  "cursor-default",
+  "text-white/60",
 )

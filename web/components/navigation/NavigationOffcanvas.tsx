@@ -37,6 +37,7 @@ export function NavigationOffcanvas({ children }: NavigationOffcanvasProps) {
           "self-start",
           "h-dvh",
           "overflow-y-auto",
+          "overscroll-contain",
           "bg-background-ink",
           "p-6",
           "md:hidden",

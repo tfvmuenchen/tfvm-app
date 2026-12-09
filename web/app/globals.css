@@ -113,3 +113,8 @@
     @apply font-sans;
   }
 }
+
+/* Scoped to the offcanvas frame so other data-state attributes cannot lock the page. */
+html:has([data-offcanvas="Frame"][data-state="open"]) {
+  overflow: hidden;
+}

@@ -31,7 +31,7 @@ export function ListNews({ result, page, perPage = 10, showPagination = true, ta
               <Card as="article" className="@container my-0 h-full flex flex-col justify-between">
                 <NewsHeader post={post} tag={Tag} linked />
                 <footer>
-                  <Link className="flex justify-end w-full mt-3" href={`/news/${post.slug}`}><ArrowRight /></Link>
+                  <Link className="flex justify-end w-full mt-3" href={`/news/${post.slug}`}><ArrowRight className="stroke-background" /></Link>
                 </footer>
               </Card>
             </li>

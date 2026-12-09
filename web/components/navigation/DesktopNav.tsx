@@ -72,7 +72,8 @@ function NavDropdown({ item: { label, children }, pathname }: NavDropdownProps) 
           "leading-0",
           "flex",
           "items-center",
-          highlighted && "text-brand"
+          "hover:text-brand",
+          highlighted && "text-brand",
         )}>
           {label} {
             open
