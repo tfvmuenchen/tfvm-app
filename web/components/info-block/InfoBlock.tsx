@@ -1,7 +1,9 @@
 import Link from "next/link";
-import QRCode from "qrcode";
 import { Card } from "../layout/card/Card";
 import { ArrowUpRight } from "lucide-react";
+import { venueAddress } from "./venue";
+import { VenueMapBoundary } from "./VenueMapBoundary";
+import { WhatsAppQr } from "./WhatsAppQr";
 
 type infoProps = {
   title: string;
@@ -14,38 +16,11 @@ const groups: infoProps = [
 ]
 
 const infos: infoProps = [
-  { title: "Infos zum Jugendtraining", url: "/turniere-und-trainings/jugendtraining" },
+  { title: "Mitglied werden", url: "/turniere-und-trainings/doppelturnierserie" },
+  { title: "Infos zum Jugendtraining", url: "/tfvm/mitglied-werden" },
   { title: "Monster DYP am Montag", url: "/turniere-und-trainings/doppelturnierserie" },
 ]
 
-const quietZone = 4
-
-function WhatsAppQr({ value }: Readonly<{ value: string }>) {
-  const { modules } = QRCode.create(value, { errorCorrectionLevel: "M" })
-  const dim = modules.size + quietZone * 2
-  let path = ""
-
-  for (let row = 0; row < modules.size; row++) {
-    for (let col = 0; col < modules.size; col++) {
-      if (!modules.get(row, col)) continue
-      const x = col + quietZone
-      const y = row + quietZone
-      path += `M${x} ${y}h1v1H${x}z`
-    }
-  }
-
-  return (
-    <svg
-      viewBox={`0 0 ${dim} ${dim}`}
-      role="img"
-      aria-hidden="true"
-      className="block h-auto w-full"
-    >
-      <rect width={dim} height={dim} fill="#fff" />
-      <path d={path} fill="#111" />
-    </svg>
-  )
-}
 
 export function InfoBlock() {
   return (
@@ -70,11 +45,23 @@ export function InfoBlock() {
       </ul>
       <ul>
         {
-          infos.map(({ title, url }) => <li key={title}>
-            <Link href={url} className="flex gap-1.5 mb-2 pt-2 border-t-2 border-text-muted">{title} <ArrowUpRight /></Link>
-          </li>)
+          infos.map(({ title, url }) =>
+            <li key={title}>
+              <Link href={url} className="flex gap-1.5 mb-2 pt-2 px-3 border-t-2 border-text-muted">
+                {title} <ArrowUpRight className="self-center stroke-background" />
+              </Link>
+            </li>)
         }
       </ul>
+      <address className="mt-9 text-sm leading-snug not-italic">
+        {venueAddress.map((line, index) => (
+          <span key={line}>
+            {index > 0 && <br />}
+            {line}
+          </span>
+        ))}
+      </address>
+      <VenueMapBoundary />
     </Card>
   )
 }

@@ -504,3 +504,71 @@ commented-out footer. `news/page.tsx` was not part of this change.
 Verified on `pnpm dev` (port 3000, viewport 1281 px wide) with a `layout-shift`
 `PerformanceObserver` (`buffered: true`), `getBoundingClientRect()` and resource timing
 `responseStatus`/`contentType`, read through CDP after a navigation without snapshots.
+
+## 2026-12-09 — MapLibre in InfoBlock: worker URL and `ssr: false`
+
+Next.js 15.5.25 rejects `next/dynamic(..., { ssr: false })` in a Server Component.
+The compile error is `` `ssr: false` is not allowed with `next/dynamic` in Server
+Components ``. `InfoBlock` stays a server component. The dynamic import lives in the
+client component `web/components/info-block/VenueMapBoundary.tsx`, which is what keeps
+`VenueMap` out of the server render.
+
+`setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url))`
+works on `next dev` (webpack). The worker is emitted as
+`/_next/static/media/maplibre-gl-worker.<hash>.mjs` and returns
+`200 application/javascript`. No copy into `web/public` was needed. The OpenFreeMap
+Liberty style (`https://tiles.openfreemap.org/styles/liberty`) paints tiles, and the
+map's `z-0` wrapper stays under the sticky nav (`z-10`): with the map scrolled under
+the header, `elementFromPoint` in the nav band hits the nav, not the canvas.
+
+Verified on `pnpm dev` (port 3000) from the compile error, the worker response
+headers, and the home page in the browser (tiles, marker, popup, keyboard pan/zoom).
+
+## 2026-12-09 — Venue map theme is Liberty with paint colors replaced
+
+MapLibre does not read the CSS variables in `web/app/globals.css`.
+`web/components/info-block/venueMapStyle.ts` fetches
+`https://tiles.openfreemap.org/styles/liberty` once, caches the promise, and
+replaces paint colors with the site hex palette (`#414245` land, `#0a0a0a` water,
+buildings, casings, and label halos, `#f2ef42` main roads and the pin, `#f0f0ed`
+side streets and labels, `#5c5a32` parks). Sprite, glyph, and tile URLs stay as
+Liberty published them. The map stays on a `#414245` block until that promise
+resolves. A failed fetch falls back to the Liberty URL.
+
+On a full load the marker rule lives in the VenueMap CSS chunk
+(`/_next/static/css/_app-pages-browser_components_info-block_VenueMap_tsx.css`),
+which contains `.maplibregl-marker{position:absolute}`. A hot update during this
+check dropped that stylesheet and left the pin in normal flow; reloading the
+page put it back.
+
+Verified on `pnpm dev` (port 3000). Home, `/news/pizza-cat`, and
+`/tfvm/geschichte` all report tiles loaded, land `#414245`, main roads
+`#f2ef42`, minor roads and `highway-name-*` labels `#f0f0ed` with halo
+`#0a0a0a`, and rendered names including Kurt-Eisner-Straße. The marker SVG fill
+includes `#f2ef42`. On the home page ArrowRight changes the center and a wheel
+event changes the zoom. With the map scrolled under the sticky nav (`z-10`,
+92px tall), `elementFromPoint` in the nav band hits the nav, and a point just
+below the nav hits the canvas.
+
+## 2026-12-09 — Venue map theme is the committed style file
+
+`web/public/maps/venue.json` is the style MapLibre loads from `/maps/venue.json`.
+`web/scripts/generate-venue-map-style.mjs` recolors Liberty into that file. It is
+a manual maintenance command (`node scripts/generate-venue-map-style.mjs` from
+`web/`). Dev and build do not run it. The live Liberty document's sprite, glyph,
+and source URLs are already absolute, and the script copies them unchanged.
+`sources.openmaptiles.url` stays `https://tiles.openfreemap.org/planet`. That
+TileJSON is what supplies the on-map credit (OpenFreeMap, © OpenMapTiles, Data
+from OpenStreetMap). The style JSON has no `attribution` field. License notices
+for the copy live in `web/public/maps/LICENSE.md`.
+
+Verified on `pnpm dev` (port 3000). `/maps/venue.json` returns 200
+`application/json`, and its layer JSON matches the previous recolor. Home,
+`/news/pizza-cat`, and `/tfvm/geschichte` load that style with land `#414245`,
+main roads `#f2ef42`, minor roads and labels `#f0f0ed`, halo `#0a0a0a`, the
+rendered name Kurt-Eisner-Straße, and a marker fill of `#f2ef42`. The attribution
+control reads `MapLibre | OpenFreeMap © OpenMapTiles Data from OpenStreetMap`.
+On the home page ArrowRight changes the center and `=` changes the zoom from 17
+to 18. With the map scrolled under the sticky nav (`z-10`, 92px),
+`elementFromPoint` in the nav band hits the nav, and a point just below it hits
+the canvas.
