@@ -11,7 +11,7 @@ type PaginationNewsProps = Readonly<{
 
 function PageNumbers({ page, lastPage }: Readonly<{ page: number; lastPage: number }>) {
   return (
-    <span aria-current="page" className="text-white text-2xl">Seite {page} / {lastPage}</span>
+    <span aria-current="page" className="text-white text-3xl font-black">Seite {page} / {lastPage}</span>
   )
 }
 
@@ -24,28 +24,42 @@ export function PaginationNews({ news, page, placement }: PaginationNewsProps) {
   }
 
   const label = placement === "start" ? "Vorherige Seite" : "Nächste Seite"
-  const pages = showStart || page === 1 ? <PageNumbers page={page} lastPage={lastPage} /> : null
+  const pages = <PageNumbers page={page} lastPage={lastPage} />
+  const linkCss = cn(
+    "flex",
+    "flex-col",
+    "gap-2",
+    "text-2xl",
+    "text-brand",
+    showStart
+      ? "text-right"
+      : "text-left"
+  )
+  const wrapperCss = cn(
+    "flex",
+    "flex-col",
+    "gap-8"
+  )
 
   return (
     <li className="min-w-0">
       <nav aria-label={label} className={cn(
-        "flex flex-col  h-full flex-wrap justify-center gap-8",
-        showStart ? "items-start" : "items-end"
+        "flex h-full justify-center items-center",
       )}>
         {showStart ? (
-          <>
+          <div className={wrapperCss}>
             {pages}
-            <Link className="flex flex-col gap-2 text-2xl text-brand" href={page === 2 ? "/news" : `/news?page=${page - 1}`}>
-              <ArrowLeft className="stroke-brand" />Neuere<br />Beiträge
+            <Link className={linkCss} href={page === 2 ? "/news" : `/news?page=${page - 1}`}>
+              Neuere<br />Beiträge <ArrowLeft className="stroke-brand self-end" />
             </Link>
-          </>
+          </div>
         ) : (
-          <>
+          <div className={wrapperCss}>
             {pages}
-            <Link className="flex items-end text-right  flex-col gap-2 text-2xl text-brand" href={`/news?page=${page + 1}`}>
-              <ArrowRight className="stroke-brand" /> Ältere<br />Beiträge
+            <Link className={linkCss} href={`/news?page=${page + 1}`}>
+              Ältere<br />Beiträge <ArrowRight className="stroke-brand  self-start" />
             </Link>
-          </>
+          </div>
         )}
 
       </nav>
