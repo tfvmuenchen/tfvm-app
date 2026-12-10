@@ -1,6 +1,6 @@
 'use client'
 
-import { NavGroup, NavItem, isNavGroup } from "@/components/navigation/navigation"
+import { NavGroup, NavItem, isNavGroup, opensInNewWindow } from "@/components/navigation/navigation"
 import { NavigationLink } from "@/components/navigation/NavigationLink"
 import { desktopLinkCss } from "@/components/navigation/navStyles"
 import { Button } from "@/components/ui/button"
@@ -91,18 +91,25 @@ function NavDropdown({ item: { label, children }, pathname }: NavDropdownProps) 
       </DropdownMenuTrigger>
       <DropdownMenuContent className={"w-auto min-w-2xs"}>
         <DropdownMenuGroup>
-          {children.map((child) =>
-            <DropdownMenuLinkItem
-              key={child.label + child.href}
-              closeOnClick
-              render={
-                <Link href={child.href} target={child.external ? "_blank" : "_self"} />
-              }
-              className={cn(desktopLinkCss, child.href === pathname && "font-bold text-brand")}
-            >
-              {child.label}
-            </DropdownMenuLinkItem>
-          )}
+          {children.map((child) => {
+            const newWindow = opensInNewWindow(child)
+            return (
+              <DropdownMenuLinkItem
+                key={child.label + child.href}
+                closeOnClick
+                render={
+                  <Link
+                    href={child.href}
+                    target={newWindow ? "_blank" : "_self"}
+                    rel={newWindow ? "noopener noreferrer" : undefined}
+                  />
+                }
+                className={cn(desktopLinkCss, child.href === pathname && "font-bold text-brand")}
+              >
+                {child.label}
+              </DropdownMenuLinkItem>
+            )
+          })}
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -30,7 +30,7 @@ When an item is already listed in `NavigationMenu.php`, changing that theme page
 
 ### Login
 
-Both copies link to `/adm`, the October backend.
+Both copies link to `/adm`, the October backend. In the React header, Kickerstudio and Login open in a new browsing context (`target="_blank"`).
 
 The partial's PHP section checks `BackendAuth`. A signed-in backend user sees their login as the label, with `class="button special"`. Everyone else sees Login, with the same class. The JSON item is always `{ "label": "Login", "href": "/adm" }`.
 
@@ -38,7 +38,7 @@ The partial's PHP section checks `BackendAuth`. A signed-in backend user sees th
 
 Mannschaften, Turniere und Trainings, and Verein are groups. In the partial the parent is `href="#"`. In the JSON the parent is `"href": null` plus a `children` array. Leaf items omit `children`.
 
-Kickerstudio is the absolute `http://www.kickerstudio.de/…` URL. In the JSON it is the only item with `"external": true`.
+Kickerstudio is the absolute `http://www.kickerstudio.de/…` URL. In the JSON it is the only item with `"external": true`. That flag, and Login’s `/adm` href, are what the React header uses to open those two links in a new browsing context. The Twig anchors have no `target`.
 
 ### A missing page file
 

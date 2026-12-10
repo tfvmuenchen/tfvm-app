@@ -118,3 +118,14 @@
 html:has([data-offcanvas="Frame"][data-state="open"]) {
   overflow: hidden;
 }
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+/* overflow: hidden makes the backdrop a scroll container, without which overscroll-behavior is ignored. */
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: oklch(0 0 0 / 60%);
+}

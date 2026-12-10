@@ -1,8 +1,10 @@
-import parse, { attributesToProps, Element, type HTMLReactParserOptions } from 'html-react-parser'
+import parse, { attributesToProps, domToReact, Element, type DOMNode, type HTMLReactParserOptions } from 'html-react-parser'
 import { CmsImage } from '@/components/image/CmsImage'
+import { PdfLink } from '@/components/pdf/PdfLink'
 import { rewriteCmsHrefs } from '@/lib/paths'
 
 const wholeNumber = /^\d+$/
+const pdfHref = /\.pdf(?:[?#]|$)/i
 
 function dimension(value: string | undefined): number | null {
   if (!value || !wholeNumber.test(value)) return null
@@ -16,7 +18,23 @@ function isCmsMedia(src: string | undefined): src is string {
 
 const options: HTMLReactParserOptions = {
   replace(node) {
-    if (!(node instanceof Element) || node.name !== 'img') return
+    if (!(node instanceof Element)) return
+
+    if (node.name === 'a') {
+      const { href } = node.attribs
+      if (!href || !pdfHref.test(href)) return
+
+      const props = attributesToProps(node.attribs)
+      delete props.href
+
+      return (
+        <PdfLink {...props} href={href}>
+          {domToReact(node.children as DOMNode[], options)}
+        </PdfLink>
+      )
+    }
+
+    if (node.name !== 'img') return
 
     const { src, alt, width, height } = node.attribs
     const w = dimension(width)

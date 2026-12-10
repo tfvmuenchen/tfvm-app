@@ -682,3 +682,49 @@ non-array use the built-in list. No empty repeater was saved.
 
 Verified with that tinker command (`docker compose exec -T -u www-data -e HOME=/tmp cms`),
 that curl, the Node run of `linksOr()`, and the three pages above.
+
+## 2026-12-10 — `/public/*.pdf` can be framed; PDF links open in a dialog
+
+`curl -sI http://localhost:3000/public/Organisatorisches/Satzung_TFVM.pdf` through
+the Next rewrite returned `200`, `content-type: application/pdf`, and no
+`X-Frame-Options`, `Content-Security-Policy`, or `Content-Disposition` header. A
+same-origin `<iframe>` therefore shows the file inline. The headers come from the
+local CMS Apache; the live host's headers were not checked.
+
+`PdfLink` (`web/components/pdf/PdfLink.tsx`) results on `pnpm dev` (port 3000):
+
+- `/tfvm/vereinsrechtliches`: there is no PDF `iframe` before a click. A plain click
+  on Satzung opens a modal `dialog`, titled Satzung, with focus on Schließen. Its
+  iframe loads `/public/Organisatorisches/Satzung_TFVM.pdf` (200), and the Chromium
+  viewer renders the 5 pages. The new-window link has the same `href`,
+  `target="_blank"` and `rel="noopener noreferrer"`. Escape, a click on the backdrop,
+  and Schließen each remove the dialog and return focus to the Satzung link. A click
+  inside the dialog leaves it open. Ctrl-click opens the PDF in a new tab and opens
+  no dialog.
+- `/tfvm/mitglied-werden`: the Kickerflat link still wraps its image, served from
+  `/_next/image?url=%2Fpublic%2FFlyer%2FKickerflat.png`. Clicking it opens the
+  dialog titled `Kickerflat.pdf`, the decoded file name, because the image has
+  `alt=""`. The same empty `alt` leaves the link without an accessible name.
+
+The Cursor browser tool's clicks and key presses are untrusted (`isTrusted: false`).
+Chromium ignores untrusted events for a dialog's Escape and `closedby` light dismiss,
+so that tool cannot test closing. The close checks above used Playwright with system
+Chrome 124 in `--headless=new`, which sends trusted input. Chrome 124 has no
+`HTMLDialogElement.prototype.closedBy`, so the backdrop close went through the
+component's pointer fallback. The native `closedby="any"` path in Cursor's Electron
+(Chrome 150, `closedBy` supported) was seen to open and render but was not closed with
+trusted input. Chrome's old headless mode reports `navigator.pdfViewerEnabled` as
+`false`, and `--headless=new` reports `true`.
+
+Verified with that curl, Playwright (`playwright-core` against `/usr/bin/google-chrome`),
+and the Cursor browser, which provided the rendered-PDF screenshots. After a reload
+without snapshots, the Next dev overlay showed no issues.
+
+## 2026-12-10 — Plans cover the React frontend only
+
+Unless the user explicitly asks for a Twig theme change, plans and changes cover only
+the React frontend (`web/`). Leave `cms/themes/` untouched, including the header copy
+in `cms/themes/tfvm/partials/nav-items.htm` that `docs/navigation.md` asks to keep in
+sync.
+
+Source: instruction from the project owner, not a technical check.

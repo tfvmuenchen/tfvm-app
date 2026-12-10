@@ -1,4 +1,4 @@
-import { NavLink } from "@/components/navigation/navigation";
+import { NavLink, opensInNewWindow } from "@/components/navigation/navigation";
 import { cn } from "cn";
 import Link from "next/link";
 
@@ -16,9 +16,11 @@ export function NavigationLink({
   toggleOffcanvas
 }: NavigationLinkProps) {
   const active = item.href === pathname
+  const newWindow = opensInNewWindow(item)
   return (
     <Link href={item.href}
-      target={item.external ? "_blank" : "_self"}
+      target={newWindow ? "_blank" : "_self"}
+      rel={newWindow ? "noopener noreferrer" : undefined}
       className={cn(
         css,
         active && "text-brand",
