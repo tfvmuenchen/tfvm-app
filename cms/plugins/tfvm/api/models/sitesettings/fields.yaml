@@ -26,3 +26,62 @@ fields:
         label: Titel neben dem Infoblock
         type: text
         span: full
+
+    venueTitle:
+        label: Titel über der Karte
+        type: text
+        span: full
+        comment: Abschnittstitel über der Karte auf der Startseite.
+
+    infoQrCodes:
+        label: QR-Codes
+        type: repeater
+        prompt: QR-Code hinzufügen
+        titleFrom: url
+        span: full
+        comment: Zeile entfernen und speichern nimmt diese URL von der Website.
+        form:
+            fields:
+                title:
+                    label: Titel
+                    type: text
+                    span: left
+                url:
+                    label: URL
+                    type: text
+                    span: right
+
+    infoLinks:
+        label: Links
+        type: repeater
+        prompt: Link hinzufügen
+        titleFrom: url
+        span: full
+        comment: Textzeilen unter den QR-Codes. Zeile entfernen und speichern nimmt diese URL von der Website.
+        form:
+            fields:
+                title:
+                    label: Titel
+                    type: text
+                    span: left
+                url:
+                    label: URL
+                    type: text
+                    span: right
+
+    venueAddress:
+        label: Adresse
+        type: textarea
+        size: small
+        span: full
+        comment: Ein Zeilenumbruch im Feld ist ein Zeilenumbruch auf der Website.
+
+    venueLatitude:
+        label: Breitengrad
+        type: number
+        span: left
+
+    venueLongitude:
+        label: Längengrad
+        type: number
+        span: right

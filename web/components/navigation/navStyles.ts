@@ -15,6 +15,8 @@ export const desktopLinkCss = cn(
     "xl:text-lg",
     "3xl:text-2xl",
   ),
+  "hover:text-brand",
+  "focus-visible:text-brand",
 )
 
 export const mobileLinkCss = cn(

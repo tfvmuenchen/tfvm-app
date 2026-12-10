@@ -1,14 +1,28 @@
 import { Card } from "../layout/card/Card"
 import { VenueMapBoundary } from "./VenueMapBoundary"
-import { venueAddress } from "./venue"
+import { loadSiteCopy } from "@/lib/siteCopy"
 
-export function VenueBlock() {
+function mapLabel(address: string) {
+  const lines = address
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line !== "")
+
+  return `Karte: ${lines.join(", ")}`
+}
+
+export async function VenueBlock() {
+  const site = await loadSiteCopy()
+
   return (
     <Card className="overflow-hidden px-3 pt-3">
-      <VenueMapBoundary />
+      <VenueMapBoundary
+        latitude={site.venueLatitude}
+        longitude={site.venueLongitude}
+        label={mapLabel(site.venueAddress)}
+      />
       <address className="px-5 pt-4 whitespace-pre-line not-italic">
-        {venueAddress.join("\n")}<br />
-        <small>U5 Haltestelle Quiddestraße (Neuperlach)</small>
+        {site.venueAddress}
       </address>
     </Card>
   )

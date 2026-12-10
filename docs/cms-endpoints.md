@@ -33,7 +33,7 @@ Rate limit: **60 requests per minute per IP** (`throttle:tfvm-api`, defined in
 | `GET` | `/api/v1/posts/{slug}` | Single published blog post incl. content |
 | `GET` | `/api/v1/pages/{path}` | One allowlisted static theme page |
 | `GET` | `/api/v1/navigation` | Header menu mirrored from the Twig theme |
-| `GET` | `/api/v1/site` | Homepage copy from the Startseite settings form |
+| `GET` | `/api/v1/site` | Startseite settings: section titles, info-block links, venue address, and map position |
 | `POST` | `/api/v1/members/verify` | Look up a member verification number |
 
 `/api/v1/posts` serves **RainLab.Blog posts only**. `/api/v1/pages/{path}` serves an
@@ -258,14 +258,32 @@ as `Navigation heading missing: <label>`. A homepage entry with no title is repo
 
 ### `GET /api/v1/site`
 
-Homepage copy edited under **Einstellungen → TFVM → Startseite**. The controller is
+Copy edited under **Einstellungen → TFVM → Startseite**. The controller is
 `SiteController` in `cms/plugins/tfvm/api/http/controllers/SiteController.php`. It reads
 the single settings record `tfvm_api_site_settings` (`Tfvm\Api\Models\SiteSettings`).
+The six titles are the homepage sections. `infoQrCodes`, `infoLinks`, `venueAddress`,
+and the two coordinates also feed the info block beside CMS pages and news.
 
-Each value is trimmed. A field saved empty comes back as `""`. Before the first save,
-the response is the copy on the public site today, from `initSettingsData()`. A newline
-the editor types in a textarea is returned as that character. The payload does not
-contain `<br>`.
+The six text fields and `venueAddress` are trimmed. A text field saved as an empty
+string comes back as `""`. A key the saved record does not have is filled from
+`initSettingsData()` when the record loads, and comes back as that value. A key that
+is present is kept, including a saved empty string and a repeater October stored as
+`null`.
+
+`venueLatitude` and `venueLongitude` are JSON numbers. A saved value that is empty or
+outside -90..90 and -180..180 is `null`. A coordinate key the record does not have
+comes back as the `initSettingsData()` number.
+
+`infoQrCodes` and `infoLinks` are arrays of `{ "title", "url" }`. A row missing either
+value is dropped. A list key the record does not have comes back as the
+`initSettingsData()` rows. A repeater saved empty, including one stored as `null`,
+is `[]`, and the site renders no rows for it.
+
+A newline the editor types in `missionDescription` or `venueAddress` is returned as
+that character. The payload does not contain `<br>`.
+
+The example below is the `initSettingsData()` copy. Keys the record does not contain
+come back as these values. A title the record already saved stays that saved text.
 
 ```json
 {
@@ -274,16 +292,34 @@ contain `<br>`.
     "missionHeadline": "Tischfußball ist Sport.",
     "missionDescription": "Präzision, Reaktion und Taktik machen Tischfußball zu einem anspruchsvollen Wettkampfsport. Wir fördern Talente, leben den Wettbewerb und setzen uns für die Anerkennung unseres Sports ein.",
     "newsTitle": "Aktuelles aus dem Verein",
-    "communityTitle": "Gemeinsam am Tisch"
+    "communityTitle": "Gemeinsam am Tisch",
+    "venueTitle": "Wir sind hier",
+    "venueAddress": "Tischfußballvereinigung München e. V.\nKurt-Eisner-Straße 28\n81735 München\nU5 Haltestelle Quiddestraße (Neuperlach)",
+    "venueLatitude": 48.105891,
+    "venueLongitude": 11.652221,
+    "infoQrCodes": [
+      { "title": "TFVM Turniere", "url": "https://chat.whatsapp.com/JTFKNj7SOGCFgFgKe1qMkj" },
+      { "title": "TFVM-Smalltalk", "url": "https://chat.whatsapp.com/FW49Yl9Iace7KdH13TiVBF" }
+    ],
+    "infoLinks": [
+      { "title": "Mitglied werden", "url": "/turniere-und-trainings/doppelturnierserie" },
+      { "title": "Infos zum Jugendtraining", "url": "/tfvm/mitglied-werden" },
+      { "title": "Monster DYP am Montag", "url": "/turniere-und-trainings/doppelturnierserie" }
+    ]
   }
 }
 ```
 
-`missionDescription` is the textarea field, so it is the one that can contain a newline.
-The other four are single lines.
+`missionDescription` and `venueAddress` are the textarea fields, so they are the ones
+that can contain a newline. The other text fields are single lines.
 
 `newsTitle` is the section title above the news list on the homepage. The news page
 heading stays in `web/app/(site)/news/_components/NewsHeader.tsx` and is not this field.
+The TypeScript shape is `SiteCopy` in `web/types/site.ts`. `loadSiteCopy()` in
+`web/lib/siteCopy.ts` keeps the built-in sentence when a text field is empty, and the
+built-in pin when a coordinate is missing. A JSON array of QR codes or links is the
+editor's list, including `[]`, which renders no rows. The built-in lists are used
+when that value is not an array, or when the request fails.
 
 ### `POST /api/v1/members/verify`
 
@@ -326,7 +362,7 @@ Mirrored in TypeScript in `web/types/post.ts` and `web2/src/types/post.ts`.
 | `author` | `name` — full name, falling back to the backend login. `null` when no user is attached |
 | `category` | `id`, `name`, `slug` |
 | `navigation item` | `label`, optional `title` (Startseite only; the header prints it instead of `label`), `href` (`null` on a dropdown parent), `heading` (required on in-app groups and top-level links, absent on children and on links that leave the app), optional `external`, optional `children` |
-| `site copy` | `missionTitle`, `missionHeadline`, `missionDescription`, `newsTitle`, `communityTitle` — trimmed strings; `""` when the saved field is empty |
+| `site copy` | `missionTitle`, `missionHeadline`, `missionDescription`, `newsTitle`, `communityTitle`, `venueTitle`, `venueAddress` — trimmed strings; a saved empty string is `""`; a key absent from the saved JSON is the `initSettingsData()` value. `venueLatitude`, `venueLongitude` — numbers, or `null` when the saved value is empty or outside -90..90 / -180..180; an absent key is the default coordinate. `infoQrCodes`, `infoLinks` — `{ "title", "url" }[]`; a row missing either value is dropped; an absent key is the default rows; a repeater saved empty, including `null`, is `[]` and the site renders no rows |
 | `featured_image` | `url` (root-relative), `width`, `height` (pixel size of the stored file; both `null` when it cannot be read or is not a raster image, for example SVG), `title`, `description` — the latter two may be `null` |
 | `excerpt` | Manual excerpt if the editor wrote one, otherwise the first 40 words of the content with tags stripped. `null` when both are empty |
 

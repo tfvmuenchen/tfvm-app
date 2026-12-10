@@ -7,7 +7,6 @@ import {
   type Map as MapLibreMap,
 } from "maplibre-gl"
 import "maplibre-gl/dist/maplibre-gl.css"
-import { venueAddress, venueLatitude, venueLongitude } from "./venue"
 
 setWorkerUrl(
   new URL(
@@ -15,8 +14,6 @@ setWorkerUrl(
     import.meta.url,
   ).toString(),
 )
-
-const mapLabel = `Karte: ${venueAddress.join(", ")}`
 
 const hiddenPoi = "Bewohnerzentrum"
 
@@ -39,34 +36,40 @@ function hideBewohnerzentrumLabel(map: MapLibreMap) {
   }
 }
 
-export function VenueMap() {
+export type VenueMapProps = Readonly<{
+  latitude: number
+  longitude: number
+  label: string
+}>
+
+export function VenueMap({ latitude, longitude, label }: VenueMapProps) {
   return (
     <div className="relative z-0 h-64 overflow-hidden bg-background">
       <Map
         initialViewState={{
-          longitude: venueLongitude,
-          latitude: venueLatitude,
+          longitude,
+          latitude,
           zoom: 16,
         }}
         onLoad={(event) => hideBewohnerzentrumLabel(event.target)}
         style={{ width: "100%", height: "100%" }}
         mapStyle="/maps/venue.json"
         locale={{
-          "Map.Title": mapLabel,
-          "Marker.Title": mapLabel,
+          "Map.Title": label,
+          "Marker.Title": label,
           "AttributionControl.ToggleAttribution": "Quellenangabe ein- oder ausblenden",
         }}
       >
         <Marker
-          longitude={venueLongitude}
-          latitude={venueLatitude}
+          longitude={longitude}
+          latitude={latitude}
           anchor="bottom"
         >
           <svg
             viewBox="0 0 27 34.8"
             role="img"
-            aria-label={mapLabel}
-            className="block w-[27px]"
+            aria-label={label}
+            className="block w-6.75"
           >
             <path
               d="M27,13.5 C27,19.074644 20.250001,27.000002 14.75,34.500002 C14.016665,35.500004 12.983335,35.500004 12.25,34.500002 C6.7499993,27.000002 0,19.222562 0,13.5 C0,6.0441559 6.0441559,0 13.5,0 C20.955844,0 27,6.0441559 27,13.5 Z"

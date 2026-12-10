@@ -572,3 +572,113 @@ On the home page ArrowRight changes the center and `=` changes the zoom from 17
 to 18. With the map scrolled under the sticky nav (`z-10`, 92px),
 `elementFromPoint` in the nav band hits the nav, and a point just below it hits
 the canvas.
+
+## 2026-12-10 — `GET /api/v1/site` returns `venueTitle` last
+
+`curl -H 'Accept: application/json' http://localhost:8080/api/v1/site` returned
+HTTP 200. The `data` keys, in order, are `missionTitle`, `missionHeadline`,
+`missionDescription`, `newsTitle` (`Aktuelles aus unserem Verein`),
+`communityTitle`, and `venueTitle`. `venueTitle` is `""`.
+
+`SiteSettings::getSettingsRecord()->value` for `tfvm_api_site_settings` has no
+`venueTitle` key. It still holds `heroTitle` and `heroSubtitle` plus the five
+fields the form already saved. A missing key is not a string, so the controller
+returns `""`. `initSettingsData()` sets `venueTitle` to `Wir sind hier`; that
+default is not in this response because the record already exists.
+
+Verified with that curl and `php artisan tinker` in the `tfvm-cms` container
+(`docker compose exec -T -u www-data -e HOME=/tmp cms`).
+
+## 2026-12-10 — `GET /api/v1/site` adds address, coordinates, and info lists
+
+`curl -H 'Accept: application/json' http://localhost:8080/api/v1/site` returned
+HTTP 200. After the six text fields, `data` continues with `venueAddress`
+(`""`), `venueLatitude` (`null`), `venueLongitude` (`null`), `infoQrCodes`
+(`[]`), and `infoLinks` (`[]`).
+
+`SiteSettings::instance()->value` for `tfvm_api_site_settings` has none of those
+keys. A missing address is not a string, so the controller returns `""`. Missing
+coordinates are not numbers, so they return `null`. A missing repeater is not an
+array, so each list returns `[]`. `initSettingsData()` defines defaults for these
+fields; they are absent from this response because the record already exists.
+October saves an empty repeater as `null` (`Repeater::processSaveForJson`), which
+this controller also returns as `[]`.
+
+The same process checked the helpers without saving settings. Coordinates outside
+-90..90 or -180..180 (`90.0001`, `-90.0001`, `180.1`) return `null`; `-90`, `90`,
+`-180`, and `180` are kept. `"48.105891"` and `"11.652221"` encode as JSON
+numbers `48.105891` and `11.652221`. Repeater rows missing `title` or `url` are
+dropped, and a null or empty repeater encodes as `[]`.
+
+Verified with that curl and `php -r` in the `tfvm-cms` container
+(`docker compose exec -T -u www-data -e HOME=/tmp cms`).
+
+## 2026-12-10 — `GET /api/v1/site` body recorded for the endpoint docs
+
+`curl -sS -D - -H 'Accept: application/json' http://localhost:8080/api/v1/site`
+returned HTTP 200 `application/json`. `data` keys, in order:
+
+- `missionTitle`: `Unsere Leidenschaft`
+- `missionHeadline`: `Tischfußball ist Sport.`
+- `missionDescription`: `Präzision, Reaktion und Taktik machen Tischfußball zu einem anspruchsvollen Wettkampfsport. Wir fördern Talente, leben den Wettbewerb und setzen uns für die Anerkennung unseres Sports ein.` (one line, no newline)
+- `newsTitle`: `Aktuelles aus unserem Verein`
+- `communityTitle`: `Gemeinsam am Tisch`
+- `venueTitle`: `""`
+- `venueAddress`: `""`
+- `venueLatitude`: `null`
+- `venueLongitude`: `null`
+- `infoQrCodes`: `[]`
+- `infoLinks`: `[]`
+
+`newsTitle` in this body is `Aktuelles aus unserem Verein`, which differs from the
+`initSettingsData()` default `Aktuelles aus dem Verein`. The address, coordinates,
+and both lists are the same empty values as the previous entry, not the default
+address, `48.105891` / `11.652221`, or the default QR and link rows. This curl did
+not re-read the settings record.
+
+Verified with that curl, compared with `initSettingsData()` in
+`cms/plugins/tfvm/api/models/SiteSettings.php`.
+
+## 2026-12-10 — Absent Startseite keys are filled; a saved empty list stays empty
+
+`php artisan tinker --execute` in the `tfvm-cms` container read
+`system_settings` item `tfvm_api_site_settings` before loading the model. The
+stored JSON keys are `heroTitle`, `heroSubtitle`, `missionTitle`,
+`missionHeadline`, `missionDescription`, `newsTitle`, `communityTitle`.
+`newsTitle` is `Aktuelles aus unserem Verein`. `venueTitle`, `venueAddress`,
+the coordinates, `infoQrCodes`, and `infoLinks` are absent. Loading
+`SiteSettings::instance()` leaves `newsTitle` as that saved sentence and fills
+the absent keys from `initSettingsData()`: `venueTitle` `Wir sind hier`, the
+Kurt-Eisner-Straße address, `48.105891` / `11.652221`, two WhatsApp rows, and
+three link rows. The raw row was unchanged after that load.
+
+`curl -sS -D - -H 'Accept: application/json' http://localhost:8080/api/v1/site`
+returned HTTP 200 `application/json`. `data`, in order:
+
+- `missionTitle`: `Unsere Leidenschaft`
+- `missionHeadline`: `Tischfußball ist Sport.`
+- `missionDescription`: `Präzision, Reaktion und Taktik machen Tischfußball zu einem anspruchsvollen Wettkampfsport. Wir fördern Talente, leben den Wettbewerb und setzen uns für die Anerkennung unseres Sports ein.` (one line)
+- `newsTitle`: `Aktuelles aus unserem Verein`
+- `communityTitle`: `Gemeinsam am Tisch`
+- `venueTitle`: `Wir sind hier`
+- `venueAddress`: `Tischfußballvereinigung München e. V.\nKurt-Eisner-Straße 28\n81735 München\nU5 Haltestelle Quiddestraße (Neuperlach)`
+- `venueLatitude`: `48.105891`
+- `venueLongitude`: `11.652221`
+- `infoQrCodes`: `TFVM Turniere` → `https://chat.whatsapp.com/JTFKNj7SOGCFgFgKe1qMkj`, `TFVM-Smalltalk` → `https://chat.whatsapp.com/FW49Yl9Iace7KdH13TiVBF`
+- `infoLinks`: `Mitglied werden` → `/turniere-und-trainings/doppelturnierserie`, `Infos zum Jugendtraining` → `/tfvm/mitglied-werden`, `Monster DYP am Montag` → `/turniere-und-trainings/doppelturnierserie`
+
+On `pnpm dev` (port 3000) the homepage shows those two QR links and three text
+links, the address line Kurt-Eisner-Straße 28, and the news heading
+`Aktuelles aus unserem Verein`. The same five links are on `/news/pizza-cat`
+and `/tfvm/geschichte`. The news index does not render the info block (the
+aside in `web/app/(site)/news/page.tsx` is commented out).
+
+`GET /adm/system/settings/update/tfvm/api/site` without a session returned
+302 to `/adm/backend/auth`, so the Startseite form itself was not opened.
+
+`linksOr()` in `web/lib/siteCopy.ts` was run from that file in Node after the
+type annotations were stripped. `[]` stays `[]`. `undefined`, `null`, and a
+non-array use the built-in list. No empty repeater was saved.
+
+Verified with that tinker command (`docker compose exec -T -u www-data -e HOME=/tmp cms`),
+that curl, the Node run of `linksOr()`, and the three pages above.

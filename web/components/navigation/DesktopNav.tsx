@@ -28,7 +28,14 @@ const listCss = cn(
   "relative",
 )
 
-const buttonEqualsText = "h-auto min-h-0 p-0 bg-transparent rounded-none "
+const buttonEqualsText = cn(
+  "h-auto",
+  "min-h-0",
+  "p-0",
+  "bg-transparent",
+  "rounded-none",
+  "hover:bg-transparent",
+)
 
 type DesktopNavProps = Readonly<{
   navigation: NavItem[]
@@ -72,7 +79,7 @@ function NavDropdown({ item: { label, children }, pathname }: NavDropdownProps) 
           "leading-0",
           "flex",
           "items-center",
-          "hover:text-brand",
+          "group-focus-visible/button:text-brand",
           highlighted && "text-brand",
         )}>
           {label} {

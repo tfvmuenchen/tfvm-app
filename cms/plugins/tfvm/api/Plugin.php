@@ -36,7 +36,7 @@ class Plugin extends PluginBase
         return [
             'site' => [
                 'label' => 'Startseite',
-                'description' => 'Texte der Startseite für die öffentliche Website.',
+                'description' => 'Texte der Startseite für die öffentliche Website. QR-Codes, Links, Adresse und Kartenposition erscheinen auch neben Seiten und Nachrichten.',
                 'category' => 'TFVM',
                 'icon' => 'icon-home',
                 'class' => \Tfvm\Api\Models\SiteSettings::class,
