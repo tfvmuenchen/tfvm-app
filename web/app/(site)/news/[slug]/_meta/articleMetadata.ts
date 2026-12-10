@@ -11,7 +11,7 @@ export function articleMetadata(post: PostDetail, metadataBase: URL | undefined)
 
   return {
     metadataBase,
-    title: `${post.title} · ${siteName}`,
+    title: post.title,
     ...(description ? { description } : {}),
     alternates: { canonical: path },
     openGraph: {

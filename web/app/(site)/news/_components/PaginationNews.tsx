@@ -11,7 +11,7 @@ type PaginationNewsProps = Readonly<{
 
 function PageNumbers({ page, lastPage }: Readonly<{ page: number; lastPage: number }>) {
   return (
-    <span aria-current="page" className="text-white text-3xl font-black">Seite {page} / {lastPage}</span>
+    <span aria-current="page" className="text-muted-foreground text-5xl font-black">Seite {page} / {lastPage}</span>
   )
 }
 
@@ -31,14 +31,13 @@ export function PaginationNews({ news, page, placement }: PaginationNewsProps) {
     "gap-2",
     "text-2xl",
     "text-brand",
-    showStart
-      ? "text-right"
-      : "text-left"
+    showStart ? "text-right" : "text-left",
   )
   const wrapperCss = cn(
     "flex",
     "flex-col",
-    "gap-8"
+    "gap-4",
+    "mb-6",
   )
 
   return (

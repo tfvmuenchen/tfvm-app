@@ -3,7 +3,7 @@ import { ColsLayout } from '@/components/layout/ColsLayout'
 import { VerifyForm } from './_components/VerifyForm'
 
 export const metadata: Metadata = {
-  title: 'Mitglieder Verifizierung',
+  title: { absolute: 'Mitglieder Verifizierung' },
   robots: { index: false },
 }
 

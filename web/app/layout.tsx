@@ -18,8 +18,17 @@ const roboto = Roboto({ subsets: ['latin'], variable: '--font-roboto' });
 
 
 export const metadata: Metadata = {
-  title: 'TFVM',
+  title: {
+    default: 'TFVM',
+    template: 'TFVM | %s',
+  },
   description: 'Tischfussballvereinigung München',
+  icons: {
+    icon: [
+      { url: '/assets/images/tfvm-logo.svg', type: 'image/svg+xml' },
+      { url: '/assets/images/tfvm-logo.png', type: 'image/png' },
+    ],
+  },
 }
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
