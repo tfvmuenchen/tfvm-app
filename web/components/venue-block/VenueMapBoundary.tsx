@@ -7,7 +7,7 @@ export const VenueMapBoundary = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="mt-4 h-64 rounded-sm bg-background" aria-hidden="true" />
+      <div className="h-64 bg-background" aria-hidden="true" />
     ),
   },
 )

@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { Card } from "../layout/card/Card";
 import { ArrowUpRight } from "lucide-react";
-import { venueAddress } from "./venue";
-import { VenueMapBoundary } from "./VenueMapBoundary";
 import { WhatsAppQr } from "./WhatsAppQr";
 
 type infoProps = {
@@ -43,7 +41,7 @@ export function InfoBlock() {
           </li>
         ))}
       </ul>
-      <ul>
+      <ul className="mb-9 border-b-2 border-text-muted">
         {
           infos.map(({ title, url }) =>
             <li key={title}>
@@ -53,15 +51,6 @@ export function InfoBlock() {
             </li>)
         }
       </ul>
-      <address className="mt-9 text-sm leading-snug not-italic">
-        {venueAddress.map((line, index) => (
-          <span key={line}>
-            {index > 0 && <br />}
-            {line}
-          </span>
-        ))}
-      </address>
-      <VenueMapBoundary />
     </Card>
   )
 }

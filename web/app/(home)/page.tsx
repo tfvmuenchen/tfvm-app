@@ -1,4 +1,5 @@
 import { InfoBlock } from '@/components/info-block/InfoBlock'
+import { VenueBlock } from '@/components/info-block/VenueBlock'
 import { ColsLayout } from '@/components/layout/ColsLayout'
 import Link from 'next/link'
 import ErrorBoundary from '@/components/errorBoundary/ErrorBoundary'
@@ -53,6 +54,8 @@ export default async function HomePage() {
             {site.communityTitle}
           </SectionTitle>
           <InfoBlock />
+          <SectionTitle className='mt-8 text-white'>Wir sind hier</SectionTitle>
+          <VenueBlock />
         </aside>
       </ColsLayout>
     </>
