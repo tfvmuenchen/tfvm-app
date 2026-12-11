@@ -40,8 +40,12 @@ const colorPaintKeys = [
 ]
 
 function geometryColor(id) {
-  if (id === "background") return land
-  if (id === "water" || id.startsWith("waterway_")) return ink
+  if (id === "background") {
+    return land
+  }
+  if (id === "water" || id.startsWith("waterway_")) {
+    return ink
+  }
   if (
     id === "park" ||
     id === "park_outline" ||
@@ -57,14 +61,24 @@ function geometryColor(id) {
   ) {
     return land
   }
-  if (id === "building" || id === "building-3d") return ink
-  if (id.includes("casing")) return ink
+  if (id === "building" || id === "building-3d") {
+    return ink
+  }
+  if (id.includes("casing")) {
+    return ink
+  }
 
   const road =
     id.startsWith("road_") || id.startsWith("tunnel_") || id.startsWith("bridge_")
-  if (road && majorRoadId.test(id)) return brand
-  if (road) return surface
-  if (id.startsWith("boundary_") || id.includes("rail")) return surface
+  if (road && majorRoadId.test(id)) {
+    return brand
+  }
+  if (road) {
+    return surface
+  }
+  if (id.startsWith("boundary_") || id.includes("rail")) {
+    return surface
+  }
   return undefined
 }
 
@@ -76,7 +90,9 @@ function recolorLayer(layer) {
   // Labels stay on the text rule even when the id also matches a fill, such as
   // waterway_line_label. Ink text on the ink water would disappear.
   if (layer.type === "symbol") {
-    if (paint["text-color"] == null) return layer
+    if (paint["text-color"] == null) {
+      return layer
+    }
     const width = paint["text-halo-width"]
     return {
       ...layer,
@@ -90,10 +106,14 @@ function recolorLayer(layer) {
   }
 
   const color = geometryColor(layer.id)
-  if (!color) return layer
+  if (!color) {
+    return layer
+  }
 
   for (const key of colorPaintKeys) {
-    if (paint[key] != null) paint[key] = color
+    if (paint[key] != null) {
+      paint[key] = color
+    }
   }
 
   if (typeof paint["fill-pattern"] === "string") {

@@ -41,7 +41,9 @@ export function resolveSection(items: NavItem[], pathname: string): ResolvedSect
   const targets = sectionTargets(items)
 
   const exact = targets.find((target) => target.href === pathname)
-  if (exact) return toSection(exact)
+  if (exact) {
+    return toSection(exact)
+  }
 
   const closest = targets
     .filter((target) => isBelow(pathname, target.href))

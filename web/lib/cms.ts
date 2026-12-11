@@ -16,7 +16,14 @@ class CmsRequestError extends Error {
   }
 }
 
-async function request<T>(path: string, body?: unknown): Promise<T> {
+type RequestOptions = Readonly<{
+  /** POST body. A request without one is a GET. */
+  body?: unknown
+  /** Seconds to reuse the response across requests. Omitted means never. */
+  revalidate?: number
+}>
+
+async function request<T>(path: string, { body, revalidate }: RequestOptions = {}): Promise<T> {
   const response = await fetch(`${cmsOrigin}${path}`, {
     method: body === undefined ? 'GET' : 'POST',
     headers: {
@@ -24,7 +31,7 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
       ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
-    cache: 'no-store',
+    ...(revalidate === undefined ? { cache: 'no-store' as const } : { next: { revalidate } }),
   })
 
   if (!response.ok) {
@@ -47,25 +54,37 @@ export function fetchPosts(page = 1, perPage = 10) {
   return request<Paginated<PostListItem>>(`/api/v1/posts?${params}`)
 }
 
-export function fetchPost(slug: string) {
-  return request<{ data: PostDetail }>(`/api/v1/posts/${encodeURIComponent(slug)}`)
-}
+/** `cache()` so `generateMetadata` and the page itself share one request. */
+export const fetchPost = cache((slug: string) =>
+  request<{ data: PostDetail }>(`/api/v1/posts/${encodeURIComponent(slug)}`),
+)
 
-export const fetchNavigation = cache(() => request<{ data: NavItem[] }>('/api/v1/navigation'))
+/**
+ * The menu and the site copy are the same on every page and change rarely, so they
+ * are read from the Data Cache for a minute instead of per request. Posts and pages
+ * stay uncached, so an edit to them shows up immediately.
+ */
+const chromeRevalidate = 60
 
-export const fetchSite = cache(() => request<{ data: SiteCopy }>('/api/v1/site'))
+export const fetchNavigation = cache(() =>
+  request<{ data: NavItem[] }>('/api/v1/navigation', { revalidate: chromeRevalidate }),
+)
 
-export function fetchPage(path: string) {
+export const fetchSite = cache(() =>
+  request<{ data: SiteCopy }>('/api/v1/site', { revalidate: chromeRevalidate }),
+)
+
+export const fetchPage = cache((path: string) => {
   const segments = path
     .split('/')
     .filter(Boolean)
     .map((segment) => encodeURIComponent(segment))
 
   return request<{ data: CmsPage }>(`/api/v1/pages/${segments.join('/')}`)
-}
+})
 
 export function verifyMember(verificationNumber: string) {
   return request<{ data: MemberVerification }>('/api/v1/members/verify', {
-    verification_number: verificationNumber,
+    body: { verification_number: verificationNumber },
   })
 }

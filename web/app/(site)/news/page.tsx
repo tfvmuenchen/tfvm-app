@@ -3,8 +3,7 @@ import { fetchPosts } from '@/lib/cms'
 import { Suspense } from 'react'
 import ErrorBoundary from '@/components/errorBoundary/ErrorBoundary'
 import { ListNews } from './_components/ListNews'
-import { BasicLayout, ColsLayout } from '@/components/layout/ColsLayout'
-import { InfoBlock } from '@/components/info-block/InfoBlock'
+import { BasicLayout } from '@/components/layout/ColsLayout'
 import { NewsError } from './_components/NewsError'
 
 

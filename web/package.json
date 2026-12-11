@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "next build",
-    "start": "next start --port 3000",
+    "start": "next start",
     "startProd": "docker compose up",
     "endProd": "docker compose down",
     "typeCheck": "exec tsc --noEmit",

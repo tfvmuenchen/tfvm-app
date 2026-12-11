@@ -2,10 +2,11 @@
 
 import { useEffect, useId, useRef, useState, type ComponentProps, type MouseEvent, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
+import Image from 'next/image'
 import { cn } from 'cn'
 import { Button, buttonVariants } from '@/components/ui/button'
 
-type PdfLinkProps = Readonly<ComponentProps<'a'> & { href: string }>
+type PreviewLinkProps = Readonly<ComponentProps<'a'> & { href: string; kind: 'pdf' | 'image' }>
 
 function fileName(href: string) {
   const name = new URL(href, window.location.href).pathname.split('/').pop() ?? href
@@ -21,7 +22,7 @@ function isOutside(event: PointerEvent<HTMLDialogElement>) {
   return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom
 }
 
-export function PdfLink({ href, onClick, ...rest }: PdfLinkProps) {
+export function PreviewLink({ href, kind, onClick, ...rest }: PreviewLinkProps) {
   const [title, setTitle] = useState<string | null>(null)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -29,7 +30,9 @@ export function PdfLink({ href, onClick, ...rest }: PdfLinkProps) {
   const titleId = useId()
 
   useEffect(() => {
-    if (title === null) return
+    if (title === null) {
+      return
+    }
     dialogRef.current?.showModal()
     closeRef.current?.focus()
   }, [title])
@@ -40,11 +43,18 @@ export function PdfLink({ href, onClick, ...rest }: PdfLinkProps) {
       event.defaultPrevented
       || event.button !== 0
       || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
-      || !navigator.pdfViewerEnabled
-    ) return
+      || (kind === 'pdf' && !navigator.pdfViewerEnabled)
+    ) {
+      return
+    }
 
     event.preventDefault()
-    setTitle(event.currentTarget.textContent?.trim() || fileName(href))
+    const link = event.currentTarget
+    setTitle(
+      link.textContent?.trim()
+      || link.querySelector('img')?.alt.trim()
+      || fileName(href),
+    )
   }
 
   const lacksClosedBy = () => !('closedBy' in HTMLDialogElement.prototype)
@@ -59,10 +69,14 @@ export function PdfLink({ href, onClick, ...rest }: PdfLinkProps) {
           aria-labelledby={titleId}
           onClose={() => setTitle(null)}
           onPointerDown={(event) => {
-            if (lacksClosedBy()) pressedOutside.current = isOutside(event)
+            if (lacksClosedBy()) {
+              pressedOutside.current = isOutside(event)
+            }
           }}
           onPointerUp={(event) => {
-            if (lacksClosedBy() && pressedOutside.current && isOutside(event)) event.currentTarget.close()
+            if (lacksClosedBy() && pressedOutside.current && isOutside(event)) {
+              event.currentTarget.close()
+            }
           }}
           className={cn(
             'm-auto',
@@ -84,7 +98,13 @@ export function PdfLink({ href, onClick, ...rest }: PdfLinkProps) {
           <h1 id={titleId} className="truncate px-4 py-3 text-lg font-semibold">
             {title}
           </h1>
-          <iframe title={title} src={href} className="w-full flex-1 border-y" />
+          {kind === 'pdf'
+            ? <iframe title={title} src={href} className="w-full flex-1 border-y" />
+            : (
+                <div className="relative flex-1 border-y">
+                  <Image src={href} alt={title} fill sizes="90vw" className="object-contain" />
+                </div>
+              )}
           <div className="flex flex-wrap items-center justify-end gap-2 px-4 py-3">
             <a
               href={href}

@@ -31,7 +31,9 @@ function withoutHiddenPoi(current: FilterSpecification | void): FilterSpecificat
 
 function hideBewohnerzentrumLabel(map: MapLibreMap) {
   for (const layer of map.getStyle()?.layers ?? []) {
-    if (layer.type !== "symbol" || layer["source-layer"] !== "poi") continue
+    if (layer.type !== "symbol" || layer["source-layer"] !== "poi") {
+      continue
+    }
     map.setFilter(layer.id, withoutHiddenPoi(map.getFilter(layer.id)))
   }
 }

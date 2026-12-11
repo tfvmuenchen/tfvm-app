@@ -728,3 +728,241 @@ in `cms/themes/tfvm/partials/nav-items.htm` that `docs/navigation.md` asks to ke
 sync.
 
 Source: instruction from the project owner, not a technical check.
+
+## 2026-12-10 — Always put conditional bodies in a braced block on their own lines
+
+Do not write one-line conditions such as `if (!href) return null`. Write the body
+inside a braced block on its own line:
+
+```ts
+if (!href) {
+  return null
+}
+```
+
+Source: instruction from the project owner, not a technical check.
+
+`web/eslint.config.mjs` enforces this as an error with `curly: ["error", "all"]` and
+`"brace-style": ["error", "1tbs", { allowSingleLine: false }]`. `curly: all` also covers
+`else`, `for` and `while` bodies. With `allowSingleLine: false`, a block such as
+`if (x) { return }` is also rejected when it sits on one line. In ESLint 9.39.5,
+`brace-style` is a deprecated core rule (its replacement is in `@stylistic`), but it
+still runs and auto-fixes.
+
+`eslint --fix` adds the braces but leaves the moved body and the closing `}` at
+column 0. Re-indent them afterwards. Run on 2026-12-10, it fixed 27 statements in 7 files
+under `web/`, and `pnpm lint` then reported no errors. Afterwards,
+`node scripts/generate-venue-map-style.mjs` rewrote `public/maps/venue.json`
+byte-identical to the committed file. The image and PDF dialog checks in the next entry
+still passed.
+
+## 2026-12-10 — Linked CMS images open in the same dialog as PDFs
+
+`PdfLink` was renamed to `PreviewLink` (`web/components/preview/PreviewLink.tsx`) and
+takes `kind: 'pdf' | 'image'`. `web/lib/cmsHtml.tsx` uses `kind="image"` for links
+whose `href` ends in jpg/jpeg/png/gif/webp/avif and starts with `/storage/` or
+`/public/`. The dialog shows the image with `next/image` (`fill`, `object-contain`).
+The dialog title comes from the link text, then from the `alt` of an `<img>` inside
+the link, then from the file name.
+
+A scan of the local API (`/api/v1/pages/{path}` for the 18 paths in
+`/api/v1/navigation`, and `/api/v1/posts/{slug}` for the first 50 posts) found one
+`<a>` pointing at an image file. It is on CMS page `/tut/kjt` (public path
+`/turniere-und-trainings/jugendtraining`): the thumbnail
+`/public/Flyer/tfvm-flyer_jtraining-2026-v2-front-thumb.jpg` (`alt="Flyer Training"`)
+links to `/public/Flyer/tfvm-flyer_jtraining-2026-v2-front.jpg`.
+
+Results on `pnpm dev` (port 3000), using Playwright with system Chrome in `--headless=new`
+at a 1280×900 viewport:
+
+- A plain click opens a dialog titled `Flyer Training` with no iframe and focus on
+  Schließen. The image loads from
+  `/_next/image?url=%2Fpublic%2FFlyer%2Ftfvm-flyer_jtraining-2026-v2-front.jpg&w=1200&q=75`
+  (`200 image/webp`, 1152×1628 natural size). The new-window link points to the
+  original `.jpg`.
+- Escape, a click on the backdrop, and Schließen each close the dialog. After Escape,
+  focus is back on the link. A click on the image inside the dialog leaves it open.
+- Ctrl-click opens the `.jpg` in a new tab and opens no dialog.
+- `/tfvm/vereinsrechtliches`: Satzung still opens the PDF dialog with the iframe
+  `/public/Organisatorisches/Satzung_TFVM.pdf`.
+- There were no page errors.
+
+## 2026-12-11 — The stale `cms` bind mount recurred; force-recreate was enough
+
+Same symptom as the 2026-12-02 entry: `docker compose ps` showed `tfvm-cms` up, but
+`docker exec tfvm-cms ls /var/www/html` printed nothing and every request logged
+`script '/var/www/html/index.php' not found or unable to stat`. `curl` against
+`http://localhost:8080/api/v1/navigation` returned 404, and the Next production server
+repeated `Error: API request failed (404)` for every page render. The container had
+been up 10 minutes and the db was healthy, so neither status told anything.
+
+This time `docker compose up -d --force-recreate cms` alone fixed it; no clean Docker
+restart was needed. Afterwards `/api/v1/navigation` and `/api/v1/site` returned 200, and
+a probe file written on the host appeared in the container within 2 seconds, so editor
+saves propagate again.
+
+Worth checking first when the frontend 404s on every CMS call, because the container
+looks healthy either way.
+
+Verified with `docker compose ps`, `docker compose logs cms`,
+`docker exec tfvm-cms ls /var/www/html`, two curls, and a probe-file write.
+
+## 2026-12-11 — `next start` on a non-default port, and the standalone warning
+
+`web/package.json`'s `start` script hard-coded `--port 3000`, so
+`pnpm --dir web start --port 3005` expanded to `next start --port 3000 --port 3005`.
+Commander keeps the last occurrence, so it did listen on 3005, but `--port:3005` and
+`--p 3005` both failed with `unknown option`. The script now reads `next start`; Next's
+own default is 3000, so `pnpm --dir web start` is unchanged and `--port` works.
+
+`next start` also warns `"next start" does not work with "output: standalone"
+configuration`. The server still runs. To exercise the real production entry point
+locally, copy `public` and `.next/static` into `.next/standalone` (what `web/Dockerfile`
+does) and run `PORT=3005 node .next/standalone/server.js`; `.next/standalone` carries no
+`.env.local`, so `CMS_ORIGIN` has to be passed on the command line.
+
+Verified from the terminal transcript of those four invocations and by reading
+`web/Dockerfile`.
+
+## 2026-12-11 — The `web` container is behind the `prod` profile, so `startProd` skips it
+
+`docker compose config --services` lists only `db` and `cms`.
+`docker compose --profile prod config --services` adds `web`. The `web` service in
+`docker-compose.yml` sets `profiles: [prod]`, so `docker compose up` — which is what
+`pnpm --dir web startProd` runs — starts the CMS and the database and never builds or
+runs the Next frontend. Starting it needs `docker compose --profile prod up`. That
+service publishes `3000:3000`, so `pnpm dev` has to be stopped first. `phpmyadmin` is
+likewise behind a `dev` profile.
+
+`docs/go-live.md` calls the `web` service "the local `web` service in
+`docker-compose.yml`" as the handover template, which is accurate, but nothing in the
+default `up` exercises it.
+
+`tfvmapp-web:latest` exists and was created 2026-09-22, so the image has not been
+rebuilt since. Running it (`--network tfvmapp_default`, `CMS_ORIGIN=http://cms`) served
+`/` as 200, and the CSS and webpack chunk referenced in that HTML returned 200 from
+`/_next/static/...`. `/app/public` exists in the image but is empty, because `web/public`
+was empty at that build date; `/maps/venue.json` and `/favicon.ico` therefore 404 there.
+So the three `COPY` lines in `web/Dockerfile` do put `.next/static` and `public` where
+the standalone server expects them; only the image's age explains the missing assets.
+
+Verified with those two `docker compose config --services` calls, `docker image inspect`,
+`docker run` plus curls against the container, and `docker exec ... ls /app/public`.
+
+## 2026-12-11 — CMS HTML parsing is not a cost; the serial CMS round-trips are
+
+Measured against the production build (`pnpm --dir web build`, `pnpm --dir web start
+--port 3005`) with the local CMS container, and with a microbenchmark that uses the same
+`html-react-parser` 6.1.8 from `web/node_modules` and the same `replace()` logic as
+`web/lib/cmsHtml.tsx`, on the real content of all 64 posts and every navigation page.
+
+Content is small. The largest HTML in the site is `content_html` of
+`/api/v1/pages/orte/spielstaetten` at 48 KB; the largest post is 5.0 KB and the median
+post is 517 bytes. All 55 non-empty documents together are 112 KB.
+
+Parsing that content into React elements, p50 per document:
+
+| work | 48 KB page | 5 KB post |
+| --- | --- | --- |
+| `rewriteCmsHrefs` regex | 0.044 ms | 0.007 ms |
+| `parse()` incl. `replace()` | 1.29 ms | 0.39 ms |
+| `renderToStaticMarkup` of the tree | 0.24 ms | 0.15 ms |
+
+The `replace()` callback — the PDF/image/`img` filtering — accounts for 0.1 ms of that
+1.29 ms (`parse()` without options is 0.60 ms, with options 0.71 ms). Parsing every
+document in the site in one pass is 5.2 ms.
+
+End to end on port 3005, p50 over 30 warm requests: `/orte/spielstaetten` (48 KB of CMS
+HTML) 109 ms, `/saison/aktuell/team1` (0.2 KB) 115 ms, `/news/pizza-cat` 99 ms, `/news`
+80 ms. Document size does not move page latency.
+
+What the ~110 ms is: a page view makes 2–3 CMS calls (`/navigation`, `/site`, and the
+page or post; `/news` makes only 2), confirmed by watching the CMS access log during
+single requests. One call is 44 ms p50; three issued in series are 114 ms, and
+`Promise.all` over the same three is 46 ms. Every call passes `cache: 'no-store'` with
+`dynamic = 'force-dynamic'` on both routes, so nothing is reused between requests. The
+next entry changes this and has the per-fetch timeline.
+
+Under 8 concurrent clients the big page does drop to 16.9 req/s against 24.0 req/s for
+the small one, but the CMS alone shows the same split — 59.5 req/s for
+`/api/v1/pages/orte/spielstaetten` against 95.2 req/s for the small page — so October,
+not the parser, is the throughput limit.
+
+Payload cost: the parsed element tree is serialized into the RSC flight payload, which
+grows from 44.6 KB to 96.9 KB when the 48 KB document is added, and the whole response
+from 88.9 KB to 191 KB (61 KB gzipped). The tree costs roughly what inlining the raw
+HTML string would, so `dangerouslySetInnerHTML` would not save meaningful bytes either.
+
+Benchmarking needed the 60/min API throttle raised temporarily in
+`cms/plugins/tfvm/api/Plugin.php` plus `php artisan cache:clear`, and it was put back to
+`Limit::perMinute(60)` afterwards. With the limit in place, 26 page views in about five
+seconds exhausted it, after which `[...slug]` pages returned 500 while `/`, `/news` and
+`/news/<slug>` stayed 200 and showed their error fallbacks. That matches the
+2026-11-16 entry above.
+
+## 2026-12-11 — Page latency halved by caching the menu and site copy, and by `cache()`
+
+Measured by logging the start and end of every call in `request()` (`web/lib/cms.ts`)
+against the production build on port 3005, which showed what the previous entry's
+round-trip numbers could not: which calls overlap.
+
+Before, for `/orte/spielstaetten` (offsets from the first call):
+
+```
+   0.0 ms  start /api/v1/navigation      (34 ms)
+   2.0 ms  start /api/v1/pages/orte/...  (40 ms)
+   2.7 ms  start /api/v1/pages/orte/...  (40 ms)
+  43.7 ms  start /api/v1/site            (25 ms)
+```
+
+So `/navigation` already ran alongside the page fetch — the layout does not block it.
+Two other things did cost time. The page or post was fetched **twice**, once by
+`generateMetadata` and once by the route; the two run in separate render passes, so
+Next's per-render `fetch` memoization does not join them, and both reach October.
+And `/site` only started after the page fetch had finished, because `InfoBlock` sits in
+the subtree the route returns and the route `await`s its own promise first.
+
+Three changes, all in `web/lib/cms.ts` except the last:
+
+- `fetchPost` and `fetchPage` are wrapped in React `cache()`. That does join the
+  metadata pass and the render pass: the duplicate call is gone.
+- `fetchNavigation` and `fetchSite` pass `next: { revalidate: 60 }` instead of
+  `cache: 'no-store'`. **`revalidate` is honoured even though both routes export
+  `dynamic = 'force-dynamic'`** — verified, not assumed: those two calls now return in
+  2–4 ms instead of 25–36 ms, and over 10 page views spread across 150 s the CMS logged
+  3 `/navigation` and 3 `/site` hits (once per minute) against 10 for the post. Posts
+  and pages are left uncached, so content edits still appear immediately.
+- `SiteFrame` calls `void loadSiteCopy()` so the site copy starts next to the
+  navigation request rather than after the page fetch. `loadSiteCopy` catches its own
+  errors, so the floating promise cannot reject unhandled.
+
+`request()` took `(path, body?)` and now takes `(path, { body?, revalidate? })`, which
+only `verifyMember` passes a body to.
+
+Result, p50 of 30 warm requests on port 3005, with the API throttle temporarily raised
+during both runs so no measurement hit a 429:
+
+| page | before | after |
+| --- | --- | --- |
+| `/news` | 80 ms | 49 ms |
+| `/news/pizza-cat` | 99 ms | 46 ms |
+| `/news/<biggest post>` | 106 ms | 46 ms |
+| `/saison/aktuell/team1` | 115 ms | 49 ms |
+| `/orte/spielstaetten` | 109 ms | 57 ms |
+
+CMS load per page view fell from 3–4 calls to 1: 30 page views across three routes cost
+33 CMS requests (30 posts/pages, plus 2 `/navigation` and 1 `/site` for the whole run).
+Against the 60/min throttle that is roughly 60 page views per minute rather than 15–20.
+
+Responses are byte-identical before and after (`/orte/spielstaetten` 190,956 vs 190,999
+bytes, the difference being generated ids; same `svg`, info-link and heading counts), so
+nothing dropped out of the tree. A halved response size seen during one benchmark run
+was the throttle degrading `InfoBlock` to `builtinSiteCopy` mid-run, not a regression.
+
+`members-verify` was checked through the real form in the browser after the `request()`
+signature change: `T48822` returns "Aktiver Mitspieler: Peter Anderl, T48822".
+`tsc --noEmit` and `pnpm lint` are clean, and all eleven public routes return 200.
+
+Note for future benchmarking: `next start` prints `"next start" does not work with
+"output: standalone"`, and a `pnpm build` while `pnpm dev` is running stops the dev
+server on port 3000.

@@ -10,7 +10,9 @@ export function WhatsAppQr({ value }: Readonly<{ value: string; }>) {
 
   for (let row = 0; row < modules.size; row++) {
     for (let col = 0; col < modules.size; col++) {
-      if (!modules.get(row, col)) continue;
+      if (!modules.get(row, col)) {
+        continue;
+      }
       const x = col + quietZone;
       const y = row + quietZone;
       path += `M${x} ${y}h1v1H${x}z`;

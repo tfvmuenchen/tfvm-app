@@ -32,7 +32,9 @@ function SectionHeadingData({ navigation }: SectionHeadingProps) {
   const { data } = use(navigation);
   const pathname = usePathname();
   const section = resolveSection(withPublicHrefs(data), pathname);
-  if (section === null) return null;
+  if (section === null) {
+    return null;
+  }
 
   const title = withLineBreaks(section.title);
 
