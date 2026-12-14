@@ -11,23 +11,35 @@ export function OffcanvasFrame({ children }: OffcanvasFrameProps) {
   const { open, } = useContext(OffcanvasState) as OffcanvasStateProps
 
   return (
-    <div data-offcanvas="clip" className="w-full overflow-x-clip scrollbar-none relative">
-      <OffcanvasButton />
+    <div className="@container/nav w-full">
       <div
-        data-offcanvas="Frame"
-        data-state={open ? "open" : "closed"}
+        data-offcanvas="clip"
         className={cn(
-          "flex",
           "w-full",
-          "transition-transform",
-          "duration-300",
-          open ? 'translate-x-0' : 'translate-x-[-80vw]',
-          "md:transition-none",
-          "md:translate-x-0",
-        )}>
+          "overflow-x-clip",
+          "scrollbar-none",
+          "relative",
+          "nav-compact:has-[[data-offcanvas=Frame][data-state=open]]:h-dvh",
+          "nav-compact:has-[[data-offcanvas=Frame][data-state=open]]:overflow-hidden",
+        )}
+      >
+        <OffcanvasButton />
+        <div
+          data-offcanvas="Frame"
+          data-state={open ? "open" : "closed"}
+          className={cn(
+            "flex",
+            "w-full",
+            "transition-transform",
+            "duration-300",
+            open ? 'translate-x-0' : 'translate-x-[-80vw]',
+            "nav-wide:transition-none",
+            "nav-wide:translate-x-0",
+          )}>
 
-        {children}
+          {children}
 
+        </div>
       </div>
     </div>
   )

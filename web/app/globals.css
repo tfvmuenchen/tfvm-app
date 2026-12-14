@@ -5,6 +5,19 @@
 @custom-variant dark (&:is(.dark *));
 @source "../";
 
+/* 64rem: the text-lg row needs 912px inside px-10. The container stays 48rem wide until then; at 64rem the content box is 944px (~30px spare). */
+@custom-variant nav-wide {
+  @container nav (inline-size >= 64rem) {
+    @slot;
+  }
+}
+
+@custom-variant nav-compact {
+  @container nav (inline-size < 64rem) {
+    @slot;
+  }
+}
+
 @theme {
   --width-text: 60ch;
   --shadow-*: initial;
@@ -112,11 +125,6 @@
   html {
     @apply font-sans;
   }
-}
-
-/* Scoped to the offcanvas frame so other data-state attributes cannot lock the page. */
-html:has([data-offcanvas="Frame"][data-state="open"]) {
-  overflow: hidden;
 }
 
 dialog:modal {

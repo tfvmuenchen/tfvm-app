@@ -29,13 +29,17 @@ export default async function HomePage() {
       </div>
       <ColsLayout card={false}>
         <section>
-          <div data-layout="home news" className='flex text-base justify-between items-end mb-5'>
-            <SectionTitle className='mb-0 text-white' /*iconColor='bg-black'*/>
+          <div
+            data-layout="home news"
+            className='flex flex-wrap items-end justify-between gap-x-8 gap-y-2 text-base mb-5'
+          >
+            <SectionTitle className='mb-0 text-white'>
               {site.newsTitle}
             </SectionTitle>
-            <div>
+            {/* Align with SectionTitle text (dash w-8 + gap-4) */}
+            <div className='ps-12'>
               <Link
-                className='flex text-brand'
+                className='flex items-center gap-1 text-brand'
                 href={'/news/'}
               >
                 Weitere Beiträge unter News <ArrowUpRight className="stroke-brand" />

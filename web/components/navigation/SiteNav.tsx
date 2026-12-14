@@ -23,9 +23,9 @@ export function SiteNav({ sticky = false, mobile = false, navigation }: SiteNavP
       data-layout="site-nav"
       className={cn(
         mobile ? "block" : "hidden",
-        "md:block",
-        "md:py-4",
-        "md:bg-background-ink",
+        "nav-wide:block",
+        "nav-wide:py-4",
+        "nav-wide:bg-background-ink",
         sticky && 'sticky top-0 z-10',
       )}>
       <BasicLayout className='relative'>

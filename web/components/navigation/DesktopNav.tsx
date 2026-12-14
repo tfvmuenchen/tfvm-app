@@ -14,7 +14,7 @@ import { useState } from "react"
 const wrapperCss = cn(
   "flex",
   "items-stretch",
-  "flex-wrap",
+  "flex-nowrap",
   "flex-row",
   "gap-x-[1.2%]",
   "gap-y-[0]",

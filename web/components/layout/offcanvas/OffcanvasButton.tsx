@@ -11,25 +11,25 @@ export function OffcanvasButton() {
   const { open, handleToggle } = useContext(OffcanvasState) as OffcanvasStateProps
 
   return (
-    <Button
-      aria-expanded={open}
-      aria-controls="navigation"
-      type="button"
-      onClick={handleToggle}
-      size="icon-xl"
-      className={cn(
-        "md:hidden",
-        "fixed",
-        "top-4",
-        "left-6",
-        "z-10",
-        "cursor-pointer",
-      )}
-    >
-      {open ? <IoIosClose className="size-10" /> : <RxHamburgerMenu className="size-8" />}
-      <span className="sr-only">
-        {open ? 'Close' : 'Menu'}
-      </span>
-    </Button>
+    <div className="sticky top-4 z-10 h-0 nav-wide:hidden">
+      <Button
+        aria-expanded={open}
+        aria-controls="navigation"
+        type="button"
+        onClick={handleToggle}
+        size="icon-xl"
+        className={cn(
+          "absolute",
+          "top-0",
+          "left-6",
+          "cursor-pointer",
+        )}
+      >
+        {open ? <IoIosClose className="size-10" /> : <RxHamburgerMenu className="size-8" />}
+        <span className="sr-only">
+          {open ? 'Close' : 'Menu'}
+        </span>
+      </Button>
+    </div>
   )
 };
