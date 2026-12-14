@@ -45,33 +45,39 @@ export function isNotFound(error: unknown) {
   return error instanceof CmsRequestError && error.status === 404
 }
 
-export function fetchPosts(page = 1, perPage = 10) {
+/**
+ * Responses are read from the Data Cache instead of per request. The menu and the site
+ * copy are the same on every page and change only on deploy, so their lifetime can grow
+ * independently of the one for posts and pages, which editors change.
+ */
+const shellRevalidate = 60
+const contentRevalidate = 60
+
+/** `cache()` so a render attempt that builds a new promise does not refetch. */
+export const fetchPosts = cache((page = 1, perPage = 10) => {
   const params = new URLSearchParams({
     page: String(page),
     per_page: String(perPage),
   })
 
-  return request<Paginated<PostListItem>>(`/api/v1/posts?${params}`)
-}
+  return request<Paginated<PostListItem>>(`/api/v1/posts?${params}`, {
+    revalidate: contentRevalidate,
+  })
+})
 
 /** `cache()` so `generateMetadata` and the page itself share one request. */
 export const fetchPost = cache((slug: string) =>
-  request<{ data: PostDetail }>(`/api/v1/posts/${encodeURIComponent(slug)}`),
+  request<{ data: PostDetail }>(`/api/v1/posts/${encodeURIComponent(slug)}`, {
+    revalidate: contentRevalidate,
+  }),
 )
 
-/**
- * The menu and the site copy are the same on every page and change rarely, so they
- * are read from the Data Cache for a minute instead of per request. Posts and pages
- * stay uncached, so an edit to them shows up immediately.
- */
-const chromeRevalidate = 60
-
 export const fetchNavigation = cache(() =>
-  request<{ data: NavItem[] }>('/api/v1/navigation', { revalidate: chromeRevalidate }),
+  request<{ data: NavItem[] }>('/api/v1/navigation', { revalidate: shellRevalidate }),
 )
 
 export const fetchSite = cache(() =>
-  request<{ data: SiteCopy }>('/api/v1/site', { revalidate: chromeRevalidate }),
+  request<{ data: SiteCopy }>('/api/v1/site', { revalidate: shellRevalidate }),
 )
 
 export const fetchPage = cache((path: string) => {
@@ -80,7 +86,9 @@ export const fetchPage = cache((path: string) => {
     .filter(Boolean)
     .map((segment) => encodeURIComponent(segment))
 
-  return request<{ data: CmsPage }>(`/api/v1/pages/${segments.join('/')}`)
+  return request<{ data: CmsPage }>(`/api/v1/pages/${segments.join('/')}`, {
+    revalidate: contentRevalidate,
+  })
 })
 
 export function verifyMember(verificationNumber: string) {

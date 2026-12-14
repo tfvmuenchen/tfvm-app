@@ -966,3 +966,81 @@ signature change: `T48822` returns "Aktiver Mitspieler: Peter Anderl, T48822".
 Note for future benchmarking: `next start` prints `"next start" does not work with
 "output: standalone"`, and a `pnpm build` while `pnpm dev` is running stops the dev
 server on port 3000.
+
+## 2026-12-11 — Content fetches cached for 60 s; errors are not
+
+`fetchPosts`, `fetchPost` and `fetchPage` now pass `next: { revalidate: contentRevalidate }`
+with `contentRevalidate = 60`, beside the existing `shellRevalidate = 60` for navigation
+and site copy. `fetchPosts` is also wrapped in React `cache()` so `ListNews`'s
+`use(result(...))` does not open a second memoized fetch on `/news`. HTML stays
+uncached (`dynamic = 'force-dynamic'` unchanged).
+
+### Errors are not cached (so no `unstable_cache` fallback)
+
+Probed on the production build on port 3005:
+
+- **404:** two requests to `/news/kein-solcher-post` five seconds apart each produced a
+  CMS hit for `/api/v1/posts/kein-solcher-post`. Both page responses were 404. Error
+  responses are not kept in the Data Cache.
+- **429:** with `contentRevalidate` temporarily raised to 300 so the entry would outlive
+  the throttle window, a cold server, and the CMS burned past 60/min: while throttled,
+  `/news/pizza-cat` rendered the news error fallback (HTTP 200 with the German error
+  copy — not 500; the detail route catches non-404 CMS failures). After the throttle
+  reset the same URL returned the real post and the CMS logged a fresh 200. A 429 is
+  not pinned for the lifetime.
+
+Because only successful bodies are reused, the `next: { revalidate }` path on `fetch`
+is enough. The `unstable_cache` fallback (cache only after a successful return, move
+shell fetches onto it too) was **not** applied.
+
+### CMS load
+
+Ten views of `/news/pizza-cat` spaced 15 s apart (~2.25 min) produced **3** CMS hits
+each for `/posts/pizza-cat`, `/navigation` and `/site` — one set per minute, not per
+view. Steady-state content cost is roughly one CMS call per cached URL per minute.
+
+### Latency
+
+p50 of 30 warm requests on port 3005, throttle temporarily raised to
+`Limit::perMinute(100000)` then restored to 60 (`git diff` on `Plugin.php` empty
+afterwards):
+
+| page | before content cache | after |
+| --- | --- | --- |
+| `/news` | 49 ms | 43 ms |
+| `/news/pizza-cat` | 46 ms | 34 ms |
+| `/news/<biggest post>` | 46 ms | 39 ms |
+| `/saison/aktuell/team1` | 49 ms | 58 ms (min 25) |
+| `/orte/spielstaetten` | 57 ms | 76 ms (min 46) |
+
+Post and list routes dropped as expected. The two page routes' p50s rose in this run
+while their minima (25 ms / 46 ms) sit at or below the previous p50 — the spread matches
+stale-while-revalidate samples paying a CMS round-trip mid-bench; CMS itself was also
+slower that day (`/api/v1/pages/orte/spielstaetten` p50 73 ms). Not the 15–25 ms
+render-only floor the plan hoped for on every route, but content is no longer on the
+critical path when the Data Cache hits.
+
+A 404 is a poor render-only floor here: errors are uncached, so each miss still hits
+the CMS (post 404 p50 66 ms). Prefer a warm cache-hit minimum, or a route that makes
+no CMS calls, once member verification is gone.
+
+### Editor-visible freshness
+
+Editing `cms/themes/tfvm/pages/tfvm/vereinsrechtliches.htm` and polling
+`/tfvm/vereinsrechtliches` every 10 s, after a cold Next restart warmed on the clean
+page:
+
+- The CMS API shows the marker **immediately** only after `php artisan cache:clear` —
+  October caches theme page output; a file append alone is not enough to prove the
+  delay belongs to Next.
+- Frontend: marker absent through the **60 s** sample, present from **70 s** onward.
+  That is the stale-while-revalidate pattern: the first request after expiry can still
+  serve the old body while refreshing in the background; the next visit is fresh. So
+  "up to a minute" for editors is really "up to a minute, then one more visit".
+- Theme file reverted; CMS marker gone after another `cache:clear`.
+
+**Lifetime decided at 60 s** — same as the shell, easy to explain to editors, and a
+webhook/`revalidateTag` on publish remains the path to a longer lifetime later.
+
+`tsc --noEmit` and `pnpm lint` are clean; the nine listed public routes return 200 on
+port 3005.

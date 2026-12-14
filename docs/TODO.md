@@ -138,3 +138,36 @@ When this is implemented, update the navigation example and the `navigation item
 - [x] Wrap `fetchNavigation` in `cache()`.
 - [x] Pass the menu from `SiteFrame` into `SiteNav` and into a client heading that resolves the slogan from the pathname.
 - [x] Render the Startseite heading in the home layout as well.
+
+## CMS pages render no meta description
+
+Lighthouse reports "Document does not have a meta description" on the `[...slug]` routes,
+which costs the SEO score. Checked on the production build on 11 December 2026:
+`/orte/spielstaetten` and `/tfvm/geschichte` carry no `<meta name="description">` at all,
+while `/`, `/news` and `/news/pizza-cat` do.
+
+The root layout sets `description: 'Tischfussballvereinigung München'`, which every route
+inherits unless it overrides the field. `generateMetadata` in
+`web/app/(site)/[...slug]/page.tsx` returns `description: page.meta_description ?? undefined`,
+and an explicitly present key overrides the parent rather than falling back to it. Every
+page exposed by `PagesController` has `meta_description: null` in October (checked for
+`orte/spielstaetten`, `medien`, `tfvm/geschichte`, `tfvm/mitgliedwerden` and
+`saison/aktuell/team1`), so the field is always cleared. The rendered titles are correct
+(`TFVM | Alle TFVM Spielstätten im Überblick`), so `generateMetadata` is succeeding; this is
+not the catch branch.
+
+`articleMetadata` in `web/app/(site)/news/[slug]/_meta/articleMetadata.ts` already does it
+the safe way with `...(description ? { description } : {})`, which omits the key and keeps
+the inheritance. That is the pattern to copy. It also means a post without an excerpt falls
+back to the generic club sentence, which satisfies Lighthouse but says nothing about the
+post.
+
+The line dates from `707d278` (16 November 2026), so it is older than the fetch-caching
+work and unrelated to it.
+
+- [ ] In `web/app/(site)/[...slug]/page.tsx`, omit `description` when `meta_description` is
+  empty so the root default is inherited.
+- [ ] Write a real `meta_description` in October for the exposed pages, starting with
+  `orte/spielstaetten`, `medien`, `tfvm/geschichte` and `tfvm/mitgliedwerden`. The generic
+  club sentence is a fallback, not a description of the page.
+- [ ] Re-run Lighthouse on a CMS page, not only on `/` or `/news`, and note the score.
