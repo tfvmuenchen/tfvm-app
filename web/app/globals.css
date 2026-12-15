@@ -7,7 +7,7 @@
 
 /* 64rem: the text-lg row needs 912px inside px-10. The container stays 48rem wide until then; at 64rem the content box is 944px (~30px spare). */
 @custom-variant nav-wide {
-  @container nav (inline-size >= 64rem) {
+  @container nav (inline-size >=64rem) {
     @slot;
   }
 }
@@ -34,6 +34,7 @@
   --text: oklch(0.22 0 0);
   --text-muted: oklch(0.52 0 0);
   --radius: 0.5rem;
+  --nav-panel-width: 70vw;
 
   /* shadcn tokens mapped onto the palette */
   --background: var(--bg);

@@ -17,7 +17,11 @@ export function ColsLayout({ children, className: css, card = true }: ColsLayout
     'grid-cols-1',
     'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]',
     'mb-8',
-    'gap-24',
+    'gap-1',
+    'sm:gap-2',
+    'md:gap-8',
+    'lg:gap-12',
+    'xl:gap-24',
     css
   )
 
@@ -45,7 +49,9 @@ export function BasicLayout({ children, className: css, attr = "basic-layout" }:
         "container",
         'max-w-screen-3xl',
         'mx-auto',
-        'px-8 md:px-10',
+        'px-0',
+        'md:px-4',
+        'lg:px-16',
         css
       )}>
       {children}

@@ -30,6 +30,7 @@ export function SectionHeading({ navigation }: SectionHeadingProps) {
 
 function SectionHeadingData({ navigation }: SectionHeadingProps) {
   const { data } = use(navigation);
+  console.log(navigation);
   const pathname = usePathname();
   const section = resolveSection(withPublicHrefs(data), pathname);
   if (section === null) {

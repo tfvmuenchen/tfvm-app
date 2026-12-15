@@ -23,17 +23,17 @@ export default async function HomePage() {
         data-layout="home-mission"
         className="w-full bg-card pt-5 pb-3 mb-16"
       >
-        <ColsLayout card={false} className="mb-0">
+        <ColsLayout card={false} className="mb-0 px-4">
           <Mission site={site} />
         </ColsLayout>
       </div>
-      <ColsLayout card={false}>
+      <ColsLayout card={false} className='px-0 sm:px-4 md:px-16'>
         <section>
           <div
             data-layout="home news"
             className='flex flex-wrap items-end justify-between gap-x-8 gap-y-2 text-base mb-5'
           >
-            <SectionTitle className='mb-0 text-white'>
+            <SectionTitle className='mb-0 text-white px-4 md:px-0'>
               {site.newsTitle}
             </SectionTitle>
             {/* Align with SectionTitle text (dash w-8 + gap-4) */}
@@ -54,11 +54,11 @@ export default async function HomePage() {
           </ErrorBoundary>
         </section>
         <aside>
-          <SectionTitle className='text-white'>
+          <SectionTitle className='text-white  px-4 md:px-0'>
             {site.communityTitle}
           </SectionTitle>
           <InfoBlock />
-          <SectionTitle className='mt-8 text-white'>{site.venueTitle}</SectionTitle>
+          <SectionTitle className='mt-8 text-white  px-4 md:px-0'>{site.venueTitle}</SectionTitle>
           <VenueBlock />
         </aside>
       </ColsLayout>

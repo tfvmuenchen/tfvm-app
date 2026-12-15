@@ -19,6 +19,8 @@ export function OffcanvasFrame({ children }: OffcanvasFrameProps) {
           "overflow-x-clip",
           "scrollbar-none",
           "relative",
+          "nav-compact:has-[[data-offcanvas=Frame][data-state=open]]:flex",
+          "nav-compact:has-[[data-offcanvas=Frame][data-state=open]]:flex-col",
           "nav-compact:has-[[data-offcanvas=Frame][data-state=open]]:h-dvh",
           "nav-compact:has-[[data-offcanvas=Frame][data-state=open]]:overflow-hidden",
         )}
@@ -28,11 +30,14 @@ export function OffcanvasFrame({ children }: OffcanvasFrameProps) {
           data-offcanvas="Frame"
           data-state={open ? "open" : "closed"}
           className={cn(
+            "group/frame",
             "flex",
             "w-full",
+            "data-[state=open]:flex-1",
+            "data-[state=open]:min-h-0",
             "transition-transform",
             "duration-300",
-            open ? 'translate-x-0' : 'translate-x-[-80vw]',
+            open ? 'translate-x-0' : `-translate-x-(--nav-panel-width)`,
             "nav-wide:transition-none",
             "nav-wide:translate-x-0",
           )}>

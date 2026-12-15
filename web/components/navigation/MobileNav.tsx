@@ -15,7 +15,7 @@ const wrapperCss = cn(
   "py-[1px]",
   "flex-col",
   "gap-1",
-  "mt-16",
+  "mt-2",
 )
 
 const listCss = cn(

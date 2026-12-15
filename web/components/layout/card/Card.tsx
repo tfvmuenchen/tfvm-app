@@ -15,7 +15,7 @@ export function Card({ as: Tag = 'div', className: css, children }: CardProps) {
       className={cn(
         'p-8',
         'my-5',
-        'rounded-sm',
+        'md:rounded-sm',
         'bg-card',
         'text-card-foreground',
         css

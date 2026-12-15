@@ -14,7 +14,9 @@ export function SectionTitle({ children, className: css = "", iconColor }: Secti
         "flex",
         "items-center",
         "gap-4",
-        "text-3xl",
+        "text-2xl",
+        "sm:text-3xl",
+        "md:text-3xl",
         "font-brand",
         "mb-0",
         "font-normal",
@@ -22,7 +24,7 @@ export function SectionTitle({ children, className: css = "", iconColor }: Secti
         css
       )}>
       <span aria-hidden className={cn(
-        "h-1 w-8 shrink-0 bg-brand",
+        "h-1 w-4 md:w-8 shrink-0 bg-brand",
         iconColor,
       )} />
       {children}

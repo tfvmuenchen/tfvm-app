@@ -18,7 +18,7 @@ export function NavigationOffcanvas({ children }: NavigationOffcanvasProps) {
             open ? "block" : "hidden",
             "absolute",
             "inset-y-0",
-            "left-[80vw]",
+            "left-(--nav-panel-width)",
             "right-0",
             "z-10",
           )
@@ -30,15 +30,17 @@ export function NavigationOffcanvas({ children }: NavigationOffcanvasProps) {
         inert={!open}
         aria-label="Mobile Navigation"
         className={cn(
-          "w-[80vw]",
+          "w-(--nav-panel-width)",
           "shrink-0",
           "sticky",
           "top-0",
           "self-start",
           "h-dvh",
+          "group-data-[state=open]/frame:h-full",
+          "group-data-[state=open]/frame:self-stretch",
           "overflow-y-auto",
           "overscroll-contain",
-          "bg-background-ink",
+          "bg-card-foreground",
           "p-6",
           "nav-wide:hidden",
         )}>

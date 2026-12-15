@@ -7,11 +7,20 @@ type BrandProps = Readonly<{
   navigation: Promise<{ data: NavItem[] }>;
 }>;
 
-const clubTitle = (
-  <span
-    data-layout="Brand:club-title"
-    className="text-2xl text-brand font-sans mt-4">Tischfussballvereinigung München e.V</span>
-);
+type BrandClubTitleProps = Readonly<{
+  className?: string;
+}>;
+
+export function BrandClubTitle({ className: css }: BrandClubTitleProps) {
+  return (
+    <span
+      data-layout="Brand:club-title"
+      className={cn("text-lg md:text-2xl text-brand font-sans px-12 md:px-0", css)}
+    >
+      Tischfussballvereinigung München e.V
+    </span>
+  );
+}
 
 export function Brand({ className: css, navigation }: BrandProps) {
   return (
@@ -26,10 +35,9 @@ export function Brand({ className: css, navigation }: BrandProps) {
         "gap-3",
         'font-brand',
         'font-semibold',
-        'text-5xl',
         css,
       )}>
-      {clubTitle}
+      <BrandClubTitle className="mt-4 hidden nav-wide:block" />
       <SectionHeading navigation={navigation} />
     </section>
   );
