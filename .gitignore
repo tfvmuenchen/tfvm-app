@@ -56,3 +56,4 @@ Desktop.ini
 # Third-party agent skills
 /.agents/skills/modern-web-guidance/
 *.tsbuildinfo
+web/TFVM.txt
