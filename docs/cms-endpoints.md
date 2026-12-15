@@ -191,20 +191,21 @@ file name (`news/news`, `team/team1`, …) and resolved with `Cms::pageUrl()`, t
 helper as the Twig `| page` filter, then reduced to a root-relative path. `/` and
 `/adm` stay literal. The Kickerstudio URL stays absolute.
 
-Dropdown parents (Mannschaften, Turniere und Trainings, Verein) have `"href": null`
-and a `children` array. Leaf items omit `children`. Only the external link sets
-`"external": true`.
+Dropdown parents (Mannschaften, Turniere und Trainings, Medien, Verein) have
+`"href": null` and a `children` array. Leaf items omit `children`. Only the external
+link sets `"external": true`.
 
-`heading` is the page-header slogan for the section. It is set on the three groups and
-on the top-level in-app links (Startseite, News, Spielstätten, Medien). Children carry no
-`heading` of their own; a child page prints its group's. Kickerstudio and Login leave
-the app and omit it.
+`heading` is the page-header slogan for the section. It is set on the groups and on the
+top-level in-app links (Startseite, News, Spielstätten). Children may omit `heading` and
+then print their group's; optional child `heading` / `title` override that (Medien:
+Instagram uses its own slogan, YouTube keeps the group heading). Kickerstudio and Login
+leave the app and omit `heading`.
 
 The header prints the matching item's `title` when present and its `label` otherwise, as
-the big title, and its `heading` as the slogan below it. On a child page both come from
-its group, so a team page shows "Mannschaften". The frontend picks the item from the
-current pathname in `resolveSection()` (`web/components/navigation/resolveSection.ts`).
-Only Startseite sets `title`.
+the big title, and its `heading` as the slogan below it. On a child page, `resolveSection()`
+(`web/components/navigation/resolveSection.ts`) uses the child's `title` when set (else the
+group `label`) and `child.heading ?? group.heading`. Team pages therefore still show
+"Mannschaften". Only Startseite sets a top-level `title`.
 
 The Twig partial swaps the last item’s label when a backend user is signed in. This
 endpoint always returns `Login` pointing at `/adm`.
@@ -361,7 +362,7 @@ Mirrored in TypeScript in `web/types/post.ts` and `web2/src/types/post.ts`.
 |---|---|
 | `author` | `name` — full name, falling back to the backend login. `null` when no user is attached |
 | `category` | `id`, `name`, `slug` |
-| `navigation item` | `label`, optional `title` (Startseite only; the header prints it instead of `label`), `href` (`null` on a dropdown parent), `heading` (required on in-app groups and top-level links, absent on children and on links that leave the app), optional `external`, optional `children` |
+| `navigation item` | `label`, optional `title` (Startseite top-level, and Medien children; the header prints it instead of `label` / group `label`), `href` (`null` on a dropdown parent), `heading` (required on in-app groups and top-level links; optional on children — when set, overrides the group slogan; absent on links that leave the app), optional `external`, optional `children` |
 | `site copy` | `missionTitle`, `missionHeadline`, `missionDescription`, `newsTitle`, `communityTitle`, `venueTitle`, `venueAddress` — trimmed strings; a saved empty string is `""`; a key absent from the saved JSON is the `initSettingsData()` value. `venueLatitude`, `venueLongitude` — numbers, or `null` when the saved value is empty or outside -90..90 / -180..180; an absent key is the default coordinate. `infoQrCodes`, `infoLinks` — `{ "title", "url" }[]`; a row missing either value is dropped; an absent key is the default rows; a repeater saved empty, including `null`, is `[]` and the site renders no rows |
 | `featured_image` | `url` (root-relative), `width`, `height` (pixel size of the stored file; both `null` when it cannot be read or is not a raster image, for example SVG), `title`, `description` — the latter two may be `null` |
 | `excerpt` | Manual excerpt if the editor wrote one, otherwise the first 40 words of the content with tags stripped. `null` when both are empty |

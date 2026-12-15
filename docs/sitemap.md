@@ -6,7 +6,7 @@ Source: October CMS theme `cms/themes/tfvm`.
 - **Footer:** `cms/themes/tfvm/partials/footer.htm`
 - **Pages:** `cms/themes/tfvm/pages/`
 
-Dropdown parents **Mannschaften**, **Turniere und Trainings**, and **Verein** have no landing page (`href="#"`). **Kickerstudio** is an external link. **Login** goes to the October backend at `/adm`.
+Dropdown parents **Mannschaften**, **Turniere und Trainings**, **Medien**, and **Verein** have no landing page (`href="#"`). `/medien` redirects to `/medien/youtube`. **Kickerstudio** is an external link. **Login** goes to the October backend at `/adm`.
 
 ## Main navigation
 
@@ -21,7 +21,7 @@ flowchart TD
   ROOT --> TEAMS["Mannschaften"]
   ROOT --> TUT["Turniere und Trainings"]
   ROOT --> VENUES["Spielstätten<br/>/orte/spielstaetten"]
-  ROOT --> MEDIA["Medien<br/>/medien"]
+  ROOT --> MEDIA["Medien"]
   ROOT --> CLUB["Verein"]
   ROOT --> KICKER["Kickerstudio ↗"]
   ROOT --> LOGIN["Login / Backend<br/>/adm"]
@@ -38,6 +38,9 @@ flowchart TD
 
   TUT --> DYP["Doppelturnierserie DYP<br/>/turniere-und-trainings/doppelturnierserie"]
   TUT --> KJT["Kinder- und Jugendtraining<br/>/turniere-und-trainings/jugendtraining"]
+
+  MEDIA --> IG["Instagram<br/>/medien/instagram"]
+  MEDIA --> YT["YouTube<br/>/medien/youtube"]
 
   CLUB --> MEMBER["Mitglied werden<br/>/tfvm/mitglied-werden"]
   CLUB --> HIST["Geschichte<br/>/tfvm/geschichte"]
@@ -61,8 +64,8 @@ flowchart TD
   classDef page fill:#f7f7f5,stroke:#888,color:#1a1a1a
   classDef ext fill:#fff4e0,stroke:#c48a00,color:#1a1a1a
   classDef foot fill:#eef6ee,stroke:#4a8a4a,color:#1a1a1a
-  class TEAMS,TUT,CLUB dropdown
-  class HOME,NEWS,VENUES,MEDIA,POST,CAT,JOIN,T1,T2,T3,T4,T5,DYP,KJT,MEMBER,HIST,PRESS,LEGAL,VERIFY page
+  class TEAMS,TUT,MEDIA,CLUB dropdown
+  class HOME,NEWS,VENUES,POST,CAT,JOIN,T1,T2,T3,T4,T5,DYP,KJT,IG,YT,MEMBER,HIST,PRESS,LEGAL,VERIFY page
   class KICKER,LOGIN ext
   class FOOT,IMP,DS,KONTAKT,FOERD foot
 ```
@@ -100,7 +103,8 @@ flowchart LR
 
   P_ORTE --> SS["spielstaetten.htm"]
 
-  P_MEDIA --> MED["medien.htm<br/>/medien"]
+  P_MEDIA --> MED["medien.htm<br/>/medien/youtube"]
+  P_MEDIA --> IG["instagram.htm<br/>/medien/instagram"]
   P_MEDIA --> LIVE["livestream.htm<br/>/livestream"]
 
   P_TFVM --> MW["mitgliedwerden.htm"]

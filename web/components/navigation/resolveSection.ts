@@ -9,7 +9,7 @@ function displayTitle(title: string | undefined, label: string): string {
   return title ?? label
 }
 
-/** Group children carry their group's heading; external links and links without a heading are dropped. */
+/** Group children use their own heading when set, otherwise the group's; external links and links without a heading are dropped. */
 function sectionTargets(items: NavItem[]): ResolvedSection[] {
   return items.flatMap((item) => {
     if (isNavGroup(item)) {
@@ -18,7 +18,7 @@ function sectionTargets(items: NavItem[]): ResolvedSection[] {
         .map((child) => ({
           href: child.href,
           title: displayTitle(child.title, item.label),
-          heading: item.heading,
+          heading: child.heading ?? item.heading,
         }))
     }
     return !item.external && item.heading

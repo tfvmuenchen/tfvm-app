@@ -86,7 +86,23 @@ class NavigationMenu
                 ],
             ],
             ['label' => 'Spielstätten', 'heading' => 'Unsere Tische haben ein Zuhause.', 'page' => 'orte/spielstaetten'],
-            ['label' => 'Medien', 'heading' => 'Bilder, Videos und Erinnerungen.', 'page' => 'media/medien'],
+            [
+                'label' => 'Medien',
+                'heading' => 'Bilder, Videos und Erinnerungen.',
+                'children' => [
+                    [
+                        'label' => 'Instagram',
+                        'title' => 'Instagram',
+                        'heading' => 'Neues von den Stangen.',
+                        'page' => 'media/instagram',
+                    ],
+                    [
+                        'label' => 'YouTube',
+                        'title' => 'YouTube',
+                        'page' => 'media/medien',
+                    ],
+                ],
+            ],
             [
                 'label' => 'Verein',
                 'heading' => 'Wer wir sind und was uns antreibt.',

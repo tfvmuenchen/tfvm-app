@@ -37,6 +37,7 @@ class PagesController extends Controller
         'team/team4',
         'team/team5',
         'media/medien',
+        'media/instagram',
     ];
 
     public function show(string $path): JsonResponse

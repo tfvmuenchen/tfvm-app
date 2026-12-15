@@ -1,9 +1,9 @@
 import { Paginated, PostListItem } from "@/types/post";
 import { use } from "react";
-import { PaginationNews } from "./PaginationNews";
 import Link from "next/link";
 import { cn } from "cn";
 import { Card } from "@/components/layout/card/Card";
+import { ListPagination } from "@/components/pagination/ListPagination";
 import { ArrowRight } from "lucide-react";
 import { NewsHeader } from "./NewsHeader";
 
@@ -24,7 +24,14 @@ export function ListNews({ result, page, perPage = 10, showPagination = true, ta
         "grid min-w-0 grid-cols-1 @[40rem]:grid-cols-2 @[72rem]:grid-cols-3",
         home ? "gap-5" : "gap-6"
       )}>
-        {showPagination && <PaginationNews news={news} page={page} placement="start" />}
+        {showPagination && (
+          <ListPagination
+            page={page}
+            lastPage={news.meta.last_page}
+            basePath="/news"
+            placement="start"
+          />
+        )}
         {news.data.map((post) => {
           return (
             <li key={post.id} className="min-w-0">
@@ -37,7 +44,14 @@ export function ListNews({ result, page, perPage = 10, showPagination = true, ta
             </li>
           )
         })}
-        {showPagination && <PaginationNews news={news} page={page} placement="end" />}
+        {showPagination && (
+          <ListPagination
+            page={page}
+            lastPage={news.meta.last_page}
+            basePath="/news"
+            placement="end"
+          />
+        )}
       </ul>
     </section>
   )

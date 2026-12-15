@@ -1,27 +1,39 @@
+import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import React from "react";
+import React from "react"
 
-type CardProps = Readonly<{
-  as?: keyof React.JSX.IntrinsicElements;
-  className?: string;
-  children: React.ReactNode;
-}>
+const cardVariants = cva("md:rounded-sm", {
+  variants: {
+    variant: {
+      default: "my-5 bg-card p-8 text-card-foreground",
+      media: "overflow-clip",
+    },
+  },
+  defaultVariants: {
+    variant: "default",
+  },
+})
 
-export function Card({ as: Tag = 'div', className: css, children }: CardProps) {
+type CardProps = Readonly<
+  {
+    as?: keyof React.JSX.IntrinsicElements
+    className?: string
+    children: React.ReactNode
+  } & VariantProps<typeof cardVariants>
+>
 
+export function Card({
+  as: Tag = "div",
+  className: css,
+  children,
+  variant,
+}: CardProps) {
   return (
     <Tag
       data-layout="card"
-      className={cn(
-        'p-8',
-        'my-5',
-        'md:rounded-sm',
-        'bg-card',
-        'text-card-foreground',
-        css
-      )}>
+      className={cn(cardVariants({ variant }), css)}
+    >
       {children}
     </Tag>
   )
 }
-

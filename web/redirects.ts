@@ -11,6 +11,11 @@ export const redirects = [
     destination: '/news/:slug',
     statusCode: 301,
   },
+  {
+    source: '/medien',
+    destination: '/medien/youtube',
+    statusCode: 301,
+  },
   ...cmsPathRedirects,
   {
     source: '/kalender',

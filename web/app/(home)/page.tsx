@@ -11,6 +11,7 @@ import { LoadError } from '@/components/errorBoundary/LoadError'
 import { SectionTitle } from '@/components/ui/section-title'
 import { ArrowUpRight } from 'lucide-react'
 import { Mission } from './_components/mission'
+import { InstagramFeed } from './_components/InstagramFeed'
 
 export const dynamic = 'force-dynamic'
 
@@ -29,9 +30,15 @@ export default async function HomePage() {
       </div>
       <ColsLayout card={false} className='px-0 sm:px-4 md:px-16'>
         <section>
+          <ErrorBoundary fallback={LoadError}>
+            <Suspense fallback={<p>Loading Instagram...</p>}>
+              <InstagramFeed />
+            </Suspense>
+          </ErrorBoundary>
+
           <div
             data-layout="home news"
-            className='flex flex-wrap items-end justify-between gap-x-8 gap-y-2 text-base mb-5'
+            className='mt-8 mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-2 text-base'
           >
             <SectionTitle className='mb-0 text-white px-4 md:px-0'>
               {site.newsTitle}
