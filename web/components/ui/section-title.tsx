@@ -18,7 +18,6 @@ export function SectionTitle({ children, className: css = "", iconColor }: Secti
         "sm:text-3xl",
         "md:text-3xl",
         "font-brand",
-        "mb-0",
         "font-normal",
         "mb-5",
         css

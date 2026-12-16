@@ -1,5 +1,3 @@
-import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
 import { ListPagination } from '@/components/pagination/ListPagination'
 import {
   fetchInstagramMedia,
@@ -27,17 +25,7 @@ export async function ListInstagram({ page }: ListInstagramProps) {
 
   return (
     <section data-layout="instagram feed" className="@container my-5">
-      <div className="mb-5 flex justify-end px-4 text-base md:px-0">
-        <Link
-          className="flex items-center gap-1 text-foreground"
-          href="/s/instagram"
-        >
-          TFVM auf Instagram
-          <ArrowUpRight className="stroke-background" aria-hidden />
-        </Link>
-      </div>
-
-      <ul className="grid min-w-0 grid-cols-1 gap-6 @[40rem]:grid-cols-2 @[72rem]:grid-cols-3"
+      <ul className="grid min-w-0 grid-cols-1 gap-5 @[40rem]:grid-cols-2 @[72rem]:grid-cols-3"
       >
         <ListPagination
           page={page}

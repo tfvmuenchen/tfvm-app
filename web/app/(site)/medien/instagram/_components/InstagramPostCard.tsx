@@ -20,8 +20,8 @@ export function InstagramPostCard({ media }: InstagramPostCardProps) {
       as="article"
       className="my-0 flex h-full flex-col justify-between @container"
     >
-      <div>
-        <div className="mb-4 aspect-[4/5] overflow-hidden bg-muted">
+      <section>
+        <div id={media.id} className="mb-4 aspect-[4/5] overflow-hidden bg-muted">
           {imageUrl ? (
             <a
               href={media.permalink}
@@ -53,7 +53,7 @@ export function InstagramPostCard({ media }: InstagramPostCardProps) {
         {caption ? (
           <p className="line-clamp-4 whitespace-pre-line text-xl">{caption}</p>
         ) : null}
-      </div>
+      </section>
 
       <footer>
         <a

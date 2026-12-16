@@ -1,7 +1,6 @@
 import { Paginated, PostListItem } from "@/types/post";
 import { use } from "react";
 import Link from "next/link";
-import { cn } from "cn";
 import { Card } from "@/components/layout/card/Card";
 import { ListPagination } from "@/components/pagination/ListPagination";
 import { ArrowRight } from "lucide-react";
@@ -13,17 +12,13 @@ type ListNewsProps = Readonly<{
   perPage?: number;
   showPagination?: boolean;
   tag?: keyof React.JSX.IntrinsicElements;
-  home?: boolean;
 }>
 
-export function ListNews({ result, page, perPage = 10, showPagination = true, tag: Tag = 'h2', home = false }: ListNewsProps) {
+export function ListNews({ result, page, perPage = 10, showPagination = true, tag: Tag = 'h2' }: ListNewsProps) {
   const news = use(result(page, perPage))
   return (
     <section className="@container my-5">
-      <ul className={cn(
-        "grid min-w-0 grid-cols-1 @[40rem]:grid-cols-2 @[72rem]:grid-cols-3",
-        home ? "gap-5" : "gap-6"
-      )}>
+      <ul className="grid min-w-0 grid-cols-1 gap-5 @[40rem]:grid-cols-2 @[72rem]:grid-cols-3">
         {showPagination && (
           <ListPagination
             page={page}

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
-import { Suspense } from 'react'
 import { notFound } from 'next/navigation'
-import ErrorBoundary from '@/components/errorBoundary/ErrorBoundary'
-import { LoadError } from '@/components/errorBoundary/LoadError'
+import Link from 'next/link'
+import { ArrowUpRight } from 'lucide-react'
+import { AsyncBoundary } from '@/components/errorBoundary/AsyncBoundary'
 import { BasicLayout } from '@/components/layout/ColsLayout'
 import { fetchPage, isNotFound } from '@/lib/cms'
 import { toCmsPath, toPublicPath } from '@/lib/paths'
@@ -38,11 +38,18 @@ export default async function InstagramPage({ searchParams }: InstagramPageProps
   return (
     <section data-layout="instagram">
       <BasicLayout card={false}>
-        <ErrorBoundary fallback={LoadError}>
-          <Suspense fallback={<p>Loading Instagram...</p>}>
-            <ListInstagram page={page} />
-          </Suspense>
-        </ErrorBoundary>
+        <div className="mb-5 flex justify-end px-4 text-base md:px-0">
+          <Link
+            className="flex items-center gap-1 text-brand"
+            href="/s/instagram"
+          >
+            TFVM auf Instagram
+            <ArrowUpRight className="stroke-brand" aria-hidden />
+          </Link>
+        </div>
+        <AsyncBoundary loading="Instagram-Beiträge werden geladen …">
+          <ListInstagram page={page} />
+        </AsyncBoundary>
       </BasicLayout>
     </section>
   )

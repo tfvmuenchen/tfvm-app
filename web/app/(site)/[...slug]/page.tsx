@@ -4,9 +4,7 @@ import { ColsLayout, } from '@/components/layout/ColsLayout'
 import { fetchPage, isNotFound } from '@/lib/cms'
 import { toCmsPath, toPublicPath } from '@/lib/paths'
 
-import { Suspense } from 'react'
-import { LoadError } from '@/components/errorBoundary/LoadError'
-import ErrorBoundary from '@/components/errorBoundary/ErrorBoundary'
+import { AsyncBoundary } from '@/components/errorBoundary/AsyncBoundary'
 import { PageContent } from './_components/PageContent'
 import { InfoBlock } from '@/components/info-block/InfoBlock'
 
@@ -57,11 +55,9 @@ export default async function CmsPageRoute({ params }: CmsPageProps) {
 
   return (
     <ColsLayout card={false}>
-      <ErrorBoundary fallback={LoadError}>
-        <Suspense fallback={<p>Loading Page...</p>}>
-          <PageContent promise={promise} />
-        </Suspense>
-      </ErrorBoundary>
+      <AsyncBoundary loading="Seite wird geladen …">
+        <PageContent promise={promise} />
+      </AsyncBoundary>
       <aside>
         <InfoBlock />
       </aside>

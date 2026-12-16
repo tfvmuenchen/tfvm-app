@@ -8,6 +8,7 @@ export type SiteCopy = {
   missionTitle: string
   missionHeadline: string
   missionDescription: string
+  instagramTitle: string
   newsTitle: string
   communityTitle: string
   venueTitle: string

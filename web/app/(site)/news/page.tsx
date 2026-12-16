@@ -1,7 +1,6 @@
 
 import { fetchPosts } from '@/lib/cms'
-import { Suspense } from 'react'
-import ErrorBoundary from '@/components/errorBoundary/ErrorBoundary'
+import { AsyncBoundary } from '@/components/errorBoundary/AsyncBoundary'
 import { ListNews } from './_components/ListNews'
 import { BasicLayout } from '@/components/layout/ColsLayout'
 import { NewsError } from './_components/NewsError'
@@ -18,11 +17,9 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
   return (
     <section data-layout="news">
       <BasicLayout card={false}>
-        <ErrorBoundary fallback={NewsError}>
-          <Suspense fallback={<p>Loading News...</p>}>
-            <ListNews result={fetchPosts} page={page} />
-          </Suspense>
-        </ErrorBoundary>
+        <AsyncBoundary loading="Beiträge werden geladen …" error={NewsError}>
+          <ListNews result={fetchPosts} page={page} />
+        </AsyncBoundary>
         {/* <aside>
           <InfoBlock />
         </aside> */}

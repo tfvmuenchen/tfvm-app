@@ -2,18 +2,24 @@ import { InfoBlock } from '@/components/info-block/InfoBlock'
 import { VenueBlock } from '@/components/venue-block/VenueBlock'
 import { ColsLayout } from '@/components/layout/ColsLayout'
 import Link from 'next/link'
-import ErrorBoundary from '@/components/errorBoundary/ErrorBoundary'
+import { AsyncBoundary } from '@/components/errorBoundary/AsyncBoundary'
 import { fetchPosts } from '@/lib/cms'
 import { loadSiteCopy } from '@/lib/siteCopy'
-import { Suspense } from 'react'
 import { ListNews } from '@/app/(site)/news/_components/ListNews'
-import { LoadError } from '@/components/errorBoundary/LoadError'
 import { SectionTitle } from '@/components/ui/section-title'
 import { ArrowUpRight } from 'lucide-react'
+import { FaInstagram } from 'react-icons/fa'
+import { cn } from 'cn'
 import { Mission } from './_components/mission'
 import { InstagramFeed } from './_components/InstagramFeed'
 
 export const dynamic = 'force-dynamic'
+
+const headerRowCss = 'mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-2 text-base'
+const titleCss = 'px-4 text-white md:px-0'
+/** Align with SectionTitle text (dash w-8 + gap-4) */
+const moreLinkWrapCss = 'ps-12'
+const moreLinkCss = 'flex items-center gap-1 text-brand'
 
 export default async function HomePage() {
   const site = await loadSiteCopy()
@@ -21,51 +27,73 @@ export default async function HomePage() {
   return (
     <>
       <div
-        data-layout="home-mission"
+        data-layout="home:mission"
         className="w-full bg-card pt-5 pb-3 mb-16"
       >
         <ColsLayout card={false} className="mb-0 px-4">
-          <Mission site={site} />
+          <Mission
+            title={site.missionTitle}
+            headline={site.missionHeadline}
+            description={site.missionDescription}
+          />
         </ColsLayout>
       </div>
-      <ColsLayout card={false} className='px-0 sm:px-4 md:px-16'>
+      <ColsLayout card={false} className="px-0 sm:px-4 md:px-16">
         <section>
-          <ErrorBoundary fallback={LoadError}>
-            <Suspense fallback={<p>Loading Instagram...</p>}>
-              <InstagramFeed />
-            </Suspense>
-          </ErrorBoundary>
+          <div
+            data-layout="home:instagram"
+            className={headerRowCss}
+          >
+            <SectionTitle className={cn('mb-0', titleCss)}>
+              <span className="inline-flex items-center gap-3">
+                {site.instagramTitle}
+                <FaInstagram
+                  aria-hidden
+                  className="size-5 shrink-0 text-current opacity-70 sm:size-6"
+                />
+              </span>
+            </SectionTitle>
+            <div className={moreLinkWrapCss}>
+              <Link
+                className={moreLinkCss}
+                href="/medien/instagram"
+              >
+                Weitere Beiträge <ArrowUpRight className="stroke-brand" />
+              </Link>
+            </div>
+          </div>
+
+          <AsyncBoundary loading="Instagram-Beiträge werden geladen …">
+            <InstagramFeed />
+          </AsyncBoundary>
 
           <div
-            data-layout="home news"
-            className='mt-8 mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-2 text-base'
+            data-layout="home:news"
+            className={cn('mt-8', headerRowCss)}
           >
-            <SectionTitle className='mb-0 text-white px-4 md:px-0'>
+            <SectionTitle className={cn('mb-0', titleCss)}>
               {site.newsTitle}
             </SectionTitle>
-            {/* Align with SectionTitle text (dash w-8 + gap-4) */}
-            <div className='ps-12'>
+            <div className={moreLinkWrapCss}>
               <Link
-                className='flex items-center gap-1 text-brand'
-                href={'/news/'}
+                className={moreLinkCss}
+                href="/news"
               >
                 Weitere Beiträge unter News <ArrowUpRight className="stroke-brand" />
               </Link>
             </div>
           </div>
 
-          <ErrorBoundary fallback={LoadError}>
-            <Suspense fallback={<p>Loading News...</p>}>
-              <ListNews result={fetchPosts} page={1} perPage={4} showPagination={false} tag='h2' home />
-            </Suspense>
-          </ErrorBoundary>
+          <AsyncBoundary loading="Beiträge werden geladen …">
+            <ListNews result={fetchPosts} page={1} perPage={4} showPagination={false} tag="h2" />
+          </AsyncBoundary>
         </section>
         <aside>
-          <SectionTitle className='text-white  px-4 md:px-0'>
+          <SectionTitle className={titleCss}>
             {site.communityTitle}
           </SectionTitle>
           <InfoBlock />
-          <SectionTitle className='mt-8 text-white  px-4 md:px-0'>{site.venueTitle}</SectionTitle>
+          <SectionTitle className={cn('mt-8', titleCss)}>{site.venueTitle}</SectionTitle>
           <VenueBlock />
         </aside>
       </ColsLayout>

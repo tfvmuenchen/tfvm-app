@@ -1,6 +1,5 @@
-import { Suspense } from 'react';
 import { cn } from 'cn';
-import ErrorBoundary from '@/components/errorBoundary/ErrorBoundary';
+import { AsyncBoundary } from '@/components/errorBoundary/AsyncBoundary';
 import { fetchNavigation } from '@/lib/cms';
 import { BasicLayout } from '../layout/ColsLayout';
 import { DesktopNav } from './DesktopNav';
@@ -29,11 +28,9 @@ export function SiteNav({ sticky = false, mobile = false, navigation }: SiteNavP
         sticky && 'sticky top-0 z-10',
       )}>
       <BasicLayout className='relative'>
-        <ErrorBoundary fallback={NavigationLoadError}>
-          <Suspense fallback={"Loading navigation..."}>
-            <NavigationData mobile={mobile} source={navigation} />
-          </Suspense>
-        </ErrorBoundary>
+        <AsyncBoundary loading="Navigation wird geladen …" error={NavigationLoadError}>
+          <NavigationData mobile={mobile} source={navigation} />
+        </AsyncBoundary>
       </BasicLayout>
     </div>
   )

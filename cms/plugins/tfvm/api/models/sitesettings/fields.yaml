@@ -16,6 +16,12 @@ fields:
         span: full
         comment: Ein Zeilenumbruch im Feld ist ein Zeilenumbruch auf der Startseite.
 
+    instagramTitle:
+        label: Titel der Instagram-Beiträge
+        type: text
+        span: full
+        comment: Abschnittstitel über den Instagram-Beiträgen auf der Startseite.
+
     newsTitle:
         label: Titel der Nachrichten
         type: text

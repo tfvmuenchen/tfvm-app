@@ -44,7 +44,7 @@ export async function InfoBlock() {
   return (
     <Card className="bg-card">
       <h3>WhatsApp Links</h3>
-      <ul className="mb-9 flex flex-wrap justify-between">
+      <ul className="mb-9 flex flex-wrap justify-around">
         {site.infoQrCodes.map(({ title, url }) => (
           <li key={`${title}-${url}`} className="w-42 m-1">
             <InfoAnchor

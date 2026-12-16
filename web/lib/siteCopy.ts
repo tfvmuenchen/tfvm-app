@@ -7,6 +7,7 @@ export const builtinSiteCopy: SiteCopy = {
   missionHeadline: 'Tischfußball ist Sport.',
   missionDescription:
     'Präzision, Reaktion und Taktik machen Tischfußball zu einem anspruchsvollen Wettkampfsport. Wir fördern Talente, leben den Wettbewerb und setzen uns für die Anerkennung unseres Sports ein.',
+  instagramTitle: 'Neues von den Stangen',
   newsTitle: 'Aktuelles aus dem Verein',
   communityTitle: 'Gemeinsam am Tisch',
   venueTitle: 'Wir sind hier',
@@ -98,6 +99,7 @@ export async function loadSiteCopy(): Promise<SiteCopy> {
       missionTitle: textOr(data?.missionTitle, builtinSiteCopy.missionTitle),
       missionHeadline: textOr(data?.missionHeadline, builtinSiteCopy.missionHeadline),
       missionDescription: textOr(data?.missionDescription, builtinSiteCopy.missionDescription),
+      instagramTitle: textOr(data?.instagramTitle, builtinSiteCopy.instagramTitle),
       newsTitle: textOr(data?.newsTitle, builtinSiteCopy.newsTitle),
       communityTitle: textOr(data?.communityTitle, builtinSiteCopy.communityTitle),
       venueTitle: textOr(data?.venueTitle, builtinSiteCopy.venueTitle),

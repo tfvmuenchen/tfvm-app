@@ -50,8 +50,8 @@ export function BasicLayout({ children, className: css, attr = "basic-layout" }:
         'max-w-screen-3xl',
         'mx-auto',
         'px-0',
-        'md:px-4',
-        'lg:px-16',
+        // 'md:px-4',
+        // 'lg:px-16',
         css
       )}>
       {children}

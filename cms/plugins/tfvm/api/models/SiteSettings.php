@@ -25,6 +25,7 @@ class SiteSettings extends SettingModel
         $this->missionTitle = 'Unsere Leidenschaft';
         $this->missionHeadline = 'Tischfußball ist Sport.';
         $this->missionDescription = 'Präzision, Reaktion und Taktik machen Tischfußball zu einem anspruchsvollen Wettkampfsport. Wir fördern Talente, leben den Wettbewerb und setzen uns für die Anerkennung unseres Sports ein.';
+        $this->instagramTitle = 'Neues von den Stangen';
         $this->newsTitle = 'Aktuelles aus dem Verein';
         $this->communityTitle = 'Gemeinsam am Tisch';
         $this->venueTitle = 'Wir sind hier';

@@ -1044,3 +1044,13 @@ webhook/`revalidateTag` on publish remains the path to a longer lifetime later.
 
 `tsc --noEmit` and `pnpm lint` are clean; the nine listed public routes return 200 on
 port 3005.
+
+## 2026-12-16 — `GET /api/v1/site` returns `instagramTitle`
+
+`instagramTitle` is a new site-settings field. It holds the section title above the Instagram
+preview on the homepage, which used to be hard-coded in `InstagramFeed.tsx`. Checked with
+`curl http://localhost:8080/api/v1/site` against the local `tfvm-cms` container: the key comes
+back between `missionDescription` and `newsTitle` as `Neues von den Stangen`. The saved record
+in the local database does not contain the key yet, so this is the `initSettingsData()` default
+filled in by `fillAbsentSettings()`. No migration or re-save was needed. Not yet checked on the
+live host.

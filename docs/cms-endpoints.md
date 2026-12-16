@@ -292,6 +292,7 @@ come back as these values. A title the record already saved stays that saved tex
     "missionTitle": "Unsere Leidenschaft",
     "missionHeadline": "Tischfußball ist Sport.",
     "missionDescription": "Präzision, Reaktion und Taktik machen Tischfußball zu einem anspruchsvollen Wettkampfsport. Wir fördern Talente, leben den Wettbewerb und setzen uns für die Anerkennung unseres Sports ein.",
+    "instagramTitle": "Neues von den Stangen",
     "newsTitle": "Aktuelles aus dem Verein",
     "communityTitle": "Gemeinsam am Tisch",
     "venueTitle": "Wir sind hier",
@@ -314,6 +315,7 @@ come back as these values. A title the record already saved stays that saved tex
 `missionDescription` and `venueAddress` are the textarea fields, so they are the ones
 that can contain a newline. The other text fields are single lines.
 
+`instagramTitle` is the section title above the Instagram preview on the homepage.
 `newsTitle` is the section title above the news list on the homepage. The news page
 heading stays in `web/app/(site)/news/_components/NewsHeader.tsx` and is not this field.
 The TypeScript shape is `SiteCopy` in `web/types/site.ts`. `loadSiteCopy()` in
@@ -363,7 +365,7 @@ Mirrored in TypeScript in `web/types/post.ts` and `web2/src/types/post.ts`.
 | `author` | `name` — full name, falling back to the backend login. `null` when no user is attached |
 | `category` | `id`, `name`, `slug` |
 | `navigation item` | `label`, optional `title` (Startseite top-level, and Medien children; the header prints it instead of `label` / group `label`), `href` (`null` on a dropdown parent), `heading` (required on in-app groups and top-level links; optional on children — when set, overrides the group slogan; absent on links that leave the app), optional `external`, optional `children` |
-| `site copy` | `missionTitle`, `missionHeadline`, `missionDescription`, `newsTitle`, `communityTitle`, `venueTitle`, `venueAddress` — trimmed strings; a saved empty string is `""`; a key absent from the saved JSON is the `initSettingsData()` value. `venueLatitude`, `venueLongitude` — numbers, or `null` when the saved value is empty or outside -90..90 / -180..180; an absent key is the default coordinate. `infoQrCodes`, `infoLinks` — `{ "title", "url" }[]`; a row missing either value is dropped; an absent key is the default rows; a repeater saved empty, including `null`, is `[]` and the site renders no rows |
+| `site copy` | `missionTitle`, `missionHeadline`, `missionDescription`, `instagramTitle`, `newsTitle`, `communityTitle`, `venueTitle`, `venueAddress` — trimmed strings; a saved empty string is `""`; a key absent from the saved JSON is the `initSettingsData()` value. `venueLatitude`, `venueLongitude` — numbers, or `null` when the saved value is empty or outside -90..90 / -180..180; an absent key is the default coordinate. `infoQrCodes`, `infoLinks` — `{ "title", "url" }[]`; a row missing either value is dropped; an absent key is the default rows; a repeater saved empty, including `null`, is `[]` and the site renders no rows |
 | `featured_image` | `url` (root-relative), `width`, `height` (pixel size of the stored file; both `null` when it cannot be read or is not a raster image, for example SVG), `title`, `description` — the latter two may be `null` |
 | `excerpt` | Manual excerpt if the editor wrote one, otherwise the first 40 words of the content with tags stripped. `null` when both are empty |
 

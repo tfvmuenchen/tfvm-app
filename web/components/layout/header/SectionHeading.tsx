@@ -1,9 +1,9 @@
 'use client'
 
-import { Suspense, use } from "react";
+import { use } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import ErrorBoundary from "@/components/errorBoundary/ErrorBoundary";
+import { AsyncBoundary } from "@/components/errorBoundary/AsyncBoundary";
 import { PageTitle } from "@/components/layout/header/PageTitle";
 import type { NavItem } from "@/components/navigation/navigation";
 import { resolveSection } from "@/components/navigation/resolveSection";
@@ -20,17 +20,14 @@ function NoSection() {
 /** Renders nothing if the menu fails to load; `SiteNav` reports that error itself. */
 export function SectionHeading({ navigation }: SectionHeadingProps) {
   return (
-    <ErrorBoundary fallback={NoSection}>
-      <Suspense fallback={null}>
-        <SectionHeadingData navigation={navigation} />
-      </Suspense>
-    </ErrorBoundary>
+    <AsyncBoundary loading={null} error={NoSection}>
+      <SectionHeadingData navigation={navigation} />
+    </AsyncBoundary>
   );
 }
 
 function SectionHeadingData({ navigation }: SectionHeadingProps) {
   const { data } = use(navigation);
-  console.log(navigation);
   const pathname = usePathname();
   const section = resolveSection(withPublicHrefs(data), pathname);
   if (section === null) {

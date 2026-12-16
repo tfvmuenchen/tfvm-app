@@ -14,6 +14,7 @@ class SiteController extends Controller
         'missionTitle',
         'missionHeadline',
         'missionDescription',
+        'instagramTitle',
         'newsTitle',
         'communityTitle',
         'venueTitle',

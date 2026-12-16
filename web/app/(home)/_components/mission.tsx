@@ -1,18 +1,19 @@
 import { SectionTitle } from "@/components/ui/section-title";
 import { withLineBreaks } from "@/lib/lineBreaks";
-import { SiteCopy } from "@/types/site";
 import Image from "next/image";
 
 
 type MissionProps = Readonly<{
-  site: SiteCopy
+  title: string
+  headline: string
+  description: string
 }>
 
-export function Mission({ site }: MissionProps) {
+export function Mission({ title, headline, description }: MissionProps) {
   return (
     <section data-layout="mission">
       <SectionTitle iconColor='bg-black'>
-        {site.missionTitle}
+        {title}
       </SectionTitle>
       <section className="flex flex-col md:flex-row gap-4 sm:gap-10 md:gap-16 items-center-safe">
         <Image
@@ -25,9 +26,9 @@ export function Mission({ site }: MissionProps) {
           className="mt-4 mb-0 md:mt-0"
         />
         <article>
-          <h2 className="mt-2 md:mt-0 font-brand">{site.missionHeadline}</h2>
+          <h2 className="mt-2 md:mt-0 font-brand">{headline}</h2>
           <p className='font-brand font-medium text-2xl mt-2 md:mt-5 mb-16'>
-            {withLineBreaks(site.missionDescription)}
+            {withLineBreaks(description)}
           </p>
 
         </article>
