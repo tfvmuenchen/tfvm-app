@@ -71,6 +71,14 @@ The rules live in `web/eslint.config.mjs`. `next build`, including the Docker im
 
 Formatting is done with Prettier (`web/.prettierrc.json`): single quotes, no semicolons, and double quotes in JSX attributes. ESLint leaves formatting to Prettier.
 
+Formatting-only commits are listed in `.git-blame-ignore-revs`, so `git blame` shows the last real change instead. Git only reads that file when told to, so run this once in every clone:
+
+```bash
+git config blame.ignoreRevsFile .git-blame-ignore-revs
+```
+
+GitHub and GitLens use the file without this setting.
+
 ## Production-like run
 
 Stop `pnpm dev` first. Both servers use port 3000.
