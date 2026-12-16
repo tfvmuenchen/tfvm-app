@@ -1,20 +1,26 @@
-import { Paginated, PostListItem } from "@/types/post";
-import { use } from "react";
-import Link from "next/link";
-import { Card } from "@/components/layout/card/Card";
-import { ListPagination } from "@/components/pagination/ListPagination";
-import { ArrowRight } from "lucide-react";
-import { NewsHeader } from "./NewsHeader";
+import { Paginated, PostListItem } from '@/types/post'
+import { use } from 'react'
+import Link from 'next/link'
+import { Card } from '@/components/layout/card/Card'
+import { ListPagination } from '@/components/pagination/ListPagination'
+import { ArrowRight } from 'lucide-react'
+import { NewsHeader } from './NewsHeader'
 
 type ListNewsProps = Readonly<{
-  result: (page?: number, perPage?: number) => Promise<Paginated<PostListItem>>;
-  page: number;
-  perPage?: number;
-  showPagination?: boolean;
-  tag?: keyof React.JSX.IntrinsicElements;
+  result: (page?: number, perPage?: number) => Promise<Paginated<PostListItem>>
+  page: number
+  perPage?: number
+  showPagination?: boolean
+  tag?: keyof React.JSX.IntrinsicElements
 }>
 
-export function ListNews({ result, page, perPage = 10, showPagination = true, tag: Tag = 'h2' }: ListNewsProps) {
+export function ListNews({
+  result,
+  page,
+  perPage = 10,
+  showPagination = true,
+  tag: Tag = 'h2',
+}: ListNewsProps) {
   const news = use(result(page, perPage))
   return (
     <section className="@container my-5">
@@ -33,7 +39,9 @@ export function ListNews({ result, page, perPage = 10, showPagination = true, ta
               <Card as="article" className="@container my-0 h-full flex flex-col justify-between">
                 <NewsHeader post={post} tag={Tag} linked />
                 <footer>
-                  <Link className="flex justify-end w-full mt-3" href={`/news/${post.slug}`}><ArrowRight className="stroke-background" /></Link>
+                  <Link className="flex justify-end w-full mt-3" href={`/news/${post.slug}`}>
+                    <ArrowRight className="stroke-background" />
+                  </Link>
                 </footer>
               </Card>
             </li>

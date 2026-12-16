@@ -99,9 +99,7 @@ export function paginateInstagramMedia(
   path = '/medien/instagram',
 ): Paginated<InstagramMedia> {
   const currentPage = Math.max(1, Number(pageParam) || 1)
-  const sorted = [...media].sort(
-    (a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp),
-  )
+  const sorted = [...media].sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp))
   const total = sorted.length
   const lastPage = Math.max(1, Math.ceil(total / listPerPage))
   const start = (currentPage - 1) * listPerPage

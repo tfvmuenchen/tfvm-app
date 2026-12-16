@@ -11,10 +11,17 @@ type CmsImageProps = Readonly<
   }
 >
 
-export function CmsImage({ src, alt, width, height, maxWidth = 600, maxHeight = 420, style, ...rest }: CmsImageProps) {
-  const scale = width > height
-    ? Math.min(1, maxWidth / width)
-    : Math.min(1, maxHeight / height)
+export function CmsImage({
+  src,
+  alt,
+  width,
+  height,
+  maxWidth = 600,
+  maxHeight = 420,
+  style,
+  ...rest
+}: CmsImageProps) {
+  const scale = width > height ? Math.min(1, maxWidth / width) : Math.min(1, maxHeight / height)
   const fitted = {
     width: Math.max(1, Math.round(width * scale)),
     height: Math.max(1, Math.round(height * scale)),

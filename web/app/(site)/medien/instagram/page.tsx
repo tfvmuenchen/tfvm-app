@@ -39,10 +39,7 @@ export default async function InstagramPage({ searchParams }: InstagramPageProps
     <section data-layout="instagram">
       <BasicLayout card={false}>
         <div className="mb-5 flex justify-end px-4 text-base md:px-0">
-          <Link
-            className="flex items-center gap-1 text-brand"
-            href="/s/instagram"
-          >
+          <Link className="flex items-center gap-1 text-brand" href="/s/instagram">
             TFVM auf Instagram
             <ArrowUpRight className="stroke-brand" aria-hidden />
           </Link>

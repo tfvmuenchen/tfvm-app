@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { ColsLayout, } from '@/components/layout/ColsLayout'
+import { ColsLayout } from '@/components/layout/ColsLayout'
 import { fetchPage, isNotFound } from '@/lib/cms'
 import { toCmsPath, toPublicPath } from '@/lib/paths'
 
@@ -64,4 +64,3 @@ export default async function CmsPageRoute({ params }: CmsPageProps) {
     </ColsLayout>
   )
 }
-

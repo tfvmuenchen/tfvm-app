@@ -1,13 +1,13 @@
-import { cn } from "cn";
-import Link from "next/link";
-import type { IconType } from "react-icons";
-import { FaFacebook, FaYoutube, FaInstagram, FaWhatsapp } from "react-icons/fa";
-import { BasicLayout } from "../ColsLayout";
+import { cn } from 'cn'
+import Link from 'next/link'
+import type { IconType } from 'react-icons'
+import { FaFacebook, FaYoutube, FaInstagram, FaWhatsapp } from 'react-icons/fa'
+import { BasicLayout } from '../ColsLayout'
 
 type Social = {
-  target?: '_external';
-  generic: string;
-  label: string;
+  target?: '_external'
+  generic: string
+  label: string
   icon: IconType
 }
 
@@ -24,7 +24,7 @@ type LegalLink = {
 type Legal = Copyright | LegalLink
 
 function isLegalLink(item: Legal): item is LegalLink {
-  return "href" in item
+  return 'href' in item
 }
 
 const social: Social[] = [
@@ -33,7 +33,6 @@ const social: Social[] = [
     generic: 'facebook',
     label: 'Facebook',
     icon: FaFacebook,
-
   },
   {
     generic: 'youtube',
@@ -63,26 +62,23 @@ const legal: Legal[] = [
 function SocialFooter() {
   return (
     <ul className="flex flex-wrap gap-2 mb-12 mt-8">
-      {social.map(
-        ({ icon: Icon, generic, label, target }) => (
-          <li key={generic}>
-            <span className="whitespace-nowrap">
-              <Link
-                href={`/s/${generic}`} target={target ?? '_self'}
-                title={`${target && "Externer Link zu"} ${label}`}
-                className={
-                  `block px-5.5 my-5 fa-${generic}`
-                }
-              >
-                <span className="text-4xl" aria-hidden="true">
-                  <Icon />
-                </span>
-                <span className="sr-only">{label}</span>
-              </Link>
-            </span>
-          </li>
-        )
-      )}
+      {social.map(({ icon: Icon, generic, label, target }) => (
+        <li key={generic}>
+          <span className="whitespace-nowrap">
+            <Link
+              href={`/s/${generic}`}
+              target={target ?? '_self'}
+              title={`${target && 'Externer Link zu'} ${label}`}
+              className={`block px-5.5 my-5 fa-${generic}`}
+            >
+              <span className="text-4xl" aria-hidden="true">
+                <Icon />
+              </span>
+              <span className="sr-only">{label}</span>
+            </Link>
+          </span>
+        </li>
+      ))}
     </ul>
   )
 }
@@ -94,32 +90,19 @@ function LegalFooter() {
   return (
     <>
       <p>{`© ${new Date().getFullYear()} ${copyright?.label}`}</p>
-      <ul className={cn(
-        "flex",
-        "flex-wrap",
-        "lg:gap-4",
-        "p-0",
-        "lg:p-2",
-        "mx-auto"
-      )}>
-
-        {
-          links.map((item) => (
-            <li key={item.label}
-              className={cn(
-                "not-first:lg:before:content-['|']",
-                "lg:before:pr-4",
-              )}
-            >
-              <span className={cn(
-                "lg:whitespace-nowrap",
-                "border-l",
-              )}>
-                <Link href={item.href} title={item.label}>{item.label}</Link>
-              </span>
-            </li>
-          ))
-        }
+      <ul className={cn('flex', 'flex-wrap', 'lg:gap-4', 'p-0', 'lg:p-2', 'mx-auto')}>
+        {links.map((item) => (
+          <li
+            key={item.label}
+            className={cn("not-first:lg:before:content-['|']", 'lg:before:pr-4')}
+          >
+            <span className={cn('lg:whitespace-nowrap', 'border-l')}>
+              <Link href={item.href} title={item.label}>
+                {item.label}
+              </Link>
+            </span>
+          </li>
+        ))}
       </ul>
     </>
   )
@@ -134,4 +117,4 @@ export function Footer() {
       </BasicLayout>
     </footer>
   )
-};
+}

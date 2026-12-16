@@ -11,7 +11,9 @@
     "endProd": "docker compose down",
     "typeCheck": "exec tsc --noEmit",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
@@ -40,6 +42,8 @@
     "@types/react-dom": "^19.1.9",
     "eslint": "^9",
     "eslint-config-next": "15.5.25",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3",
     "typescript": "^5.9.2"
   }
 }

@@ -1,14 +1,11 @@
 import { MediaPreviewCard } from '@/components/layout/card/MediaPreviewCard'
-import {
-  fetchInstagramMedia,
-  instagramDisplayUrl,
-} from '@/lib/instagram'
+import { fetchInstagramMedia, instagramDisplayUrl } from '@/lib/instagram'
 
 const previewLimit = 4
 
 export async function InstagramFeed() {
-  const posts = (await fetchInstagramMedia({ limit: previewLimit })).filter(
-    (media) => Boolean(instagramDisplayUrl(media)),
+  const posts = (await fetchInstagramMedia({ limit: previewLimit })).filter((media) =>
+    Boolean(instagramDisplayUrl(media)),
   )
 
   if (posts.length === 0) {
@@ -17,8 +14,7 @@ export async function InstagramFeed() {
 
   return (
     <div className="@container">
-      <ul className="grid min-w-0 grid-cols-1 gap-5 @[40rem]:grid-cols-2"
-      >
+      <ul className="grid min-w-0 grid-cols-1 gap-5 @[40rem]:grid-cols-2">
         {posts.map((media) => {
           const imageUrl = instagramDisplayUrl(media)
           if (!imageUrl) {

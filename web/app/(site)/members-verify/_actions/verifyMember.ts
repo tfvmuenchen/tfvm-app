@@ -8,11 +8,18 @@ export type VerifyState =
 
 const NOT_FOUND = 'Kein Mitspieler mit diesem Verfikations-Code gefunden'
 
-export async function verifyMemberAction(_prev: VerifyState, formData: FormData): Promise<VerifyState> {
+export async function verifyMemberAction(
+  _prev: VerifyState,
+  formData: FormData,
+): Promise<VerifyState> {
   const number = String(formData.get('verification_number') ?? '').trim()
 
   if (!/^T\d{5}$/.test(number)) {
-    return { status: 'error', message: 'Bitte eine Verifizierungsnummer im Format T12345 eingeben', number }
+    return {
+      status: 'error',
+      message: 'Bitte eine Verifizierungsnummer im Format T12345 eingeben',
+      number,
+    }
   }
 
   try {
@@ -22,7 +29,11 @@ export async function verifyMemberAction(_prev: VerifyState, formData: FormData)
       return { status: 'not-found', message: NOT_FOUND, number }
     }
 
-    return { status: 'found', message: `Aktiver Mitspieler: ${data.member}, ${data.verification}`, number }
+    return {
+      status: 'found',
+      message: `Aktiver Mitspieler: ${data.member}, ${data.verification}`,
+      number,
+    }
   } catch {
     return { status: 'error', message: 'Ein Fehler ist aufgetreten', number }
   }

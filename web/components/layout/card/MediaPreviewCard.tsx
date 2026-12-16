@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from 'next/link'
 
 type MediaPreviewCardProps = Readonly<{
   href: string

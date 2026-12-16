@@ -1,14 +1,13 @@
-import { Metadata } from "next"
-import { requestOrigin } from "./requestOrigin"
-import { headers } from "next/headers"
-import { fetchPost, isNotFound } from "@/lib/cms"
-import { articleMetadata } from "./articleMetadata"
-import { notFound } from "next/navigation"
+import { Metadata } from 'next'
+import { requestOrigin } from './requestOrigin'
+import { headers } from 'next/headers'
+import { fetchPost, isNotFound } from '@/lib/cms'
+import { articleMetadata } from './articleMetadata'
+import { notFound } from 'next/navigation'
 
 export type NewsDetailPageProps = Readonly<{
   params: Promise<{ slug: string }>
 }>
-
 
 export async function generateMetadata({ params }: NewsDetailPageProps): Promise<Metadata> {
   const { slug } = await params

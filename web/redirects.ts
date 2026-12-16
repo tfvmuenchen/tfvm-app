@@ -52,4 +52,4 @@ export const redirects = [
     destination: 'https://www.instagram.com/tfv_muenchen/',
     statusCode: 303,
   },
-];
+]

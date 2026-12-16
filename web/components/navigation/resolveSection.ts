@@ -2,8 +2,6 @@ import { isNavGroup, type NavItem } from './navigation'
 
 export type ResolvedSection = { title: string; heading: string; href: string }
 
-
-
 /** An explicit title wins; otherwise the link label, or the group's label for a child. */
 function displayTitle(title: string | undefined, label: string): string {
   return title ?? label

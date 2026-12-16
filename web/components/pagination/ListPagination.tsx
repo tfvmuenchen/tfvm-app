@@ -21,12 +21,7 @@ function pageHref(basePath: string, page: number) {
   return page <= 1 ? basePath : `${basePath}?page=${page}`
 }
 
-export function ListPagination({
-  page,
-  lastPage,
-  basePath,
-  placement,
-}: ListPaginationProps) {
+export function ListPagination({ page, lastPage, basePath, placement }: ListPaginationProps) {
   const showStart = placement === 'start' && page > 1
   const showEnd = placement === 'end' && page < lastPage
   if (!showStart && !showEnd) {

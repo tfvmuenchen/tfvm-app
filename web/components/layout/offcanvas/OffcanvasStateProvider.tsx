@@ -1,11 +1,11 @@
 'use client'
 
-import React, { useCallback, useMemo, useState } from "react"
+import React, { useCallback, useMemo, useState } from 'react'
 
 export type OffcanvasStateProps = {
-  open: boolean,
-  handleToggle: () => void,
-  close: () => void,
+  open: boolean
+  handleToggle: () => void
+  close: () => void
 }
 
 type OffcanvasStateProviderProps = Readonly<{
@@ -19,13 +19,6 @@ export function OffcanvasStateProvider({ children }: OffcanvasStateProviderProps
   const handleToggle = useCallback(() => setOpen((current) => !current), [])
   const close = useCallback(() => setOpen(false), [])
 
-  const value = useMemo(
-    () => ({ open, handleToggle, close }),
-    [open, handleToggle, close],
-  )
-  return (
-    <OffcanvasState.Provider value={value}>
-      {children}
-    </OffcanvasState.Provider>
-  )
+  const value = useMemo(() => ({ open, handleToggle, close }), [open, handleToggle, close])
+  return <OffcanvasState.Provider value={value}>{children}</OffcanvasState.Provider>
 }

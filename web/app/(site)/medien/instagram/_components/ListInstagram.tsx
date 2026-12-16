@@ -1,8 +1,5 @@
 import { ListPagination } from '@/components/pagination/ListPagination'
-import {
-  fetchInstagramMedia,
-  paginateInstagramMedia,
-} from '@/lib/instagram'
+import { fetchInstagramMedia, paginateInstagramMedia } from '@/lib/instagram'
 import { InstagramPostCard } from './InstagramPostCard'
 
 const basePath = '/medien/instagram'
@@ -25,8 +22,7 @@ export async function ListInstagram({ page }: ListInstagramProps) {
 
   return (
     <section data-layout="instagram feed" className="@container my-5">
-      <ul className="grid min-w-0 grid-cols-1 gap-5 @[40rem]:grid-cols-2 @[72rem]:grid-cols-3"
-      >
+      <ul className="grid min-w-0 grid-cols-1 gap-5 @[40rem]:grid-cols-2 @[72rem]:grid-cols-3">
         <ListPagination
           page={page}
           lastPage={result.meta.last_page}

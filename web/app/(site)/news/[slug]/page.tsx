@@ -17,18 +17,19 @@ export const dynamic = 'force-dynamic'
 function BackToNews() {
   return (
     <nav>
-      <Link href="/news" className='text-brand flex gap my-6'><ArrowLeft className="stroke-brand" /> Zurück zu den News</Link>
+      <Link href="/news" className="text-brand flex gap my-6">
+        <ArrowLeft className="stroke-brand" /> Zurück zu den News
+      </Link>
     </nav>
   )
 }
-
 
 export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
   const { slug } = await params
 
   let post
   try {
-    ; ({ data: post } = await fetchPost(slug))
+    ;({ data: post } = await fetchPost(slug))
   } catch (error) {
     if (isNotFound(error)) {
       notFound()
@@ -47,19 +48,15 @@ export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
   return (
     <>
       <ColsLayout card={false}>
-        <Card
-          as='article'
-        >
+        <Card as="article">
           <NewsHeader post={post} />
           {images.length > 0 && (
-            <section
-              className='mx-18'
-            >
+            <section className="mx-18">
               {images.map((image, index) => {
                 const alt = image.description || post.title
                 // TODO: add figure
-                return image.width && image.height
-                  ? <CmsImage
+                return image.width && image.height ? (
+                  <CmsImage
                     key={image.url}
                     src={image.url}
                     alt={alt}
@@ -67,8 +64,10 @@ export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
                     height={image.height}
                     priority={index === 0}
                   />
+                ) : (
                   // eslint-disable-next-line @next/next/no-img-element
-                  : <img key={image.url} src={image.url} alt={alt} />
+                  <img key={image.url} src={image.url} alt={alt} />
+                )
               })}
             </section>
           )}
@@ -84,6 +83,5 @@ export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
         <BackToNews />
       </BasicLayout>
     </>
-
   )
 }

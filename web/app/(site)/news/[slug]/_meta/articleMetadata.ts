@@ -1,6 +1,5 @@
-import { PostDetail } from "@/types/post"
-import { Metadata } from "next"
-
+import { PostDetail } from '@/types/post'
+import { Metadata } from 'next'
 
 const siteName = 'Tischfussballvereinigung München'
 
@@ -24,9 +23,7 @@ export function articleMetadata(post: PostDetail, metadataBase: URL | undefined)
       publishedTime: post.published_at ?? undefined,
       modifiedTime: post.updated_at ?? undefined,
       authors: post.author?.name ? [post.author.name] : undefined,
-      images: image
-        ? [{ url: image.url, alt: image.description || post.title }]
-        : undefined,
+      images: image ? [{ url: image.url, alt: image.description || post.title }] : undefined,
     },
     twitter: {
       card: image ? 'summary_large_image' : 'summary',

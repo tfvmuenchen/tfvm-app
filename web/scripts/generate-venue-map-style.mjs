@@ -13,70 +13,62 @@
 // When intentionally updating Liberty, verify that its sprite, glyph, and
 // source URLs are still absolute. This script copies those URLs unchanged.
 
-import { writeFile } from "node:fs/promises"
-import { dirname, join } from "node:path"
-import { fileURLToPath } from "node:url"
+import { writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const libertyStyleUrl = "https://tiles.openfreemap.org/styles/liberty"
-const outputPath = join(
-  dirname(fileURLToPath(import.meta.url)),
-  "../public/maps/venue.json",
-)
+const libertyStyleUrl = 'https://tiles.openfreemap.org/styles/liberty'
+const outputPath = join(dirname(fileURLToPath(import.meta.url)), '../public/maps/venue.json')
 
-const land = "#414245"
-const ink = "#0a0a0a"
-const surface = "#f0f0ed"
-const brand = "#f2ef42"
-const park = "#5c5a32"
+const land = '#414245'
+const ink = '#0a0a0a'
+const surface = '#f0f0ed'
+const brand = '#f2ef42'
+const park = '#5c5a32'
 
 const majorRoadId = /motorway|trunk|primary|secondary|tertiary|link/
 
 const colorPaintKeys = [
-  "background-color",
-  "fill-color",
-  "fill-outline-color",
-  "fill-extrusion-color",
-  "line-color",
+  'background-color',
+  'fill-color',
+  'fill-outline-color',
+  'fill-extrusion-color',
+  'line-color',
 ]
 
 function geometryColor(id) {
-  if (id === "background") {
+  if (id === 'background') {
     return land
   }
-  if (id === "water" || id.startsWith("waterway_")) {
+  if (id === 'water' || id.startsWith('waterway_')) {
     return ink
   }
   if (
-    id === "park" ||
-    id === "park_outline" ||
-    id === "landcover_wood" ||
-    id === "landcover_grass"
+    id === 'park' ||
+    id === 'park_outline' ||
+    id === 'landcover_wood' ||
+    id === 'landcover_grass'
   ) {
     return park
   }
-  if (
-    id.startsWith("landuse_") ||
-    id.startsWith("landcover_") ||
-    id.startsWith("aeroway_")
-  ) {
+  if (id.startsWith('landuse_') || id.startsWith('landcover_') || id.startsWith('aeroway_')) {
     return land
   }
-  if (id === "building" || id === "building-3d") {
+  if (id === 'building' || id === 'building-3d') {
     return ink
   }
-  if (id.includes("casing")) {
+  if (id.includes('casing')) {
     return ink
   }
 
-  const road =
-    id.startsWith("road_") || id.startsWith("tunnel_") || id.startsWith("bridge_")
+  const road = id.startsWith('road_') || id.startsWith('tunnel_') || id.startsWith('bridge_')
   if (road && majorRoadId.test(id)) {
     return brand
   }
   if (road) {
     return surface
   }
-  if (id.startsWith("boundary_") || id.includes("rail")) {
+  if (id.startsWith('boundary_') || id.includes('rail')) {
     return surface
   }
   return undefined
@@ -89,18 +81,18 @@ function recolorLayer(layer) {
 
   // Labels stay on the text rule even when the id also matches a fill, such as
   // waterway_line_label. Ink text on the ink water would disappear.
-  if (layer.type === "symbol") {
-    if (paint["text-color"] == null) {
+  if (layer.type === 'symbol') {
+    if (paint['text-color'] == null) {
       return layer
     }
-    const width = paint["text-halo-width"]
+    const width = paint['text-halo-width']
     return {
       ...layer,
       paint: {
         ...paint,
-        "text-color": surface,
-        "text-halo-color": ink,
-        "text-halo-width": typeof width === "number" && width >= 1.25 ? width : 1.25,
+        'text-color': surface,
+        'text-halo-color': ink,
+        'text-halo-width': typeof width === 'number' && width >= 1.25 ? width : 1.25,
       },
     }
   }
@@ -116,9 +108,9 @@ function recolorLayer(layer) {
     }
   }
 
-  if (typeof paint["fill-pattern"] === "string") {
-    delete paint["fill-pattern"]
-    paint["fill-color"] = color
+  if (typeof paint['fill-pattern'] === 'string') {
+    delete paint['fill-pattern']
+    paint['fill-color'] = color
   }
 
   return { ...layer, paint }
@@ -133,4 +125,4 @@ const style = await response.json()
 style.layers = style.layers.map(recolorLayer)
 
 await writeFile(outputPath, `${JSON.stringify(style, null, 2)}\n`)
-console.log("Wrote public/maps/venue.json")
+console.log('Wrote public/maps/venue.json')

@@ -1,12 +1,12 @@
-import Link from "next/link";
-import type { ReactNode } from "react";
-import { Card } from "../layout/card/Card";
-import { ArrowUpRight } from "lucide-react";
-import { WhatsAppQr } from "./WhatsAppQr";
-import { loadSiteCopy } from "@/lib/siteCopy";
+import Link from 'next/link'
+import type { ReactNode } from 'react'
+import { Card } from '../layout/card/Card'
+import { ArrowUpRight } from 'lucide-react'
+import { WhatsAppQr } from './WhatsAppQr'
+import { loadSiteCopy } from '@/lib/siteCopy'
 
 function isExternalUrl(url: string) {
-  return url.startsWith("http://") || url.startsWith("https://");
+  return url.startsWith('http://') || url.startsWith('https://')
 }
 
 function InfoAnchor({
@@ -14,32 +14,27 @@ function InfoAnchor({
   className,
   children,
 }: Readonly<{
-  href: string;
-  className: string;
-  children: ReactNode;
+  href: string
+  className: string
+  children: ReactNode
 }>) {
   if (isExternalUrl(href)) {
     return (
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={className}
-      >
+      <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
         {children}
       </a>
-    );
+    )
   }
 
   return (
     <Link href={href} className={className}>
       {children}
     </Link>
-  );
+  )
 }
 
 export async function InfoBlock() {
-  const site = await loadSiteCopy();
+  const site = await loadSiteCopy()
 
   return (
     <Card className="bg-card">
@@ -72,5 +67,5 @@ export async function InfoBlock() {
         ))}
       </ul>
     </Card>
-  );
+  )
 }

@@ -1,10 +1,8 @@
-
 import { fetchPosts } from '@/lib/cms'
 import { AsyncBoundary } from '@/components/errorBoundary/AsyncBoundary'
 import { ListNews } from './_components/ListNews'
 import { BasicLayout } from '@/components/layout/ColsLayout'
 import { NewsError } from './_components/NewsError'
-
 
 type NewsPageProps = Readonly<{
   searchParams: Promise<{ page?: string }>
@@ -24,10 +22,6 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
           <InfoBlock />
         </aside> */}
       </BasicLayout>
-
     </section>
-
   )
 }
-
-

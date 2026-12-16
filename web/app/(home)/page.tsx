@@ -26,10 +26,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <div
-        data-layout="home:mission"
-        className="w-full bg-card pt-5 pb-3 mb-16"
-      >
+      <div data-layout="home:mission" className="w-full bg-card pt-5 pb-3 mb-16">
         <ColsLayout card={false} className="mb-0 px-4">
           <Mission
             title={site.missionTitle}
@@ -40,10 +37,7 @@ export default async function HomePage() {
       </div>
       <ColsLayout card={false} className="px-0 sm:px-4 md:px-16">
         <section>
-          <div
-            data-layout="home:instagram"
-            className={headerRowCss}
-          >
+          <div data-layout="home:instagram" className={headerRowCss}>
             <SectionTitle className={cn('mb-0', titleCss)}>
               <span className="inline-flex items-center gap-3">
                 {site.instagramTitle}
@@ -54,10 +48,7 @@ export default async function HomePage() {
               </span>
             </SectionTitle>
             <div className={moreLinkWrapCss}>
-              <Link
-                className={moreLinkCss}
-                href="/medien/instagram"
-              >
+              <Link className={moreLinkCss} href="/medien/instagram">
                 Weitere Beiträge <ArrowUpRight className="stroke-brand" />
               </Link>
             </div>
@@ -67,18 +58,10 @@ export default async function HomePage() {
             <InstagramFeed />
           </AsyncBoundary>
 
-          <div
-            data-layout="home:news"
-            className={cn('mt-8', headerRowCss)}
-          >
-            <SectionTitle className={cn('mb-0', titleCss)}>
-              {site.newsTitle}
-            </SectionTitle>
+          <div data-layout="home:news" className={cn('mt-8', headerRowCss)}>
+            <SectionTitle className={cn('mb-0', titleCss)}>{site.newsTitle}</SectionTitle>
             <div className={moreLinkWrapCss}>
-              <Link
-                className={moreLinkCss}
-                href="/news"
-              >
+              <Link className={moreLinkCss} href="/news">
                 Weitere Beiträge unter News <ArrowUpRight className="stroke-brand" />
               </Link>
             </div>
@@ -89,9 +72,7 @@ export default async function HomePage() {
           </AsyncBoundary>
         </section>
         <aside>
-          <SectionTitle className={titleCss}>
-            {site.communityTitle}
-          </SectionTitle>
+          <SectionTitle className={titleCss}>{site.communityTitle}</SectionTitle>
           <InfoBlock />
           <SectionTitle className={cn('mt-8', titleCss)}>{site.venueTitle}</SectionTitle>
           <VenueBlock />

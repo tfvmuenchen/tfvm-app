@@ -1,6 +1,6 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 
 @custom-variant dark (&:is(.dark *));
 @source "../";
@@ -102,7 +102,7 @@
   }
 
   main h1 {
-    @apply font-brand
+    @apply font-brand;
   }
 
   main h1,

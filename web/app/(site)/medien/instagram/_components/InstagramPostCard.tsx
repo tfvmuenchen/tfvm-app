@@ -1,10 +1,7 @@
 import { ArrowUpRight } from 'lucide-react'
 import { Card } from '@/components/layout/card/Card'
 import { formatDate } from '@/lib/formatDate'
-import {
-  type InstagramMedia,
-  instagramDisplayUrl,
-} from '@/lib/instagram'
+import { type InstagramMedia, instagramDisplayUrl } from '@/lib/instagram'
 
 type InstagramPostCardProps = Readonly<{
   media: InstagramMedia
@@ -16,10 +13,7 @@ export function InstagramPostCard({ media }: InstagramPostCardProps) {
   const alt = caption || 'Instagram Beitrag'
 
   return (
-    <Card
-      as="article"
-      className="my-0 flex h-full flex-col justify-between @container"
-    >
+    <Card as="article" className="my-0 flex h-full flex-col justify-between @container">
       <section>
         <div id={media.id} className="mb-4 aspect-[4/5] overflow-hidden bg-muted">
           {imageUrl ? (
@@ -50,9 +44,7 @@ export function InstagramPostCard({ media }: InstagramPostCardProps) {
           <time dateTime={media.timestamp}>{formatDate(media.timestamp)}</time>
         </div>
 
-        {caption ? (
-          <p className="line-clamp-4 whitespace-pre-line text-xl">{caption}</p>
-        ) : null}
+        {caption ? <p className="line-clamp-4 whitespace-pre-line text-xl">{caption}</p> : null}
       </section>
 
       <footer>

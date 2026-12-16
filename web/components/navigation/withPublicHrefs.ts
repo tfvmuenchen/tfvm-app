@@ -1,5 +1,5 @@
-import { toPublicPath } from "@/lib/paths"
-import { isNavGroup, NavItem } from "./navigation"
+import { toPublicPath } from '@/lib/paths'
+import { isNavGroup, NavItem } from './navigation'
 
 /** Rewrite CMS hrefs on nav links to public paths. Groups keep `href: null`; only their children are rewritten. */
 export function withPublicHrefs(items: NavItem[]): NavItem[] {

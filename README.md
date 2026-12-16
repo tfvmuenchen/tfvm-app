@@ -63,9 +63,13 @@ Check the frontend before committing:
 pnpm --dir web lint        # ESLint (next/core-web-vitals + next/typescript)
 pnpm --dir web lint:fix    # apply autofixes
 pnpm --dir web typeCheck   # tsc --noEmit
+pnpm --dir web format      # Prettier, rewrites files
+pnpm --dir web format:check
 ```
 
 The rules live in `web/eslint.config.mjs`. `next build`, including the Docker image build, also runs ESLint and fails on lint errors.
+
+Formatting is done with Prettier (`web/.prettierrc.json`): single quotes, no semicolons, and double quotes in JSX attributes. ESLint leaves formatting to Prettier.
 
 ## Production-like run
 

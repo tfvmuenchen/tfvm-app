@@ -1,6 +1,6 @@
-import { cn } from "cn";
+import { cn } from 'cn'
 
-type MainProps = Readonly<{ children: React.ReactNode }>;
+type MainProps = Readonly<{ children: React.ReactNode }>
 
 export default function MainContent({ children }: MainProps) {
   return (
@@ -14,8 +14,9 @@ export default function MainContent({ children }: MainProps) {
         'border-background-ink',
         'mb-2',
         'relative',
-      )}>
+      )}
+    >
       {children}
     </main>
   )
-};
+}

@@ -1,25 +1,26 @@
-import { dirname } from "path";
-import { fileURLToPath } from "url";
-import { FlatCompat } from "@eslint/eslintrc";
+import { dirname } from 'path'
+import { fileURLToPath } from 'url'
+import { FlatCompat } from '@eslint/eslintrc'
+import eslintConfigPrettier from 'eslint-config-prettier/flat'
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = dirname(__filename)
 
 const compat = new FlatCompat({
   baseDirectory: __dirname,
-});
+})
 
 const eslintConfig = [
   {
-    ignores: [".next/**", "node_modules/**", ".pnpm-store/**", "next-env.d.ts"],
+    ignores: ['.next/**', 'node_modules/**', '.pnpm-store/**', 'next-env.d.ts'],
   },
-  ...compat.extends("next/core-web-vitals", "next/typescript"),
+  ...compat.extends('next/core-web-vitals', 'next/typescript'),
+  eslintConfigPrettier,
   {
     rules: {
-      curly: ["error", "all"],
-      "brace-style": ["error", "1tbs", { allowSingleLine: false }],
+      curly: ['error', 'all'],
     },
   },
-];
+]
 
-export default eslintConfig;
+export default eslintConfig

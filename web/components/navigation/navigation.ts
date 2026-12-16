@@ -21,5 +21,5 @@ export function isNavGroup(item: NavItem): item is NavGroup {
 
 /** Kickerstudio is the external URL. Login leaves the app at `/adm`. Both open in a new browsing context. */
 export function opensInNewWindow(item: NavLink): boolean {
-  return item.external === true || item.href === "/adm"
+  return item.external === true || item.href === '/adm'
 }

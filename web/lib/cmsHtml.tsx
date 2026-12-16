@@ -1,4 +1,10 @@
-import parse, { attributesToProps, domToReact, Element, type DOMNode, type HTMLReactParserOptions } from 'html-react-parser'
+import parse, {
+  attributesToProps,
+  domToReact,
+  Element,
+  type DOMNode,
+  type HTMLReactParserOptions,
+} from 'html-react-parser'
 import { CmsImage } from '@/components/image/CmsImage'
 import { PreviewLink } from '@/components/preview/PreviewLink'
 import { rewriteCmsHrefs } from '@/lib/paths'

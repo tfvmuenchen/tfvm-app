@@ -1,13 +1,13 @@
 'use client'
-import React, { Component, ReactNode } from "react";
+import React, { Component, ReactNode } from 'react'
 
 type ErrorBoundaryProps = {
-  children: ReactNode;
+  children: ReactNode
   fallback?: (errorMessage: string) => ReactNode
-};
+}
 type ErrorBoundaryState = {
-  error: string | null;
-};
+  error: string | null
+}
 
 export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   state = { error: null }
@@ -33,4 +33,3 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
     return this.props.children
   }
 }
-

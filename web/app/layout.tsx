@@ -2,20 +2,19 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import './globals.css'
 import { cn } from 'cn'
-import { Barlow_Condensed, Roboto } from "next/font/google";
+import { Barlow_Condensed, Roboto } from 'next/font/google'
 import { OffcanvasStateProvider } from '@/components/layout/offcanvas/OffcanvasStateProvider'
 import { OffcanvasFrame } from '@/components/layout/offcanvas/OffcanvasFrame'
 import { OffcanvasMain } from '@/components/layout/offcanvas/OffcanvasMain'
-import { SiteNav } from '@/components/navigation/SiteNav';
-import { NavigationOffcanvas } from '@/components/navigation/NavigationOffcanvas';
+import { SiteNav } from '@/components/navigation/SiteNav'
+import { NavigationOffcanvas } from '@/components/navigation/NavigationOffcanvas'
 
 const barlowCondensed = Barlow_Condensed({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-barlow-condensed',
-});
-const roboto = Roboto({ subsets: ['latin'], variable: '--font-roboto' });
-
+})
+const roboto = Roboto({ subsets: ['latin'], variable: '--font-roboto' })
 
 export const metadata: Metadata = {
   title: {
@@ -33,7 +32,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="de" className={cn("dark", "min-h-dvh", "font-sans", barlowCondensed.variable, roboto.variable)}>
+    <html
+      lang="de"
+      className={cn('dark', 'min-h-dvh', 'font-sans', barlowCondensed.variable, roboto.variable)}
+    >
       <body className="min-h-dvh bg-background text-foreground">
         <OffcanvasStateProvider>
           <OffcanvasFrame>
@@ -41,14 +43,11 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
               <NavigationOffcanvas>
                 <SiteNav mobile={true} />
               </NavigationOffcanvas>
-              <OffcanvasMain>
-                {children}
-              </OffcanvasMain>
+              <OffcanvasMain>{children}</OffcanvasMain>
             </>
-
           </OffcanvasFrame>
         </OffcanvasStateProvider>
-        {process.env.NODE_ENV === "development" && (
+        {process.env.NODE_ENV === 'development' && (
           <div className="fixed bottom-2 right-2 z-9999 rounded border-brand bg-black px-2 py-1 text-md text-white">
             <span className="sm:hidden">base</span>
             <span className="hidden sm:inline md:hidden">sm</span>
@@ -58,7 +57,6 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
             <span className="hidden 2xl:inline">2xl</span>
           </div>
         )}
-
       </body>
     </html>
   )

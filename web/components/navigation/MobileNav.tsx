@@ -1,38 +1,29 @@
 'use client'
 
-import { OffcanvasState, OffcanvasStateProps } from "@/components/layout/offcanvas/OffcanvasStateProvider"
-import { NavGroup, NavItem, isNavGroup } from "@/components/navigation/navigation"
-import { NavigationLink } from "@/components/navigation/NavigationLink"
-import { mobileGroupLabelCss, mobileLinkCss } from "@/components/navigation/navStyles"
-import { cn } from "cn"
-import { usePathname } from "next/navigation"
-import { useContext } from "react"
+import {
+  OffcanvasState,
+  OffcanvasStateProps,
+} from '@/components/layout/offcanvas/OffcanvasStateProvider'
+import { NavGroup, NavItem, isNavGroup } from '@/components/navigation/navigation'
+import { NavigationLink } from '@/components/navigation/NavigationLink'
+import { mobileGroupLabelCss, mobileLinkCss } from '@/components/navigation/navStyles'
+import { cn } from 'cn'
+import { usePathname } from 'next/navigation'
+import { useContext } from 'react'
 
-const wrapperCss = cn(
-  "flex",
-  "items-stretch",
-  "flex-wrap",
-  "py-[1px]",
-  "flex-col",
-  "gap-1",
-  "mt-2",
-)
+const wrapperCss = cn('flex', 'items-stretch', 'flex-wrap', 'py-[1px]', 'flex-col', 'gap-1', 'mt-2')
 
-const listCss = cn(
-  "flex",
-  "relative",
-  "flex-col",
-)
+const listCss = cn('flex', 'relative', 'flex-col')
 
 const groupCss = cn(
   listCss,
-  "relative",
-  "before:absolute",
-  "before:inset-y-1",
-  "before:inset-x-1",
-  "before:-left-3",
-  "before:w-1",
-  "before:bg-border",
+  'relative',
+  'before:absolute',
+  'before:inset-y-1',
+  'before:inset-x-1',
+  'before:-left-3',
+  'before:w-1',
+  'before:bg-border',
   "before:content-['']",
 )
 
@@ -63,16 +54,16 @@ export function MobileNav({ navigation }: MobileNavProps) {
               toggleOffcanvas={handleToggle}
             />
           </li>
-        )
+        ),
       )}
     </ul>
   )
 }
 
 type MobileGroupProps = Readonly<{
-  item: NavGroup;
-  pathname: string;
-  toggleOffcanvas: () => void;
+  item: NavGroup
+  pathname: string
+  toggleOffcanvas: () => void
 }>
 
 function MobileGroup({ item: { label, children }, pathname, toggleOffcanvas }: MobileGroupProps) {
@@ -80,12 +71,9 @@ function MobileGroup({ item: { label, children }, pathname, toggleOffcanvas }: M
 
   return (
     <li className={groupCss}>
-      <p className={cn(
-        mobileGroupLabelCss,
-        childActive && "text-brand",
-      )}>{label}</p>
+      <p className={cn(mobileGroupLabelCss, childActive && 'text-brand')}>{label}</p>
       <ul className="pl-4">
-        {children.map((child) =>
+        {children.map((child) => (
           <li key={`${label}:${child.label}`} className={listCss}>
             <NavigationLink
               item={child}
@@ -94,7 +82,7 @@ function MobileGroup({ item: { label, children }, pathname, toggleOffcanvas }: M
               toggleOffcanvas={toggleOffcanvas}
             />
           </li>
-        )}
+        ))}
       </ul>
     </li>
   )
