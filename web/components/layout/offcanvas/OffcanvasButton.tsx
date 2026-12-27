@@ -13,7 +13,7 @@ export function OffcanvasButton() {
   const { open, handleToggle } = useContext(OffcanvasState) as OffcanvasStateProps
 
   return (
-    <div className="sticky top-0 z-10 shrink-0 bg-background-ink py-4 nav-wide:hidden">
+    <div className="sticky top-0 z-20 shrink-0 bg-background-ink py-4 nav-wide:hidden">
       <Button
         aria-expanded={open}
         aria-controls="navigation"

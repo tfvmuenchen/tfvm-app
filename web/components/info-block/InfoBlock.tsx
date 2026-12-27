@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Card } from '../layout/card/Card'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowRight, } from 'lucide-react'
 import { WhatsAppQr } from './WhatsAppQr'
 import { loadSiteCopy } from '@/lib/siteCopy'
 
@@ -61,7 +61,7 @@ export async function InfoBlock() {
               href={url}
               className="flex gap-1.5 mb-2 pt-2 px-3 border-t-2 border-text-muted"
             >
-              {title} <ArrowUpRight className="self-center stroke-background" />
+              {title} <ArrowRight className="self-center stroke-background" />
             </InfoAnchor>
           </li>
         ))}

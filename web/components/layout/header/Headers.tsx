@@ -1,4 +1,5 @@
 import { cn } from 'cn'
+import Image from 'next/image'
 import React from 'react'
 import { BasicLayout } from '../ColsLayout'
 import { SiteNav } from '../../navigation/SiteNav'
@@ -17,17 +18,20 @@ export function Header({ children, navigation, home = false }: HeaderProps) {
       <header data-layout="header" className={cn('flex', 'flex-col', 'text-xl', 'text-white')}>
         <div
           data-layout="brand-wrapper"
-          className={cn(
-            'w-full',
-            // "bg-[linear-gradient(90deg,var(--bg-ink)_0%,rgba(255,255,255,0)_65%,rgba(255,255,255,0)_100%),url(/assets/images/tfvm-header.png)]",
-            'bg-[url(/assets/images/tfvm-header.png)]',
-            'bg-position-[center_center]',
-            'bg-cover',
-            'bg-fixed',
-            home ? 'md:h-84' : 'md:h-54',
-          )}
+          className={cn('relative', 'w-full', 'overflow-hidden', home ? 'md:h-84' : 'md:h-54')}
         >
-          <BasicLayout className={cn('h-full', 'py-3.5')}>{children}</BasicLayout>
+          <Image
+            src="/assets/images/tfvm-header.png"
+            alt=""
+            fill
+            priority
+            fetchPriority="high"
+            sizes="100vw"
+            className="object-cover object-center"
+          />
+          <BasicLayout className={cn('relative', 'z-10', 'h-full', 'px-4', 'py-3.5')}>
+            {children}
+          </BasicLayout>
         </div>
       </header>
     </>

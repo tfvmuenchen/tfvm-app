@@ -7,7 +7,7 @@ import { fetchPosts } from '@/lib/cms'
 import { loadSiteCopy } from '@/lib/siteCopy'
 import { ListNews } from '@/app/(site)/news/_components/ListNews'
 import { SectionTitle } from '@/components/ui/section-title'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowRight, } from 'lucide-react'
 import { FaInstagram } from 'react-icons/fa'
 import { cn } from 'cn'
 import { Mission } from './_components/mission'
@@ -16,7 +16,7 @@ import { InstagramFeed } from './_components/InstagramFeed'
 export const dynamic = 'force-dynamic'
 
 const headerRowCss = 'mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-2 text-base'
-const titleCss = 'px-4 text-white md:px-0'
+const titleCss = 'text-white'
 /** Align with SectionTitle text (dash w-8 + gap-4) */
 const moreLinkWrapCss = 'ps-12'
 const moreLinkCss = 'flex items-center gap-1 text-brand'
@@ -35,7 +35,7 @@ export default async function HomePage() {
           />
         </ColsLayout>
       </div>
-      <ColsLayout card={false} className="px-0 sm:px-4 md:px-16">
+      <ColsLayout card={false} className="px-4">
         <section>
           <div data-layout="home:instagram" className={headerRowCss}>
             <SectionTitle className={cn('mb-0', titleCss)}>
@@ -49,7 +49,7 @@ export default async function HomePage() {
             </SectionTitle>
             <div className={moreLinkWrapCss}>
               <Link className={moreLinkCss} href="/medien/instagram">
-                Weitere Beiträge <ArrowUpRight className="stroke-brand" />
+                Weitere Beiträge <ArrowRight className="stroke-brand" />
               </Link>
             </div>
           </div>
@@ -62,7 +62,7 @@ export default async function HomePage() {
             <SectionTitle className={cn('mb-0', titleCss)}>{site.newsTitle}</SectionTitle>
             <div className={moreLinkWrapCss}>
               <Link className={moreLinkCss} href="/news">
-                Weitere Beiträge unter News <ArrowUpRight className="stroke-brand" />
+                Weitere Beiträge unter News <ArrowRight className="stroke-brand" />
               </Link>
             </div>
           </div>
