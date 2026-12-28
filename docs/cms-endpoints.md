@@ -18,7 +18,7 @@ resolves them against its own origin instead of the internal container host.
 
 | Context | Base URL |
 |---|---|
-| Browser (via Next.js rewrite `/api/:path*`) | same origin as the frontend |
+| Browser (via `web/middleware.ts`, `/api/:path*`) | same origin as the frontend |
 | Frontend server → CMS, Docker | `http://cms` (`CMS_ORIGIN`) |
 | Frontend server → CMS, local dev | `http://localhost:8080` (default in `web/lib/cms.ts`) |
 
@@ -361,8 +361,9 @@ Every other `<img>` is rendered as it is.
 
 ## Non-API paths proxied to the CMS
 
-Not part of the JSON API, but served by October through the Next.js rewrites in
-`web/next.config.ts`. Needed so that asset URLs in API payloads resolve.
+Not part of the JSON API, but served by October through the proxy in
+`web/middleware.ts`, which reads `CMS_ORIGIN` at request time. Needed so that asset URLs in
+API payloads resolve. `/modules` is not proxied.
 
 | Path | Purpose |
 |---|---|

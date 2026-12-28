@@ -12,8 +12,6 @@ import { InfoBlock } from '@/components/info-block/InfoBlock'
 
 export { generateMetadata } from './_meta/generateMetadata'
 
-export const dynamic = 'force-dynamic'
-
 function BackToNews() {
   return (
     <nav>

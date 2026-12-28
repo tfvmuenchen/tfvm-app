@@ -30,14 +30,14 @@ Every image keeps its own proportion. The CMS sends each image's real `width` an
 
 ### Optimizer
 
-A relative `src` needs no `remotePatterns` and no absolute URL. In Next 15.5 (`next/dist/server/next-server.js`), a URL starting with `/` is fetched with an internal request through the Next router, so the `/storage` and `/public` rewrites in `web/next.config.ts` apply. `remotePatterns` is only checked for absolute URLs.
+A relative `src` needs no `remotePatterns` and no absolute URL. In Next 15.5 (`next/dist/server/next-server.js`), a URL starting with `/` is fetched with an internal request through the Next router, so the `/storage` and `/public` proxy in `web/middleware.ts` applies (verified on 2026-12-27). `remotePatterns` is only checked for absolute URLs.
 
 On 4 December 2026, DevTools showed the news article's featured image with a `srcset` of `/_next/image?url=%2Fstorage%2F...` entries. The `/_next/image` responses for `/storage/...` and `/public/...` images were checked later the same day; see `docs/learnings.md`.
 
 How the optimizer works, so resizing the stored files is not planned again:
 
 - The browser picks one `srcset` entry and requests only that from `/_next/image`.
-- On a cache miss, the Next server fetches the full-size original from the CMS through the rewrites. The visitor never downloads it. This happens once for each width, quality and format combination, not once per file.
+- On a cache miss, the Next server fetches the full-size original from the CMS through the middleware proxy. The visitor never downloads it. This happens once for each width, quality and format combination, not once per file.
 - Next resizes the original, encodes it as WebP for browsers that accept it, and caches the result in `.next/cache/images`.
 - AVIF needs `images.formats: ['image/avif', 'image/webp']` in `web/next.config.ts`. The default is WebP only.
 - The stored CMS files stay unchanged, and the Twig site keeps serving them as before.

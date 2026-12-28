@@ -16,6 +16,13 @@ const barlowCondensed = Barlow_Condensed({
 })
 const roboto = Roboto({ subsets: ['latin'], variable: '--font-roboto' })
 
+/**
+ * Every route renders at request time, so `next build` never calls the CMS and the
+ * image carries no CMS content. CMS responses are still reused through the Data Cache
+ * (`revalidate` in `lib/cms.ts`), which `force-dynamic` does not bypass.
+ */
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: {
     default: 'TFVM',

@@ -1162,6 +1162,9 @@ making the static pages tolerate a missing CMS. Neither was tried.
 
 ### Recommendation: replace `force-dynamic` with `export const revalidate = 60`
 
+Superseded the same day: the project owner chose a CMS-independent build over the ISR
+latency gain. See "Runtime-only CMS access for the `web` image" below.
+
 Removing the line was measured to make `/` ISR with `Revalidate 1m`, cut warm p50 from
 about 50 ms to about 5 ms, leave CMS calls at one set per minute, keep the same outage
 behaviour, and keep editor-visible staleness at "up to a minute, then one more visit",
@@ -1197,3 +1200,88 @@ returns 404. `pnpm lint`, `pnpm build` and `tsc --noEmit` pass. The only prerend
 left in the build output is `/_not-found`.
 
 Verified with `curl` against the local `tfvm-cms` container and the `pnpm build` output.
+
+## 2026-12-27 — Runtime-only CMS access for the `web` image
+
+Decision by the project owner: the production image must build without a CMS and get all
+environment settings at runtime. The ISR latency gain (about 5 ms against 50 ms) was not
+worth a build that depends on the CMS.
+
+Change: `export const dynamic = 'force-dynamic'` in `web/app/layout.tsx` (the three
+page-level copies were removed), and `web/middleware.ts` (`runtime: 'nodejs'`) proxies
+`/api`, `/adm`, `/adm/*`, `/dynamic`, `/public` and `/storage` to `process.env.CMS_ORIGIN`.
+`rewrites()` was removed from `web/next.config.ts`: its destinations were resolved at build
+time into `.next/routes-manifest.json` (`"destination":"http://localhost:8080/api/:path*"`
+in the dev build), so a container's `CMS_ORIGIN` never reached them. Compose now also passes
+`INSTAGRAM_ACCESS_TOKEN` and `INSTAGRAM_USER_ID` to `web`; before, the production feed would
+have been empty.
+
+### Data Cache is kept under `force-dynamic`
+
+In Next 15.5.25 `force-dynamic` only changes fetches without any cache option
+(`lib/patch-fetch.js`, `noFetchConfigAndForceDynamic`). Every CMS and Instagram fetch sets
+`revalidate`. Measured on the image: 19 views of `/`, 10 s apart (192 s), cost 3
+`/navigation`, 3 `/site` and 4 `/posts` calls, about one set per minute as before. With the
+CMS stopped for 72 s, `/` returned 200 with the full CMS content on every request;
+`/api/v1/site` returned 500 and recovered after `docker compose start cms`.
+
+### Build with the CMS stopped
+
+`docker compose stop cms`, then `docker compose --profile prod build --no-cache
+--progress=plain web`. Only the base image and `WORKDIR` were `CACHED`; `RUN pnpm build`
+ran in full (108 s) and succeeded. Every route is `ƒ`, including `/_not-found`.
+
+Inside the image (`docker run --rm --entrypoint sh tfvmapp-web -c 'grep -rIlF … /app'`):
+no current post titles, no CMS `newsTitle` (`Aktuelles aus unserem Verein`), no
+`cdninstagram`, no `http://cms`, no `tfvm-cms`. `localhost:8080` occurs only in the
+`process.env.CMS_ORIGIN ?? 'http://localhost:8080'` fallbacks of `cms.ts` (chunk `655.js`)
+and `middleware.js`. `routes-manifest.json` has empty rewrite lists. The only HTML file is
+Next's built-in `pages/500.html`. The Node middleware appears in
+`server/functions-config-manifest.json`, not in `middleware-manifest.json`.
+
+### One image, several `CMS_ORIGIN` values
+
+The same image ID ran on `tfvmapp_default` with `CMS_ORIGIN=http://cms`, `http://tfvm-cms`
+and `http://no-such-cms`. Both valid values served `/`, `/news`, `/news/pizza-cat`,
+`/saison/aktuell/mitmachen`, `/api/v1/site`, a `/storage` PNG and its `/_next/image` URL
+with 200 and identical sizes. So `next/image` reaches `/storage` through the middleware. With
+the invalid value, `/api`, `/storage` and `/adm` returned 500, `/_next/image` 400, the CMS
+page 500, and `/`, `/news` and the post 200 with error fallbacks and the built-in site copy.
+
+### October backend through Next: unchanged, and not really used
+
+Driven with `curl` and a temporary local superuser (deleted afterwards), first on the old
+rewrites (`pnpm dev`), then through the middleware (image on 3011), against the local CMS.
+Results were the same in both: signin page 200 with `october_session`; wrong password
+200; bad `_token` 302; correct login 302 with `admin_auth`; AJAX `onSave`
+(`X-AJAX-HANDLER`, `X-CSRF-TOKEN`) created a post; a 13 KB featured-image upload via
+`formFeaturedImages::onUpload` arrived byte-identical; signout cleared `admin_auth`. Test
+posts and files were deleted with `tinker`.
+
+October builds absolute URLs from the request `Host` (`LINK_POLICY=detect`; a direct request
+with `Host: example.test:3000` got `Location: http://example.test:3000/...`). Both the old
+rewrites and the middleware send the CMS's own host, so `Location`, form actions and most
+asset URLs point at `CMS_ORIGIN`: `http://localhost:8080` in dev, `http://cms` in the image.
+A browser therefore leaves Next after the first `/adm` response. In production `http://cms`
+does not resolve for visitors. This existed before the change; it is listed as open in
+`docs/go-live.md`.
+
+`/modules` was never proxied. October's relative `/modules/...` URLs reach the `[...slug]`
+catch-all, which asks `GET /api/v1/pages/modules/...` and returns 404, before and after.
+
+### Uploads over 10 MB fail through Next, before and after
+
+A 12.6 MB upload through Next failed with 500 after about 30 s, both on the old rewrites
+and through the middleware: `Request body exceeded 10MB … Failed to proxy … socket hang up`.
+Next 15.5.25 sets up a 10 MB request-body clone for every request
+(`router-utils/resolve-routes.js`, `experimental.middlewareClientMaxBodySize`, default
+`10485760`), not only for middleware. Direct to the CMS the same file arrived intact (PHP
+allows 64 MB, `docker/php/php.ini`). Not changed: it is not a regression.
+
+### Routes not affected
+
+Static assets, `public/` files (`/assets/images/tfvm-logo.svg`, `/maps/*`), the redirects
+`/story/:slug`, `/medien` and `/kalender`, and unknown paths (404) behave as before, and
+none of them reached the CMS log. `pnpm dev` picks up the middleware: pages, `/api`,
+`/storage` and `/adm` work. `pnpm lint` and `tsc --noEmit` pass. A local `pnpm build` was
+not run separately, because `pnpm dev` was up; the Docker build runs the same command.

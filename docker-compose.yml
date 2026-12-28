@@ -46,6 +46,8 @@ services:
       - "3000:3000"
     environment:
       CMS_ORIGIN: http://cms
+      INSTAGRAM_ACCESS_TOKEN: ${INSTAGRAM_ACCESS_TOKEN:-}
+      INSTAGRAM_USER_ID: ${INSTAGRAM_USER_ID:-}
     depends_on:
       - cms
     restart: unless-stopped

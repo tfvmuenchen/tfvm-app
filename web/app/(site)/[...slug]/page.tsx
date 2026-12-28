@@ -8,8 +8,6 @@ import { AsyncBoundary } from '@/components/errorBoundary/AsyncBoundary'
 import { PageContent } from './_components/PageContent'
 import { InfoBlock } from '@/components/info-block/InfoBlock'
 
-export const dynamic = 'force-dynamic'
-
 type CmsPageProps = Readonly<{
   params: Promise<{ slug: string[] }>
 }>

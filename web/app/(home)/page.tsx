@@ -13,8 +13,6 @@ import { cn } from 'cn'
 import { Mission } from './_components/mission'
 import { InstagramFeed } from './_components/InstagramFeed'
 
-export const dynamic = 'force-dynamic'
-
 const headerRowCss = 'mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-2 text-base'
 const titleCss = 'text-white'
 /** Align with SectionTitle text (dash w-8 + gap-4) */

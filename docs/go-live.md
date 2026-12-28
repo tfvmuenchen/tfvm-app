@@ -24,6 +24,10 @@ network, with `CMS_ORIGIN` set to the CMS service name — the same pattern as t
 `web` service in `docker-compose.yml`. The handover template is that service, not a new
 Compose file in this pass.
 
+The image builds without a CMS and contains no CMS content or CMS address, so one image
+serves every environment. Runtime settings: `CMS_ORIGIN`, `INSTAGRAM_ACCESS_TOKEN`,
+`INSTAGRAM_USER_ID`. Verified on 2026-12-27 (`docs/learnings.md`).
+
 **Public origin and fallback.** After cutover, visitors hit Next. The CMS container stays
 up so a port / reverse-proxy change restores Twig. The Twig theme is not removed.
 `RELATIVE_LINKS` only affects API featured-image URLs that Next consumes. Twig
@@ -44,6 +48,20 @@ live host.
 Exact proxy or DNS change on their side. This repo does not control `NH_SERVER_DOMAIN`
 or the container address `10.122.25.17`.
 
+The October backend is not usable through the Next origin. October builds absolute URLs
+from the request `Host`, and the Next proxy sends the CMS's own host (`CMS_ORIGIN`), so
+redirects, form actions and most assets point at the internal address, for example
+`http://cms/adm/...`. This was the same with the old `next.config.ts` rewrites.
+
+Preferred by the project owner (2026-12-27): editors reach the October backend directly
+on a separate hostname, not through Next. Host-header forwarding and a higher Next upload
+limit are deliberately not implemented. The `/adm` proxy in `web/middleware.ts` stays
+until the hosting is confirmed with the admin.
+
+Uploads over 10 MB fail through the Next proxy (Next's `middlewareClientMaxBodySize`
+default; PHP allows 64 MB locally). Also the same before the middleware. Irrelevant once
+editors use the CMS hostname.
+
 ## Parallel run
 
 For a period both frontends run against the same CMS.
@@ -62,7 +80,7 @@ flowchart LR
   visitor --> proxy
   proxy -->|"new site"| next
   proxy -->|"fallback"| cms
-  next -->|"CMS_ORIGIN and /api /storage rewrites"| cms
+  next -->|"CMS_ORIGIN, middleware proxy for /api /storage /adm"| cms
   cms --> twig[Twig theme]
 ```
 

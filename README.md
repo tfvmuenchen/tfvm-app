@@ -87,12 +87,12 @@ Stop `pnpm dev` first. Both servers use port 3000.
 docker compose --profile prod up --build
 ```
 
-The image installs dependencies and builds Next inside Linux, then serves the standalone server. It does not use the `node_modules` folder on your machine. Compose sets `CMS_ORIGIN=http://cms` for that container.
+The image installs dependencies and builds Next inside Linux, then serves the standalone server. It does not use the `node_modules` folder on your machine. The build does not need the CMS: every route renders at request time (`force-dynamic` in `web/app/layout.tsx`), so the image holds no CMS content and no CMS address. Compose sets `CMS_ORIGIN=http://cms` and the `INSTAGRAM_*` values (from the root `.env`) when the container starts.
 
 Without a profile, `docker compose up` starts only the database and October.
 
 ## Routing
 
-Next.js is the public origin and rewrites `/api`, `/adm`, `/dynamic`, `/public`, and `/storage` to October, so the browser only ever sees one host. Server Components fetch the posts API through `CMS_ORIGIN`: `http://localhost:8080` during `pnpm dev`, and `http://cms` in the production container.
+Next.js is the public origin. `web/middleware.ts` proxies `/api`, `/adm`, `/dynamic`, `/public`, and `/storage` to October, reading `CMS_ORIGIN` per request, so the browser only ever sees one host and the same image works against any CMS address. Server Components fetch the posts API through `CMS_ORIGIN`: `http://localhost:8080` during `pnpm dev`, and `http://cms` in the production container.
 
 Article URLs are `/news/[slug]`. `/story/:slug` and `/results/:slug` send a permanent redirect (HTTP 301) to `/news/:slug`. Other public redirects (VDLP short links `/s/*`, `/kalender`, etc.) are listed in [`docs/redirects.md`](docs/redirects.md) for `web/next.config.ts`. File to add or edit redirects: [`web/redirects.ts`](web/redirects.ts)
