@@ -53,7 +53,8 @@ class NavigationMenu
     /**
      * Labels mirror cms/themes/tfvm/partials/nav-items.htm. Theme pages are stored
      * as file names so the href can follow October's page URL, the same way the
-     * Twig `| page` filter does. The partial itself is left unchanged.
+     * Twig `| page` filter does. The partial itself is left unchanged, so it still
+     * lists "Mitglieder Verifikation", which the React app no longer has.
      */
     protected function definition(): array
     {
@@ -111,7 +112,6 @@ class NavigationMenu
                     ['label' => 'Geschichte', 'page' => 'tfvm/geschichte'],
                     ['label' => 'Presse', 'page' => 'tfvm/presse'],
                     ['label' => 'Vereinsrechtliches', 'page' => 'tfvm/vereinsrechtliches'],
-                    ['label' => 'Mitglieder Verifikation', 'page' => 'dadm/mitglieder-verifizierung'],
                 ],
             ],
             [

@@ -5,7 +5,7 @@ JSON API that the React frontends consume from October CMS.
 Source: plugin `cms/plugins/tfvm/api`.
 
 - **Routes:** `cms/plugins/tfvm/api/routes.php`
-- **Controllers:** `cms/plugins/tfvm/api/http/controllers/PostsController.php`, `cms/plugins/tfvm/api/http/controllers/PagesController.php`, `cms/plugins/tfvm/api/http/controllers/NavigationController.php`, `cms/plugins/tfvm/api/http/controllers/SiteController.php`, `cms/plugins/tfvm/api/http/controllers/MembersController.php`
+- **Controllers:** `cms/plugins/tfvm/api/http/controllers/PostsController.php`, `cms/plugins/tfvm/api/http/controllers/PagesController.php`, `cms/plugins/tfvm/api/http/controllers/NavigationController.php`, `cms/plugins/tfvm/api/http/controllers/SiteController.php`
 - **Response shapes:** `cms/plugins/tfvm/api/classes/PostTransformer.php` (posts). Page JSON is built in `PagesController`. Image sizes come from `cms/plugins/tfvm/api/classes/ImageDimensions.php`.
 - **Client:** `web/lib/cms.ts` (server-side), `web2/src/api/posts.ts` (browser)
 
@@ -34,7 +34,6 @@ Rate limit: **60 requests per minute per IP** (`throttle:tfvm-api`, defined in
 | `GET` | `/api/v1/pages/{path}` | One allowlisted static theme page |
 | `GET` | `/api/v1/navigation` | Header menu mirrored from the Twig theme |
 | `GET` | `/api/v1/site` | Startseite settings: section titles, info-block links, venue address, and map position |
-| `POST` | `/api/v1/members/verify` | Look up a member verification number |
 
 `/api/v1/posts` serves **RainLab.Blog posts only**. `/api/v1/pages/{path}` serves an
 allowlist of static theme pages under `cms/themes/tfvm/pages/`. Home, news, calendar,
@@ -323,38 +322,6 @@ The TypeScript shape is `SiteCopy` in `web/types/site.ts`. `loadSiteCopy()` in
 built-in pin when a coordinate is missing. A JSON array of QR codes or links is the
 editor's list, including `[]`, which renders no rows. The built-in lists are used
 when that value is not an array, or when the request fails.
-
-### `POST /api/v1/members/verify`
-
-Replaces the `onVerifyMember` AJAX handler of the Twig page
-`cms/themes/tfvm/pages/dadm/mitglieder-verifizierung.htm` (`/members-verify`). It reads
-the same file, `storage/app/media/mastore-2026/mastore-2026-verify.csv`, and matches the
-trimmed first column. The second column is the member name.
-
-Request body (JSON or form-encoded):
-
-```json
-{ "verification_number": "T12345" }
-```
-
-Match:
-
-```json
-{ "data": { "found": true, "member": "Max Mustermann", "verification": "T12345" } }
-```
-
-No match, or the CSV file is missing:
-
-```json
-{ "data": { "found": false } }
-```
-
-A number that is not `T` followed by five digits returns `422` with
-`{ "message": "Invalid verification number" }`.
-
-The TypeScript shape is `MemberVerification` in `web/types/member.ts`. The Next page
-`web/app/(site)/members-verify/page.tsx` calls it server-side through a server action
-and `verifyMember()` in `web/lib/cms.ts`, so the browser never posts to the CMS directly.
 
 ## Object shapes
 

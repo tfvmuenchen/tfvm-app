@@ -46,7 +46,6 @@ flowchart TD
   CLUB --> HIST["Geschichte<br/>/tfvm/geschichte"]
   CLUB --> PRESS["Presse<br/>/tfvm/presse"]
   CLUB --> LEGAL["Vereinsrechtliches<br/>/tfvm/vereinsrechtliches"]
-  CLUB --> VERIFY["Mitglieder Verifikation<br/>/members-verify"]
 
   LEGAL --> SATZUNG["Satzung PDF"]
   LEGAL --> STRAF["Strafordnung PDF"]
@@ -65,7 +64,7 @@ flowchart TD
   classDef ext fill:#fff4e0,stroke:#c48a00,color:#1a1a1a
   classDef foot fill:#eef6ee,stroke:#4a8a4a,color:#1a1a1a
   class TEAMS,TUT,MEDIA,CLUB dropdown
-  class HOME,NEWS,VENUES,POST,CAT,JOIN,T1,T2,T3,T4,T5,DYP,KJT,IG,YT,MEMBER,HIST,PRESS,LEGAL,VERIFY page
+  class HOME,NEWS,VENUES,POST,CAT,JOIN,T1,T2,T3,T4,T5,DYP,KJT,IG,YT,MEMBER,HIST,PRESS,LEGAL page
   class KICKER,LOGIN ext
   class FOOT,IMP,DS,KONTAKT,FOERD foot
 ```
@@ -134,7 +133,7 @@ flowchart LR
   P_OTHER --> WM["wartungs-modus.htm"]
 
   classDef hidden fill:#fdeaea,stroke:#b44,color:#1a1a1a
-  class LIVE,NL,NA,OS,OB,OST,OA,OL,KAL,KALD,MACP,SP,WM hidden
+  class LIVE,NL,NA,OS,OB,OST,OA,OL,KAL,KALD,VER,MACP,SP,WM hidden
 ```
 
 ## Pages not in the main nav
@@ -147,6 +146,7 @@ flowchart LR
 | Newsletter | `/tfvm/newsletter` | Direct URL only |
 | Newsletter Abmeldung | `/tfvm/newsletter/abmeldung` | Linked from newsletter page |
 | Sponsoren | `/sponsoren` | Direct URL only |
+| Mitglieder Verifikation | `/members-verify` | Twig site only, where the header still links to it; removed from the React app |
 | Mitglieder Cockpit | `/dadm/macp` | Direct URL only |
 | Satzung | `/orga/satzung` | Page exists; Vereinsrechtliches links to PDF instead |
 | Beitragsordnung | `/orga/beitragsordnung` | Same |

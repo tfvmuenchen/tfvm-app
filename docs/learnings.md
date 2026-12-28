@@ -1054,3 +1054,146 @@ back between `missionDescription` and `newsTitle` as `Neues von den Stangen`. Th
 in the local database does not contain the key yet, so this is the `initSettingsData()` default
 filled in by `fillAbsentSettings()`. No migration or re-save was needed. Not yet checked on the
 live host.
+
+## 2026-12-27 — Home page without `force-dynamic`: build, staleness, CMS outage
+
+Run in a worktree of `5d22823` (`../tfvm-test-dynamic`, branch `test/no-force-dynamic`) with
+only `export const dynamic = 'force-dynamic'` removed from `web/app/(home)/page.tsx`. Each
+build started from `rm -rf .next`, so no Data Cache from an earlier build was reused. Served
+with `PORT=3005 node .next/standalone/server.js` and the `.env.local` values exported
+(`INSTAGRAM_ACCESS_TOKEN` and `INSTAGRAM_USER_ID` were set).
+
+### A build with the CMS down fails already on `main`
+
+With `docker compose stop cms`, `pnpm build` fails with `TypeError: fetch failed`
+(`ECONNREFUSED 127.0.0.1:8080`). Next stops at the first failing page. With
+`experimental.prerenderEarlyExit: false` set temporarily, the full list was:
+
+- line removed: `/`, `/_not-found`, `/members-verify`
+- line kept (as on `main`): `/_not-found`, `/members-verify`
+
+So removing the line does not change whether a CMS-less build fails. Every static page fails
+on the navigation fetch; `/_not-found` renders nothing but the root layout. Every consumer of
+`fetchNavigation()` already sits inside an `AsyncBoundary`: `SiteNav` (root layout and sticky
+header) and `SectionHeading` (via `SiteFrame`). The prerender still fails, so wrapping the
+call in an error boundary does not make a CMS-less build pass. Only a loader that catches
+the error itself, the way `loadSiteCopy` does, would avoid the failure. That fix is inferred
+and was not tried. `loadSiteCopy` catches its own errors, so `builtinSiteCopy` is never the
+cause. No static HTML is produced, so there is no fallback-baked page to observe. The
+consequence for `docker compose --profile prod build web` (`CMS_ORIGIN` unset at build time,
+so `localhost:8080` inside the builder) was confirmed later; see "Docker image build" below.
+
+### With the CMS up, `/` becomes ISR
+
+The route table shows `○ /` with `Revalidate 1m`, `Expire 1y`. `.next/server/app/index.html`
+contains the CMS `newsTitle` (`Aktuelles aus unserem Verein`, not the built-in `…aus dem
+Verein`), the four current posts, and 16 `cdninstagram` URLs, with no `Couldn't load` text.
+The build made 1 `/navigation`, 1 `/posts?page=1&per_page=4` and 2 `/site` calls.
+
+The response header changes from `private, no-cache, no-store, max-age=0, must-revalidate`
+to `s-maxage=60, stale-while-revalidate=31535940`. A CDN or proxy in front of Next would
+be allowed to cache `/` with that header; none exists locally, so this was not tested further.
+
+### Editor-visible staleness
+
+The `pizza-cat` title was changed with `php artisan tinker` 15 s after the page was
+regenerated, then `/` was polled every 10 s. It stayed `HIT` with the old title through
+41 s. At 51 s it answered `STALE` with the old title, and from 61 s on it showed the new
+title. The rebuild fetched fresh posts, so the 60 s Data Cache did not add a second
+delay here. This is the same "up to a minute, then one more visit" as the 2026-12-11
+content-cache entry. The title was reverted afterwards.
+
+### CMS outage at runtime
+
+Line removed: with the CMS stopped for 169 s and `/` polled every 12 s, every response was
+200 with identical bytes, the CMS copy, four posts and Instagram images. The server logged
+`fetch failed` on each background refetch, yet `index.html` on disk was rewritten during
+the outage with the same content, rebuilt from Data Cache entries. After `docker compose
+start cms`, the first request was `STALE`, the rebuild succeeded, and no further errors
+were logged.
+
+Line kept (baseline build): the same 97 s outage test also returned 200 with the full CMS
+content on every request, because each render reads the stale Data Cache entries. Surviving
+a CMS outage is therefore not a benefit of removing the line.
+
+### CMS load and latency
+
+19 views of `/`, 10 s apart (about 190 s), cost 3 `/navigation`, 3 `/posts` and 3 `/site`
+calls both with and without the line, which works out to one set per minute. The
+Data Cache already makes `/` independent of view count. Removing the line does not reduce
+CMS calls; the 2026-12-11 "1 call per view" figure was from before content fetches were
+cached.
+
+Warm latency, 30 sequential `curl` requests: p50 5.1 ms (min 3.6, max 9.2) without the
+line, against 50.6 ms (min 35.2, max 93.1) with it.
+
+During the baseline run the CMS log also showed `GET /api/v1/pages/_next/static/...` and
+`/api/v1/pages/assets/images/...` requests that the `curl` loop did not make. Without
+`.next/static` copied into the standalone folder, a browser loading a page on 3005 sends
+asset requests into the `[...slug]` catch-all, which then asks the CMS for them. Who made
+that browser load was not identified.
+
+### Owner context for the `force-dynamic` decision
+
+We run the CMS ourselves, so its availability during builds and deploys is under our
+control. A build can be ordered to run only while the CMS is reachable. Weigh that before
+treating "the build needs the CMS" as an argument for `force-dynamic`. The `web` Docker
+build would still need a reachable `CMS_ORIGIN` at build time; today it is only set at
+runtime.
+
+Source: instruction from the project owner, not a technical check.
+
+### Docker image build (`docker compose --profile prod build web`)
+
+Run from the worktree with `--progress=plain`, with `tfvm-cms` up on the host. Both builds
+fail in `RUN pnpm build` with `TypeError: fetch failed`, `ECONNREFUSED`. The builder has no
+`CMS_ORIGIN`, so `cms.ts` uses `http://localhost:8080`, and nothing listens there inside
+the build container.
+
+- line removed: compiles (about 34 s), then fails prerendering `/_not-found`
+- line kept (`HEAD` as committed, via `git stash` of the one-line change): fails
+  prerendering `/members-verify`
+
+So the production `web` image cannot be built from `HEAD` today, with or without the
+line. The only local `tfvmapp-web:latest` image dates from 2026-09-22, and its container
+`tfvm-web` exited 3 months ago. Fixing the build means giving the builder a reachable
+CMS, for example a build arg for `CMS_ORIGIN` plus a network the builder can use, or
+making the static pages tolerate a missing CMS. Neither was tried.
+
+### Recommendation: replace `force-dynamic` with `export const revalidate = 60`
+
+Removing the line was measured to make `/` ISR with `Revalidate 1m`, cut warm p50 from
+about 50 ms to about 5 ms, leave CMS calls at one set per minute, keep the same outage
+behaviour, and keep editor-visible staleness at "up to a minute, then one more visit",
+the same as before. The build already needs the CMS with the line kept, so removing it
+adds no new build requirement.
+
+An explicit `export const revalidate = 60` is preferred over a bare removal. The measured
+`1m` comes from the lowest fetch-level `revalidate` in `cms.ts` (`contentRevalidate` and
+`shellRevalidate`). A segment value keeps the page at 60 s if those constants are raised
+later. That this produces the same route table and behaviour as the bare removal is
+inferred from how Next combines segment and fetch revalidation, and was not built.
+
+Two things to keep in mind, both inferred and not tested. First, the HTML baked at build
+time reflects whichever CMS the build reached, so a build against a local CMS would serve
+local content until the first regeneration. Second, `s-maxage=60` lets any future CDN cache
+`/`.
+
+Logs from these builds were kept in `../tfvm-test-dynamic/.test-results/` until the
+worktree was removed. They were not preserved.
+
+## 2026-12-27 — Member verification removed from the React app and the API
+
+This supersedes the `/members-verify` notes in earlier entries. The Next route, its server
+action, `verifyMember()`, `POST /api/v1/members/verify` and the "Mitglieder Verifikation"
+item in `NavigationMenu.php` are gone. `request()` in `web/lib/cms.ts` is GET-only now.
+
+The Twig page `dadm/mitglieder-verifizierung.htm` and its entry in `nav-items.htm` were left
+in place. That page has its own AJAX handler and does not use the API; it still returns 200
+on `localhost:8080/members-verify`.
+
+`GET /api/v1/navigation` returns 200 without the item, and `POST /api/v1/members/verify`
+returns 404. `pnpm lint`, `pnpm build` and `tsc --noEmit` pass. The only prerendered route
+left in the build output is `/_not-found`.
+
+Verified with `curl` against the local `tfvm-cms` container and the `pnpm build` output.

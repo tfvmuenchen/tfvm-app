@@ -22,6 +22,8 @@ Edit both files in the same change:
 
 That covers a new item, a removed item, a renamed label, a new dropdown child, and a reorder. Editing only the partial updates the Twig site. Editing only `NavigationMenu.php` updates the JSON. The React app has no third list once it renders `fetchNavigation()`.
 
+One difference is intentional: Mitglieder Verifikation (`/members-verify`) is only in the partial. The React app has no such page.
+
 There is no menu screen in `/adm`. Adding a CMS page does not add a menu item.
 
 ### What updates from the page file alone

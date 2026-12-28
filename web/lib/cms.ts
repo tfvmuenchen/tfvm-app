@@ -1,6 +1,5 @@
 import { cache } from 'react'
 import { CmsPage } from '@/types/page'
-import type { MemberVerification } from '@/types/member'
 import type { SiteCopy } from '@/types/site'
 import type { NavItem } from '../components/navigation/navigation'
 import type { Paginated, PostDetail, PostListItem } from '../types/post'
@@ -17,20 +16,13 @@ class CmsRequestError extends Error {
 }
 
 type RequestOptions = Readonly<{
-  /** POST body. A request without one is a GET. */
-  body?: unknown
   /** Seconds to reuse the response across requests. Omitted means never. */
   revalidate?: number
 }>
 
-async function request<T>(path: string, { body, revalidate }: RequestOptions = {}): Promise<T> {
+async function request<T>(path: string, { revalidate }: RequestOptions = {}): Promise<T> {
   const response = await fetch(`${cmsOrigin}${path}`, {
-    method: body === undefined ? 'GET' : 'POST',
-    headers: {
-      Accept: 'application/json',
-      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    headers: { Accept: 'application/json' },
     ...(revalidate === undefined ? { cache: 'no-store' as const } : { next: { revalidate } }),
   })
 
@@ -90,9 +82,3 @@ export const fetchPage = cache((path: string) => {
     revalidate: contentRevalidate,
   })
 })
-
-export function verifyMember(verificationNumber: string) {
-  return request<{ data: MemberVerification }>('/api/v1/members/verify', {
-    body: { verification_number: verificationNumber },
-  })
-}
