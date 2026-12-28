@@ -1,128 +1,45 @@
-# HTTP redirects (public site)
+# Redirects and public URLs
 
-After cutover, **Next.js** is the public origin. Redirect rules that must work for visitors
-live in [`web/next.config.ts`](../web/next.config.ts). They are copied from the live
-October **Vdlp.Redirect** inventory (2026-10-12) plus theme-only rules documented here.
+Next.js answers redirects for the public site. The rules are in the code; this document
+explains where they come from and where to change them.
 
-**Vdlp.Redirect** on the CMS host (`/adm/vdlp/redirect/redirects`) remains useful for
-Twig-only traffic or rollback when the proxy sends requests to October. It does **not**
-apply to paths served by Next unless you add middleware or proxy rules.
+| Source | Contains |
+|---|---|
+| [`web/redirects.ts`](../web/redirects.ts) | All redirects, loaded by `web/next.config.ts` |
+| [`web/lib/paths.ts`](../web/lib/paths.ts) | CMS pages whose public URL differs from the CMS URL |
 
-## Source of truth
+## Adding or changing a redirect
 
-| When | Where to add or change a public redirect |
-|------|----------------------------------------|
-| Next is public | Edit `redirects()` in `web/next.config.ts`, redeploy Next |
-| Twig only / rollback | October backend → Redirects (VDLP) |
+- **A CMS page gets a different public URL:** add the pair to `cmsPublicPaths` in
+  `web/lib/paths.ts`. That creates the 301 redirect and also rewrites menu links, links in
+  CMS content and the canonical URL.
+- **Anything else:** add the rule to `web/redirects.ts`.
 
-New public redirects are expected to be **rare**. Prefer updating Next config over
-CMS-only VDLP rules after cutover.
+Redirects are fixed when Next is built, so a change needs a new image.
 
-## Rules in Next (`redirects()`)
+## Current rules
 
-### Blog URL legacy (301)
+| Group | Status | Origin |
+|---|---|---|
+| `/story/:slug`, `/results/:slug` to `/news/:slug` | 301 | Article URLs of the Twig site |
+| `/medien` to `/medien/youtube` | 301 | The page moved when Instagram was added |
+| `/tut/kjt`, `/tut/dyp`, `/tfvm/mitgliedwerden` to their public URLs | 301 | `web/lib/paths.ts`. October keeps the short URLs |
+| `/kalender` to Kickerstudio | 302 | PHP in [`kalender.htm`](../cms/themes/tfvm/pages/calendar/kalender.htm) |
+| `/s/*` short links for social media and QR codes | 303 | VDLP Redirect in October |
 
-| From | To |
-|------|-----|
-| `/story/:slug` | `/news/:slug` |
-| `/results/:slug` | `/news/:slug` |
+## VDLP Redirect in October
 
-### Short links from VDLP (303)
+October has its own redirect plugin, edited at `/adm/vdlp/redirect/redirects`. Its rules
+apply only to requests that October answers for the host `tfvm.de`, which means the Twig site
+or a rollback. Changing a rule there does not change the public Next site, and the other way
+round. The Twig footer uses `https://tfvm.de/s/...`.
 
-Inventory verified against live backend, October 2026.
+**Unresolved: two short links have conflicting records.**
 
-| From | To |
-|------|-----|
-| `/s/jugendtraining` | `/turniere-und-trainings/jugendtraining` |
-| `/s/dypturnier` | `/turniere-und-trainings/doppelturnierserie` |
-| `/s/whatsapp` | `https://chat.whatsapp.com/EoHqZgGIBehIcIhnvuVzYp` |
-| `/s/facebook` | `https://www.facebook.com/Tischfussballvereinigung/` |
-| `/s/youtube` | `https://www.youtube.com/@tfv_muenchen` |
-| `/s/instagram` | `https://www.instagram.com/tfv_muenchen/` |
+| Short link | Inventory of the live backend, 2026-10-12 | Database export, September 2026 | Next |
+|---|---|---|---|
+| `/s/jugendtraining` | CMS page `turniere-trainings/kjt` | `/` | Youth training page |
+| `/s/dypturnier` | CMS page `turniere-trainings/dyp` | `/` | Doubles tournament page |
 
-VDLP maps `/s/jugendtraining` and `/s/dypturnier` to CMS pages
-(`turniere-trainings/kjt`, `turniere-trainings/dyp`), which October still publishes at
-`/tut/kjt` and `/tut/dyp`. Next serves those pages at
-`/turniere-und-trainings/jugendtraining` and
-`/turniere-und-trainings/doppelturnierserie`. The short links go straight there.
-
-### CMS short paths (301)
-
-October keeps the short URLs. Next redirects them to the public slugs.
-
-| From | To |
-|------|-----|
-| `/tut/kjt` | `/turniere-und-trainings/jugendtraining` |
-| `/tut/dyp` | `/turniere-und-trainings/doppelturnierserie` |
-| `/tfvm/mitgliedwerden` | `/tfvm/mitglied-werden` |
-
-### Theme PHP (not in VDLP)
-
-| From | To | Origin |
-|------|-----|--------|
-| `/kalender` | `http://www.kickerstudio.de/base/de/kalender/?select_venue=city_22` | [`cms/themes/tfvm/pages/calendar/kalender.htm`](../cms/themes/tfvm/pages/calendar/kalender.htm) |
-
-## `next.config.ts` entries to add
-
-Append inside `redirects()` in [`web/next.config.ts`](../web/next.config.ts) (after the
-existing `/story` and `/results` rules):
-
-```ts
-      {
-        source: '/tut/kjt',
-        destination: '/turniere-und-trainings/jugendtraining',
-        statusCode: 301,
-      },
-      {
-        source: '/tut/dyp',
-        destination: '/turniere-und-trainings/doppelturnierserie',
-        statusCode: 301,
-      },
-      {
-        source: '/tfvm/mitgliedwerden',
-        destination: '/tfvm/mitglied-werden',
-        statusCode: 301,
-      },
-      {
-        source: '/kalender',
-        destination:
-          'http://www.kickerstudio.de/base/de/kalender/?select_venue=city_22',
-        statusCode: 302,
-      },
-      {
-        source: '/s/jugendtraining',
-        destination: '/turniere-und-trainings/jugendtraining',
-        statusCode: 303,
-      },
-      {
-        source: '/s/dypturnier',
-        destination: '/turniere-und-trainings/doppelturnierserie',
-        statusCode: 303,
-      },
-      {
-        source: '/s/whatsapp',
-        destination: 'https://chat.whatsapp.com/EoHqZgGIBehIcIhnvuVzYp',
-        statusCode: 303,
-      },
-      {
-        source: '/s/facebook',
-        destination: 'https://www.facebook.com/Tischfussballvereinigung/',
-        statusCode: 303,
-      },
-      {
-        source: '/s/youtube',
-        destination: 'https://www.youtube.com/@tfv_muenchen',
-        statusCode: 303,
-      },
-      {
-        source: '/s/instagram',
-        destination: 'https://www.instagram.com/tfv_muenchen/',
-        statusCode: 303,
-      },
-```
-
-## References
-
-- Twig footer still uses `https://tfvm.de/s/…` for social icons
-  ([`footer.htm`](../cms/themes/tfvm/partials/footer.htm)).
-- Sitemap notes: [`docs/sitemap.md`](sitemap.md).
+Either the live rules changed after the export, or one record is wrong. This matters for the
+production data; see [`go-live.md`](go-live.md#questions-for-the-project-owner).

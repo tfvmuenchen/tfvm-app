@@ -2,9 +2,9 @@
 
 Independent Next.js frontend for the Tischfussballvereinigung München website, with October CMS as a headless backend.
 
-The October CMS theme in `cms/themes/tfvm` is the reference for pages, layout, and styling. The public frontend is the Next.js App Router app in `web/`.
+The public frontend is the Next.js App Router app in `web/`. The October theme in `cms/themes/tfvm` supplies the content of static pages and still runs the old Twig site. It is not the styling reference for the frontend. Binding requirements and how the parts fit together are in [`docs/architecture.md`](docs/architecture.md).
 
-Edit the repo on your own machine. `node_modules` is installed locally and stays out of git. Docker runs MariaDB, October, and the production Next.js server.
+Edit the repo on your own machine. `node_modules` is installed locally and stays out of git. Docker runs MariaDB and October, and with the `prod` profile also the production Next.js server.
 
 ## Requirements
 
@@ -140,12 +140,14 @@ Stop `pnpm dev` first. Both servers use port 3000.
 docker compose --profile prod up --build
 ```
 
-The image installs dependencies and builds Next inside Linux, then serves the standalone server. It does not use the `node_modules` folder on your machine. The build does not need the CMS: every route renders at request time (`force-dynamic` in `web/app/layout.tsx`), so the image holds no CMS content and no CMS address. Compose sets `CMS_ORIGIN=http://cms` and the `INSTAGRAM_*` values (from the root `.env`) when the container starts.
+The image installs dependencies and builds Next inside Linux, then serves the standalone server. It does not use the `node_modules` folder on your machine. The build does not need the CMS (see [`docs/architecture.md`](docs/architecture.md#the-frontend-builds-without-a-cms)). Compose sets `CMS_ORIGIN=http://cms` and the `INSTAGRAM_*` values (from the root `.env`) when the container starts.
 
 Without a profile, `docker compose up` starts only the database and October.
 
 ## Routing
 
-Next.js is the public origin. `web/middleware.ts` proxies `/api`, `/adm`, `/dynamic`, `/public`, and `/storage` to October, reading `CMS_ORIGIN` per request, so the browser only ever sees one host and the same image works against any CMS address. Server Components fetch the posts API through `CMS_ORIGIN`: `http://localhost:8080` during `pnpm dev`, and `http://cms` in the production container.
+Next.js is the public origin and passes the CMS's own paths on to October in `web/middleware.ts`. Both the middleware and the server-side API calls use `CMS_ORIGIN`: `http://localhost:8080` during `pnpm dev`, and `http://cms` in the production container.
 
-Article URLs are `/news/[slug]`. `/story/:slug` and `/results/:slug` send a permanent redirect (HTTP 301) to `/news/:slug`. Other public redirects (VDLP short links `/s/*`, `/kalender`, etc.) are listed in [`docs/redirects.md`](docs/redirects.md) for `web/next.config.ts`. File to add or edit redirects: [`web/redirects.ts`](web/redirects.ts)
+- Proxied paths and the API: [`docs/cms-endpoints.md`](docs/cms-endpoints.md)
+- Redirects and public URLs: [`docs/redirects.md`](docs/redirects.md)
+- All pages: [`docs/sitemap.md`](docs/sitemap.md)

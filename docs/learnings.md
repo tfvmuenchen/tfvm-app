@@ -7,6 +7,48 @@ file, or label them clearly.
 This file lives in the repo on purpose. Cursor plan files are stored per workspace and
 are lost when the workspace path changes, which already happened once.
 
+Entries describe the state on their date. They are evidence, not current requirements:
+those are in [`architecture.md`](architecture.md), and current behaviour is in the reference
+documents. A `> Note` under a heading says what has changed since. Entries without a note may
+still be outdated.
+
+## Finding an entry
+
+List all headings with `rg -n '^## 20' docs/learnings.md`, or search for a term below, and
+read only the entries that match. Later entries take precedence.
+
+| Topic | Search terms |
+|---|---|
+| Live host | `live host`, `SSH`, `Nethavn`, `maintenance mode` |
+| Local Docker and database | `bind mount`, `force-recreate`, `MariaDB`, `provision`, `profile` |
+| Uploads and media | `dynamic/public`, `relative_links`, `copy-legacy-uploads`, `symlink` |
+| HTTP exposure | `allowlist`, `mastore` |
+| Build, runtime settings, proxy | `force-dynamic`, `CMS_ORIGIN`, `middleware`, `standalone` |
+| Caching, performance, rate limit | `revalidate`, `Data Cache`, `429`, `latency` |
+| API and site settings | `/api/v1/`, `initSettingsData`, `featured_images` |
+| Navigation and redirects | `NavigationMenu`, `resolveSection`, `/s/`, `not-found` |
+| Images, PDFs, layout shift | `next/image`, `ImageDimensions`, `PreviewLink`, `layout shift` |
+| Venue map | `MapLibre`, `venue.json` |
+| Tooling and browser checks | `ESLint`, `data-cursor-ref`, `Playwright` |
+
+## Adding an entry
+
+Append new entries at the end. Older entries keep their format.
+
+```text
+## YYYY-MM-DD — What was found
+
+Topic: one of the topics above, or a new one
+
+The finding.
+
+Verified: environment (local, production host) and method.
+Status: limitation, open question or follow-up decision, if there is one.
+```
+
+When a new entry replaces an older one, add a `> Note` under the older heading and leave its
+text as it is. Extend the table only for a new topic.
+
 ## 2026-10-02 — Live host does not run this repo's Docker image
 
 `Sources/documents-export-2026-09-15/docker-compose.yml` shows the live site running the
@@ -113,6 +155,10 @@ Verified in the local `tfvm-cms` container.
 
 ## 2026-10-13 — Footer social links are Vdlp `/s/` rules, not CMS pages
 
+> Note: Next now answers `/s/*` itself through `web/redirects.ts`, and `web/middleware.ts` has
+> replaced the rewrites. An inventory of the live backend shows other targets for two of these
+> links; see `redirects.md`.
+
 There is no theme page under `cms/themes/tfvm/pages/` for `/s/facebook` or any other
 `/s/…` path. Destinations are not in theme settings or `tfvm.api`. They are rows in
 `vdlp_redirect_redirects`, served by `Vdlp.Redirect` middleware on the October frontend
@@ -157,6 +203,9 @@ footers, `web/next.config.ts`, `cms/plugins/tfvm/api/routes.php`, and
 
 ## 2026-10-14 — Navigation JSON uses root-relative theme URLs
 
+> Note: `media/medien` is now at `/medien/youtube`, and `/members-verify` was removed from
+> the JSON on 2026-12-27.
+
 `GET /api/v1/navigation` resolves theme page file names with `Cms::pageUrl()` and
 `Url::makeRelative()`. With `RELATIVE_LINKS=true`, the body has no `http://cms` or
 `http://localhost`. File names that do not match the public path:
@@ -172,6 +221,9 @@ Dropdown parents are `"href": null`. Kickerstudio stays the absolute `http://www
 Verified with `curl -H 'Accept: application/json' http://localhost:8080/api/v1/navigation` (HTTP 200).
 
 ## 2026-11-16 — Unknown URLs end at `(site)/not-found.tsx`
+
+> Note: The `/medien` result is superseded by the next entry. `/medien` now redirects to
+> `/medien/youtube`.
 
 `web/app/(site)/[...slug]/page.tsx` matches every URL that no other route claims, so
 there is no path to Next's bare root 404. The catch-all calls `notFound()` when
@@ -192,6 +244,10 @@ Verified with `curl -w '%{http_code}'` against `next start` after a clean
 `pnpm build`, and again against `pnpm dev`, with the local CMS container running.
 
 ## 2026-11-16 — All header menu links resolve in Next; API rate limit surfaces as 500
+
+> Note: `/members-verify` was removed from the React app on 2026-12-27, and `/medien` now
+> redirects. Caching since 2026-12-11 makes the rate limit much harder to reach. The footer
+> links are still open; see `TODO.md`.
 
 This supersedes the `/medien` 404 noted in the previous entry. With `team/mitmachen`,
 `team/team1`–`team5` and `media/medien` added to `PagesController::EXPOSED`, and
@@ -270,6 +326,9 @@ partials under `cms/themes/tfvm/partials/news/`, and
 
 ## 2026-12-02 — The `cms` bind mount went stale; a clean Docker start fixed it
 
+> Note: It happened again on 2026-12-11, and recreating the container was enough. Try that
+> first.
+
 Symptom: every request to the `cms` container returned Apache 404, and the log showed
 `script '/var/www/html/index.php' not found`. `docker inspect` still listed the
 correct WSL bind source (`…/TFVM App/cms`), but inside the container `/var/www/html`
@@ -294,6 +353,8 @@ probe-file writes from the editor checked with `docker exec tfvm-cms cat`.
 
 ## 2026-12-02 — Next dedupes the navigation fetch per render, even with `no-store`
 
+> Note: The fetch now uses `cache()` and `revalidate`; see the caching entries of 2026-12-11.
+
 Each page render calls `fetchNavigation()` twice: once from the mobile `SiteNav` in
 `web/app/layout.tsx`, and once from the sticky `SiteNav` in
 `web/components/layout/header/Headers.tsx`. At the time of this check,
@@ -312,6 +373,9 @@ requests were counted in `docker compose logs --since <timestamp> cms`. Every lo
 showed one navigation request, next to the page's own `/api/v1/pages/…` request.
 
 ## 2026-12-02 — Navigation headings: API, missing-heading 500, and header output
+
+> Note: The header output is superseded by the next entry. The heading texts have changed
+> since; `NavigationMenu.php` has the current ones.
 
 `GET /api/v1/navigation` returns `heading` on Startseite, News, Spielstätten, Medien
 and the three groups. Children, Kickerstudio and Login have none. Removing Medien's
@@ -333,6 +397,9 @@ through CDP on `pnpm dev`, after a `location.reload()` that cleared the
 
 ## 2026-12-02 — Header title now comes from the menu label (`resolveSection`)
 
+> Note: The homepage part is superseded by "Header reads the menu" (2026-12-04). The big title
+> is now an `h1` on every page (`PageTitle.tsx`).
+
 This supersedes the header output in the previous entry. `/` no longer shows
 Startseite. Its lockup is the club title, the hero `h1` and `heroSubtitle`
 ("Tischfussball aus der Landeshauptstadt"). On subpages the lockup is the club title,
@@ -349,6 +416,8 @@ sample menu (`/teams/a` → `{ label: 'Mannschaften', heading: <group heading> }
 unknown paths → `null`).
 
 ## 2026-12-04 — Startseite navigation `title` and slogan `heading`
+
+> Note: The next entry covers the page header, which now reads the hero from the menu.
 
 `GET /api/v1/navigation` returns `title` only on Startseite:
 `Vier Stangen. Zwei Tore.` plus a newline plus `Eine Leidenschaft.`. Its `heading` is
@@ -386,6 +455,9 @@ than the rendered page.
 
 ## 2026-12-04 — `next/image` sends relative `/storage` paths through `/_next/image`
 
+> Note: The open check was completed in "CMS image dimensions and `/_next/image` responses".
+> `web/middleware.ts` has replaced the rewrites since 2026-12-27.
+
 The news article's featured image, with `src`
 `/storage/app/uploads/public/6ac/df2/a49/6acdf2a4944ab103765946.jpg`, is rendered with
 a `srcset` of `/_next/image?url=%2Fstorage%2F...` entries from 256w to 3840w (it uses
@@ -419,6 +491,9 @@ Verified with `ls -ld` and `readlink -f` in the container, and by running the cl
 through `php artisan tinker`.
 
 ## 2026-12-04 — CMS image dimensions and `/_next/image` responses
+
+> Note: The next entry corrects two points. The size limits have changed since (see
+> `CmsImage.tsx`), and the news list no longer shows images.
 
 This completes the open check in "`next/image` sends relative `/storage` paths through
 `/_next/image`".
@@ -467,6 +542,9 @@ Verified with `curl` against `localhost:8080` and `localhost:3000`, and by runni
 
 ## 2026-12-04 — CMS images in the browser: rendered sizes and layout shift
 
+> Note: The news list no longer shows images. The large layout shift is still open; see
+> `TODO.md`.
+
 This corrects two points in the previous entry. Those points were read from server
 markup only.
 
@@ -507,6 +585,9 @@ Verified on `pnpm dev` (port 3000, viewport 1281 px wide) with a `layout-shift`
 
 ## 2026-12-09 — MapLibre in InfoBlock: worker URL and `ssr: false`
 
+> Note: The map components are now in `web/components/venue-block/`. The style is a local file;
+> see "Venue map theme is the committed style file".
+
 Next.js 15.5.25 rejects `next/dynamic(..., { ssr: false })` in a Server Component.
 The compile error is `` `ssr: false` is not allowed with `next/dynamic` in Server
 Components ``. `InfoBlock` stays a server component. The dynamic import lives in the
@@ -525,6 +606,8 @@ Verified on `pnpm dev` (port 3000) from the compile error, the worker response
 headers, and the home page in the browser (tiles, marker, popup, keyboard pan/zoom).
 
 ## 2026-12-09 — Venue map theme is Liberty with paint colors replaced
+
+> Note: Superseded by the next entry. `venueMapStyle.ts` no longer exists.
 
 MapLibre does not read the CSS variables in `web/app/globals.css`.
 `web/components/info-block/venueMapStyle.ts` fetches
@@ -575,6 +658,9 @@ the canvas.
 
 ## 2026-12-10 — `GET /api/v1/site` returns `venueTitle` last
 
+> Note: Superseded by "Absent Startseite keys are filled" (2026-12-10): missing keys now return
+> their defaults.
+
 `curl -H 'Accept: application/json' http://localhost:8080/api/v1/site` returned
 HTTP 200. The `data` keys, in order, are `missionTitle`, `missionHeadline`,
 `missionDescription`, `newsTitle` (`Aktuelles aus unserem Verein`),
@@ -590,6 +676,9 @@ Verified with that curl and `php artisan tinker` in the `tfvm-cms` container
 (`docker compose exec -T -u www-data -e HOME=/tmp cms`).
 
 ## 2026-12-10 — `GET /api/v1/site` adds address, coordinates, and info lists
+
+> Note: The values for missing keys are superseded by "Absent Startseite keys are filled"
+> (2026-12-10). The range checks still apply.
 
 `curl -H 'Accept: application/json' http://localhost:8080/api/v1/site` returned
 HTTP 200. After the six text fields, `data` continues with `venueAddress`
@@ -614,6 +703,8 @@ Verified with that curl and `php -r` in the `tfvm-cms` container
 (`docker compose exec -T -u www-data -e HOME=/tmp cms`).
 
 ## 2026-12-10 — `GET /api/v1/site` body recorded for the endpoint docs
+
+> Note: Superseded by the next entry.
 
 `curl -sS -D - -H 'Accept: application/json' http://localhost:8080/api/v1/site`
 returned HTTP 200 `application/json`. `data` keys, in order:
@@ -685,6 +776,9 @@ that curl, the Node run of `linksOr()`, and the three pages above.
 
 ## 2026-12-10 — `/public/*.pdf` can be framed; PDF links open in a dialog
 
+> Note: `PdfLink` is now `PreviewLink`; see "Linked CMS images open in the same dialog as
+> PDFs". The link without an accessible name is still open; see `TODO.md`.
+
 `curl -sI http://localhost:3000/public/Organisatorisches/Satzung_TFVM.pdf` through
 the Next rewrite returned `200`, `content-type: application/pdf`, and no
 `X-Frame-Options`, `Content-Security-Policy`, or `Content-Disposition` header. A
@@ -722,6 +816,10 @@ without snapshots, the Next dev overlay showed no issues.
 
 ## 2026-12-10 — Plans cover the React frontend only
 
+> Note: The current wording is in `AGENTS.md`. On 2026-12-28 the owner clarified that this
+> applies to frontend tasks and does not limit explicitly requested CMS or infrastructure
+> work.
+
 Unless the user explicitly asks for a Twig theme change, plans and changes cover only
 the React frontend (`web/`). Leave `cms/themes/` untouched, including the header copy
 in `cms/themes/tfvm/partials/nav-items.htm` that `docs/navigation.md` asks to keep in
@@ -730,6 +828,9 @@ sync.
 Source: instruction from the project owner, not a technical check.
 
 ## 2026-12-10 — Always put conditional bodies in a braced block on their own lines
+
+> Note: `curly` still enforces the braces. `brace-style` was removed on 2026-12-16 when
+> Prettier took over formatting.
 
 Do not write one-line conditions such as `if (!href) return null`. Write the body
 inside a braced block on its own line:
@@ -826,6 +927,8 @@ Verified from the terminal transcript of those four invocations and by reading
 
 ## 2026-12-11 — The `web` container is behind the `prod` profile, so `startProd` skips it
 
+> Note: The image was rebuilt on 2026-12-27, so the remarks about its age no longer apply.
+
 `docker compose config --services` lists only `db` and `cms`.
 `docker compose --profile prod config --services` adds `web`. The `web` service in
 `docker-compose.yml` sets `profiles: [prod]`, so `docker compose up` — which is what
@@ -902,6 +1005,9 @@ seconds exhausted it, after which `[...slug]` pages returned 500 while `/`, `/ne
 
 ## 2026-12-11 — Page latency halved by caching the menu and site copy, and by `cache()`
 
+> Note: Posts and pages are cached too since the next entry. Member verification was removed
+> on 2026-12-27.
+
 Measured by logging the start and end of every call in `request()` (`web/lib/cms.ts`)
 against the production build on port 3005, which showed what the previous entry's
 round-trip numbers could not: which calls overlap.
@@ -960,7 +1066,8 @@ nothing dropped out of the tree. A halved response size seen during one benchmar
 was the throttle degrading `InfoBlock` to `builtinSiteCopy` mid-run, not a regression.
 
 `members-verify` was checked through the real form in the browser after the `request()`
-signature change: `T48822` returns "Aktiver Mitspieler: Peter Anderl, T48822".
+signature change: a valid member code returns the active-player message with the member's
+name and code (personal data removed from this entry on 2026-12-28).
 `tsc --noEmit` and `pnpm lint` are clean, and all eleven public routes return 200.
 
 Note for future benchmarking: `next start` prints `"next start" does not work with
@@ -1056,6 +1163,9 @@ filled in by `fillAbsentSettings()`. No migration or re-save was needed. Not yet
 live host.
 
 ## 2026-12-27 — Home page without `force-dynamic`: build, staleness, CMS outage
+
+> Note: The recommendation and the failing image build are superseded by "Runtime-only CMS
+> access for the `web` image" (2026-12-27).
 
 Run in a worktree of `5d22823` (`../tfvm-test-dynamic`, branch `test/no-force-dynamic`) with
 only `export const dynamic = 'force-dynamic'` removed from `web/app/(home)/page.tsx`. Each
@@ -1203,6 +1313,8 @@ Verified with `curl` against the local `tfvm-cms` container and the `pnpm build`
 
 ## 2026-12-27 — Runtime-only CMS access for the `web` image
 
+> Note: The resulting requirements are in `architecture.md`.
+
 Decision by the project owner: the production image must build without a CMS and get all
 environment settings at runtime. The ISR latency gain (about 5 ms against 50 ms) was not
 worth a build that depends on the CMS.
@@ -1305,6 +1417,8 @@ a missing dump each stopped with a message. The import, `october:migrate` (regis
 `RELATIVE_LINKS=true`, which was set after the copy.
 
 ## 2026-12-28 — Sensitive CMS files were readable over HTTP; allowlist in Apache
+
+> Note: Whether the member card images may stay public is unresolved; see `go-live.md`.
 
 Requested one existing file per path and compared the response hash with the file on disk;
 no contents were printed. Before: Apache served 20 of 24 sensitive files unchanged (`.env`,

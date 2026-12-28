@@ -1,16 +1,22 @@
 # TFVM site structure
 
-Source: October CMS theme `cms/themes/tfvm`.
+The same page can have two URLs:
 
-- **Main nav:** `cms/themes/tfvm/partials/nav-items.htm` (Twig) and `cms/plugins/tfvm/api/classes/NavigationMenu.php` (JSON). Edit both; see [`docs/navigation.md`](navigation.md).
-- **Footer:** `cms/themes/tfvm/partials/footer.htm`
-- **Pages:** `cms/themes/tfvm/pages/`
+- **Public URL:** what visitors use on the Next.js site.
+- **CMS URL:** the `url` in the theme page. The Twig site and the pages API use it.
 
-Dropdown parents **Mannschaften**, **Turniere und Trainings**, **Medien**, and **Verein** have no landing page (`href="#"`). `/medien` redirects to `/medien/youtube`. **Kickerstudio** is an external link. **Login** goes to the October backend at `/adm`.
+They differ only for the pages mapped in `web/lib/paths.ts` and for articles
+(`/news/:slug` in Next, `/story/:slug` in Twig). See [`redirects.md`](redirects.md).
 
-## Main navigation
+- **Main nav:** `cms/plugins/tfvm/api/classes/NavigationMenu.php` (React) and `cms/themes/tfvm/partials/nav-items.htm` (Twig); see [`navigation.md`](navigation.md).
+- **Footer:** `web/components/layout/footer/Footer.tsx` (React) and `cms/themes/tfvm/partials/footer.htm` (Twig)
+- **Pages:** `cms/themes/tfvm/pages/`, plus the routes for home, news and Instagram in `web/app/`
 
-What visitors click in the header (plus footer and news children).
+Dropdown parents **Mannschaften**, **Turniere und Trainings**, **Medien**, and **Verein** have no landing page. **Kickerstudio** is an external link. **Login** goes to the October backend at `/adm`.
+
+## Public site
+
+Public URLs of the Next.js site: header, footer and articles.
 
 ```mermaid
 flowchart TD
@@ -26,8 +32,7 @@ flowchart TD
   ROOT --> KICKER["Kickerstudio ↗"]
   ROOT --> LOGIN["Login / Backend<br/>/adm"]
 
-  NEWS --> POST["News-Artikel<br/>/story/:slug"]
-  NEWS --> CAT["News-Kategorie<br/>/kategorie/:slug"]
+  NEWS --> POST["News-Artikel<br/>/news/:slug"]
 
   TEAMS --> JOIN["Lust, Liga zu spielen?<br/>/saison/aktuell/mitmachen"]
   TEAMS --> T1["TFVM 1<br/>/saison/aktuell/team1"]
@@ -64,14 +69,14 @@ flowchart TD
   classDef ext fill:#fff4e0,stroke:#c48a00,color:#1a1a1a
   classDef foot fill:#eef6ee,stroke:#4a8a4a,color:#1a1a1a
   class TEAMS,TUT,MEDIA,CLUB dropdown
-  class HOME,NEWS,VENUES,POST,CAT,JOIN,T1,T2,T3,T4,T5,DYP,KJT,IG,YT,MEMBER,HIST,PRESS,LEGAL page
+  class HOME,NEWS,VENUES,POST,JOIN,T1,T2,T3,T4,T5,DYP,KJT,IG,YT,MEMBER,HIST,PRESS,LEGAL page
   class KICKER,LOGIN ext
   class FOOT,IMP,DS,KONTAKT,FOERD foot
 ```
 
 ## CMS page tree
 
-All theme pages under `cms/themes/tfvm/pages/`. Red nodes exist as pages but are **not in the main nav**.
+All theme pages under `cms/themes/tfvm/pages/`, with their **CMS URLs**. Red nodes are not in the main nav of the React app.
 
 ```mermaid
 flowchart LR
@@ -138,22 +143,32 @@ flowchart LR
 
 ## Pages not in the main nav
 
-| Page | URL | How it is reached |
-|---|---|---|
-| Kalender | `/kalender` | Redirects to Kickerstudio; linked from News sidebar and DYP |
-| Event details | `/kalender/details/:event_slug/:event_id/` | Calendar plugin |
-| Livestream | `/livestream` | Direct URL only |
-| Newsletter | `/tfvm/newsletter` | Direct URL only |
-| Newsletter Abmeldung | `/tfvm/newsletter/abmeldung` | Linked from newsletter page |
-| Sponsoren | `/sponsoren` | Direct URL only |
-| Mitglieder Verifikation | `/members-verify` | Twig site only, where the header still links to it; removed from the React app |
-| Mitglieder Cockpit | `/dadm/macp` | Direct URL only |
-| Satzung | `/orga/satzung` | Page exists; Vereinsrechtliches links to PDF instead |
-| Beitragsordnung | `/orga/beitragsordnung` | Same |
-| Strafordnung | `/orga/strafordnung` | Same |
-| Mitgliedsausweis | `/orga/mitgliedsausweis` | Same |
-| Vereinsleistungen | `/vereinsleistungen` | Same |
-| Wartungs-Modus | `/wartungs-modus` | Utility page |
-| Förderer | `/foerderer` | Footer |
-| Impressum | `/rechtliches/impressum` | Footer |
-| Datenschutz | `/rechtliches/datenschutz` | Footer |
+"Next" is what the public site answers. It was read from the source on 2026-12-28
+(`PagesController::EXPOSED`, `web/app/`, `web/redirects.ts`), not requested page by page.
+
+| Page | CMS URL | Next | How it is reached |
+|---|---|---|---|
+| News-Kategorie | `/kategorie/:slug` | 404 | Twig news pages |
+| Kalender | `/kalender` | Redirect to Kickerstudio | Twig news sidebar and DYP page |
+| Event details | `/kalender/details/:event_slug/:event_id/` | 404 | Calendar plugin |
+| Livestream | `/livestream` | 404 | Direct URL only |
+| Newsletter | `/tfvm/newsletter` | 404 | Direct URL only |
+| Newsletter Abmeldung | `/tfvm/newsletter/abmeldung` | 404 | Newsletter page |
+| Sponsoren | `/sponsoren` | 404 | Direct URL only |
+| Mitglieder Verifikation | `/members-verify` | 404, removed on purpose | Twig header |
+| Mitglieder Cockpit | `/dadm/macp` | 404 | Hidden page, backend users only |
+| Wartungs-Modus | `/wartungs-modus` | 404 | Utility page |
+| Satzung | `/orga/satzung` | Served | Direct URL; Vereinsrechtliches links to the PDF instead |
+| Beitragsordnung | `/orga/beitragsordnung` | Served | Same |
+| Strafordnung | `/orga/strafordnung` | Served | Same |
+| Mitgliedsausweis | `/orga/mitgliedsausweis` | Served | Same |
+| Vereinsleistungen | `/vereinsleistungen` | Served | Same |
+| Förderer | `/foerderer` | Served | Footer |
+| Impressum | `/rechtliches/impressum` | Served | Footer |
+| Datenschutz | `/rechtliches/datenschutz` | Served | Footer |
+
+Twig also uses `/news/2` for the second news page. Next uses `/news?page=2` and treats
+`/news/2` as an article address.
+
+Whether the public pages that answer 404 are meant to disappear is unresolved; see
+[`go-live.md`](go-live.md#questions-for-the-project-owner).

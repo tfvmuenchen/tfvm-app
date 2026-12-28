@@ -1,13 +1,13 @@
 # CMS endpoints
 
-JSON API that the React frontends consume from October CMS.
+JSON API that the Next.js frontend consumes from October CMS.
 
 Source: plugin `cms/plugins/tfvm/api`.
 
 - **Routes:** `cms/plugins/tfvm/api/routes.php`
 - **Controllers:** `cms/plugins/tfvm/api/http/controllers/PostsController.php`, `cms/plugins/tfvm/api/http/controllers/PagesController.php`, `cms/plugins/tfvm/api/http/controllers/NavigationController.php`, `cms/plugins/tfvm/api/http/controllers/SiteController.php`
 - **Response shapes:** `cms/plugins/tfvm/api/classes/PostTransformer.php` (posts). Page JSON is built in `PagesController`. Image sizes come from `cms/plugins/tfvm/api/classes/ImageDimensions.php`.
-- **Client:** `web/lib/cms.ts` (server-side), `web2/src/api/posts.ts` (browser)
+- **Client:** `web/lib/cms.ts` (server-side only)
 
 All responses are `application/json`. URLs inside a payload are root-relative once
 `RELATIVE_LINKS=true` is set on that machine (October's `system.relative_links`) and
@@ -23,7 +23,10 @@ resolves them against its own origin instead of the internal container host.
 | Frontend server → CMS, local dev | `http://localhost:8080` (default in `web/lib/cms.ts`) |
 
 Rate limit: **60 requests per minute per IP** (`throttle:tfvm-api`, defined in
-`cms/plugins/tfvm/api/Plugin.php`). Exceeding it returns `429`.
+`cms/plugins/tfvm/api/Plugin.php`). Exceeding it returns `429`. All requests from Next come
+from one IP, so visitors share the limit. The cache in `web/lib/cms.ts` keeps normal traffic
+well below it. When it is exceeded and nothing is cached, a CMS page answers `500`, while the
+homepage and news show their error texts.
 
 ## Endpoints
 
@@ -32,7 +35,7 @@ Rate limit: **60 requests per minute per IP** (`throttle:tfvm-api`, defined in
 | `GET` | `/api/v1/posts` | Paginated list of published blog posts |
 | `GET` | `/api/v1/posts/{slug}` | Single published blog post incl. content |
 | `GET` | `/api/v1/pages/{path}` | One allowlisted static theme page |
-| `GET` | `/api/v1/navigation` | Header menu mirrored from the Twig theme |
+| `GET` | `/api/v1/navigation` | Header menu of the React app |
 | `GET` | `/api/v1/site` | Startseite settings: section titles, info-block links, venue address, and map position |
 
 `/api/v1/posts` serves **RainLab.Blog posts only**. `/api/v1/pages/{path}` serves an
@@ -140,15 +143,10 @@ render, so October's fallback `{% page %}` returns only the page body. Twig in t
 (for example `{% content %}` on Spielstätten) is rendered. The theme nav and footer are
 not included.
 
-Only these theme files are exposed (names without `.htm`):
-
-- `turniere-trainings/dyp`, `turniere-trainings/kjt`
-- `tfvm/geschichte`, `tfvm/mitgliedwerden`, `tfvm/presse`, `tfvm/vereinsrechtliches`, `tfvm/foerderer`
-- `orga/vsatzung`, `orga/vstrafordnung`, `orga/vbeitragsordnung`, `orga/vleistungen`, `orga/vausweis`
-- `rechtliches/impressum`, `rechtliches/datenschutz`
-- `orte/spielstaetten`
-- `team/mitmachen`, `team/team1` … `team/team5`
-- `media/medien`
+Only the theme files listed in `PagesController::EXPOSED` are available. How to add one is in
+[`navigation.md`](navigation.md#adding-a-cms-page-to-the-react-app). From `media/instagram`
+the frontend uses only the metadata; the posts on that page come from the Instagram Graph API
+(`web/lib/instagram.ts`).
 
 A missing URL, a hidden page (`is_hidden`), or any file not on that list returns `404`.
 The allowlist is checked before render, so those other pages' PHP never runs.
@@ -182,10 +180,10 @@ not-found page.
 
 ### `GET /api/v1/navigation`
 
-The header menu from `cms/themes/tfvm/partials/nav-items.htm`, as JSON. The partial is
-not rendered and is left in place for the Twig site. Labels are duplicated in
-`cms/plugins/tfvm/api/classes/NavigationMenu.php`. How to keep the two copies in sync,
-and a future single-source outlook, is in [`docs/navigation.md`](navigation.md). A theme page is stored there as its
+The header menu of the React app as JSON. The Twig site has its own copy in
+`cms/themes/tfvm/partials/nav-items.htm`, which is not read here. The entries are defined in
+`cms/plugins/tfvm/api/classes/NavigationMenu.php`. How the two copies relate, and a
+future single-source outlook, is in [`docs/navigation.md`](navigation.md). A theme page is stored there as its
 file name (`news/news`, `team/team1`, …) and resolved with `Cms::pageUrl()`, the same
 helper as the Twig `| page` filter, then reduced to a root-relative path. `/` and
 `/adm` stay literal. The Kickerstudio URL stays absolute.
@@ -218,10 +216,10 @@ endpoint always returns `Login` pointing at `/adm`.
       "heading": "Tischfussball aus der Landeshauptstadt",
       "href": "/"
     },
-    { "label": "News", "heading": "News", "href": "/news" },
+    { "label": "News", "heading": "Was sich bei uns so tut.", "href": "/news" },
     {
       "label": "Mannschaften",
-      "heading": "Mannschaften",
+      "heading": "Wer spielt eigentlich wo?",
       "href": null,
       "children": [
         { "label": "Lust, Liga zu spielen?", "href": "/saison/aktuell/mitmachen" },
@@ -325,7 +323,8 @@ when that value is not an array, or when the request fails.
 
 ## Object shapes
 
-Mirrored in TypeScript in `web/types/post.ts` and `web2/src/types/post.ts`.
+Mirrored in TypeScript in `web/types/post.ts`, `web/types/page.ts`, `web/types/site.ts` and
+`web/components/navigation/navigation.ts`.
 
 | Object | Fields |
 |---|---|
@@ -357,7 +356,24 @@ stays byte for byte the same.
 
 The frontend's `renderCmsHtml()` (`web/lib/cmsHtml.tsx`) swaps a tag for `CmsImage`
 (`next/image`) only when it has a `/storage/` or `/public/` source and both dimensions.
-Every other `<img>` is rendered as it is.
+Every other `<img>` is rendered as it is, including external images and tags with an empty
+`src`.
+
+Why it works this way:
+
+- The CMS supplies the dimensions because `next/image` cannot read the size of a runtime
+  file, and without them the page shifts while images load.
+- The PHP side changes attributes with a regular expression, because `DOMDocument` would
+  rewrite the whole fragment. A literal `>` inside an attribute value ends the match early;
+  that image keeps its original tag.
+- The frontend parses the HTML instead of inserting it as a string. CMS HTML can contain
+  unbalanced tags, which would otherwise break the surrounding layout.
+- The stored files are never resized. Next fetches the original once per width, quality and
+  format, and caches the result in `.next/cache/images`. Resizing files in the CMS is not
+  needed. Next produces WebP; AVIF would need `images.formats` in `web/next.config.ts`.
+- `CmsImage` limits the display size and never enlarges; the limits are in
+  `web/components/image/CmsImage.tsx`. It sets no `sizes`, because a `vw` value would make
+  Next offer far larger files. Only the first featured image of an article gets `priority`.
 
 ## Non-API paths proxied to the CMS
 
@@ -367,7 +383,7 @@ API payloads resolve. `/modules` is not proxied.
 
 | Path | Purpose |
 |---|---|
-| `/storage/:path*` | Uploaded media referenced by `featured_image.url` |
-| `/adm`, `/adm/:path*` | October backend |
-| `/dynamic/:path*` | October combined assets |
-| `/public/:path*` | Theme assets |
+| `/storage/:path*` | Uploads, including `featured_image.url`, and files from the media library |
+| `/adm`, `/adm/:path*` | October backend. Restrictions are in [`go-live.md`](go-live.md) |
+| `/dynamic/:path*` | Uploads from October 1, before they are copied to `/storage` |
+| `/public/:path*` | Media library files used in theme pages, such as photos and PDFs |
