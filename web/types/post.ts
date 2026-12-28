@@ -29,7 +29,6 @@ export type PostListItem = {
 }
 
 export type PostDetail = PostListItem & {
-  content: string
   content_html: string
   featured_images: FeaturedImage[]
 }

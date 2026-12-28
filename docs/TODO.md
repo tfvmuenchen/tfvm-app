@@ -4,16 +4,6 @@ Outstanding work only. Decisions about hosting and cutover are in
 [`go-live.md`](go-live.md). Completed work is documented in the reference documents and in
 [`learnings.md`](learnings.md).
 
-## Remove raw `content` from the post detail JSON
-
-RainLab.Blog keeps two columns on a post. `content` is what the editor saved. `content_html` is written in `beforeValidate` by `Post::formatHtml()`. The frontend renders only `content_html` and has never read `content`. The excerpt does not use the JSON key either.
-
-October still needs the `content` column so the backend can reopen a post and regenerate the HTML. Only the JSON copy should go.
-
-- [ ] Drop `'content' => $post->content` from `detail()` in `cms/plugins/tfvm/api/classes/PostTransformer.php`. Keep `content_html`.
-- [ ] Drop `content` from `PostDetail` in `web/types/post.ts`.
-- [ ] Remove `content` from the `GET /api/v1/posts/{slug}` example in `docs/cms-endpoints.md`.
-
 ## CMS pages render no meta description
 
 Lighthouse reports "Document does not have a meta description" on CMS pages. Checked on the

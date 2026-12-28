@@ -23,7 +23,6 @@ class PostTransformer
     public function detail(Post $post): array
     {
         return array_merge($this->listItem($post), [
-            'content' => $post->content,
             'content_html' => ImageDimensions::annotateHtml($post->content_html),
             'featured_images' => $this->featuredImages($post),
         ]);

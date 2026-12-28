@@ -111,7 +111,6 @@ The slug must be URL-encoded by the caller. Returns the list-item fields plus th
     "author": { "name": "Max Mustermann" },
     "categories": [{ "id": 3, "name": "Liga", "slug": "liga" }],
     "featured_image": { "url": "/storage/…", "width": 1920, "height": 1080, "title": null, "description": null },
-    "content": "Markdown/HTML wie im Backend eingegeben",
     "content_html": "<p>Gerendertes HTML</p><img src=\"/storage/…\" width=\"1024\" height=\"684\">",
     "featured_images": [
       { "url": "/storage/…", "width": 1920, "height": 1080, "title": null, "description": null }
