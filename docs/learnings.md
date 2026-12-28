@@ -1285,3 +1285,60 @@ Static assets, `public/` files (`/assets/images/tfvm-logo.svg`, `/maps/*`), the 
 none of them reached the CMS log. `pnpm dev` picks up the middleware: pages, `/api`,
 `/storage` and `/adm` work. `pnpm lint` and `tsc --noEmit` pass. A local `pnpm build` was
 not run separately, because `pnpm dev` was up; the Docker build runs the same command.
+
+## 2026-12-28 — What a fresh checkout needs, and where it comes from
+
+Compared `tfvm-dev.zip` (SHA-256 `1b4f69d3…f22d1`) with `cms/` file by file (CRC). Outside
+`storage/`, every untracked file in `cms/` is identical to
+the archive, so Git plus the archive gives the complete CMS code. Tracked files that differ
+from it: `config/system.php`, `bootstrap/app.php`, `pages/media/medien.htm`,
+`partials/nav-items.htm`; new: `pages/media/instagram.htm` and `plugins/tfvm/api`. The
+archive has no SQL dump. `composer.lock` matches `vendor/`, but 13 packages come from
+`gateway.octobercms.com` (licence login) and `nolan/blogsearch` is not in Composer.
+
+`scripts/provision-cms.sh` overlays the archive without overwriting files. Archive files are
+`0640`, so the script opens them for Apache's user. Tested in a fresh clone as a separate
+Compose project: `git status` stayed clean, a second run changed no file, a wrong archive and
+a missing dump each stopped with a message. The import, `october:migrate` (registers
+`Tfvm.Api` 1.0.1), the upload copy (21 files), backend login, pages, images, PDFs and
+`/_next/image` worked. All 5 featured images returned 200 both before and after
+`RELATIVE_LINKS=true`, which was set after the copy.
+
+## 2026-12-28 — Sensitive CMS files were readable over HTTP; allowlist in Apache
+
+Requested one existing file per path and compared the response hash with the file on disk;
+no contents were printed. Before: Apache served 20 of 24 sensitive files unchanged (`.env`,
+`auth.json`, Composer files, theme sources, `themes/tfvm/.git`, logs, sessions, cache). Next
+served 5 of them, all under `/storage`, because it proxies that whole path.
+
+`docker/php/000-default.conf` now serves files only from `assets/` and `resources/` folders
+in `modules`, `plugins` and `themes`, and from `public`, `static`, `dynamic/public`,
+`storage/app/{media,resources,uploads/public}` and `storage/temp/public`. Everything else
+goes to October. After: 0 of 24 through Apache and Next; all 18 public samples still load,
+as do the 69 assets of four backend pages. The change needs `docker compose build cms`.
+
+`storage/app/media/mastore-2026/mastore-2026-verify.csv` is a member list (97 rows, with
+email addresses) in a public folder. CSV files under `storage/app/media` are blocked too.
+`/members-verify` and `/dadm/macp` read it from disk; `/dadm/macp` is a hidden page and
+returns 404 without a backend login. The member card PNGs next to it are still public.
+
+Only the local image was tested. The Nethavn servers were not requested.
+
+## 2026-12-28 — MariaDB initialisation, credentials and Compose behaviour
+
+- With `MARIADB_DATABASE` set, the image creates the database before the init scripts run,
+  and the Adminer dump's plain `CREATE DATABASE` fails (`ERROR 1007`, container exits).
+  Without it, a `mariadb-dump` export has no database to go into. `init.sh` handles both and
+  was tested with both. It also sets `utf8mb4_unicode_ci`, because the server default is
+  `utf8mb4_uca1400_ai_ci`.
+- The variables are ignored when the volume already holds a database. The existing local
+  volume kept its data and login (row counts compared before and after).
+- `DB_*` from the container environment take precedence over October's `.env` file.
+- The dump and `local.env` are mounted with `create_host_path: false`, so Compose reports a
+  missing file instead of creating a directory with its name.
+- After an editor replaces `local.env`, `docker compose restart cms` fails on Docker Desktop
+  with a mount error. `docker compose up -d --force-recreate cms` works.
+- Ports bound to `127.0.0.1` in WSL are reachable from Windows as `localhost` and not on the
+  WSL network address.
+- The seed dump has maintenance mode on: theme pages return 503, while `/api/v1/*` and the
+  backend return 200.

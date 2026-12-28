@@ -1,3 +1,5 @@
+# Local development and production-like testing on one machine. Not a production
+# configuration: see "Development and production" in docs/go-live.md.
 services:
   cms:
     build:
@@ -5,10 +7,20 @@ services:
       dockerfile: Dockerfile
     container_name: tfvm-cms
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80"
+    environment:
+      # Same values as the db service. They take precedence over DB_* in local.env.
+      DB_DATABASE: ${MARIADB_DATABASE:?set it in .env, see .env.example}
+      DB_USERNAME: ${MARIADB_USER:?set it in .env, see .env.example}
+      DB_PASSWORD: ${MARIADB_PASSWORD:?set it in .env, see .env.example}
     volumes:
       - ./cms:/var/www/html
-      - ./docker/php/local.env:/var/www/html/.env:ro
+      - type: bind
+        source: ./docker/php/local.env
+        target: /var/www/html/.env
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
       db:
         condition: service_healthy
@@ -18,12 +30,22 @@ services:
     image: mariadb:11.4
     container_name: tfvm-db
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
     environment:
-      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      # Only read when the volume is empty. Changing them later does not change an
+      # existing database.
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?set it in .env, see .env.example}
+      MARIADB_DATABASE: ${MARIADB_DATABASE:?set it in .env, see .env.example}
+      MARIADB_USER: ${MARIADB_USER:?set it in .env, see .env.example}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?set it in .env, see .env.example}
     volumes:
       - tfvm-db-data:/var/lib/mysql
-      - ./docker/mysql/dumps/dbexport.sql:/docker-imports/dbexport.sql:ro
+      - type: bind
+        source: ./docker/mysql/dumps/dbexport.sql
+        target: /docker-imports/dbexport.sql
+        read_only: true
+        bind:
+          create_host_path: false
       - ./docker/mysql/init.sh:/docker-entrypoint-initdb.d/01-import.sh:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
@@ -58,11 +80,11 @@ services:
     profiles:
       - dev
     ports:
-      - "8081:80"
+      - "127.0.0.1:8081:80"
     environment:
       PMA_HOST: db
-      PMA_USER: ${PMA_USER:-tfvm}
-      PMA_PASSWORD: ${PMA_PASSWORD}
+      PMA_USER: ${MARIADB_USER}
+      PMA_PASSWORD: ${MARIADB_PASSWORD}
     depends_on:
       db:
         condition: service_healthy
