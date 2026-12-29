@@ -16,7 +16,7 @@ class SiteSettings extends SettingModel
     public $settingsFields = 'fields.yaml';
 
     /**
-     * Defaults match the copy on the public site. On load they are copied
+     * The only defaults; the frontend has none of its own. On load they are copied
      * onto keys the saved JSON does not contain. A key that is present is
      * kept, including an empty string or a repeater stored as null.
      */

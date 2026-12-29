@@ -1,6 +1,6 @@
 import { cache } from 'react'
 import { CmsPage } from '@/types/page'
-import type { SiteCopy } from '@/types/site'
+import type { SiteCopy, SiteLink } from '@/types/site'
 import type { NavItem } from '../components/navigation/navigation'
 import type { Paginated, PostDetail, PostListItem } from '../types/post'
 
@@ -68,9 +68,58 @@ export const fetchNavigation = cache(() =>
   request<{ data: NavItem[] }>('/api/v1/navigation', { revalidate: shellRevalidate }),
 )
 
-export const fetchSite = cache(() =>
-  request<{ data: SiteCopy }>('/api/v1/site', { revalidate: shellRevalidate }),
-)
+const siteTextFields = [
+  'missionTitle',
+  'missionHeadline',
+  'missionDescription',
+  'instagramTitle',
+  'newsTitle',
+  'communityTitle',
+  'venueTitle',
+  'venueAddress',
+] as const satisfies readonly (keyof SiteCopy)[]
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+function isSiteLink(value: unknown): value is SiteLink {
+  return isRecord(value) && typeof value.title === 'string' && typeof value.url === 'string'
+}
+
+/** Checks the structure only. Trimming and range checks are done by the CMS. */
+function isSiteCopy(value: unknown): value is SiteCopy {
+  return (
+    isRecord(value) &&
+    siteTextFields.every((field) => typeof value[field] === 'string') &&
+    [value.venueLatitude, value.venueLongitude].every(
+      (coordinate) => coordinate === null || typeof coordinate === 'number',
+    ) &&
+    [value.infoQrCodes, value.infoLinks].every(
+      (links) => Array.isArray(links) && links.every(isSiteLink),
+    )
+  )
+}
+
+/**
+ * `null` means there is no usable response. An empty field in a response is the editor's
+ * choice. Never rejects, so a route can start the request early without awaiting it.
+ */
+export const fetchSite = cache(async (): Promise<SiteCopy | null> => {
+  try {
+    const { data } = await request<{ data: unknown }>('/api/v1/site', {
+      revalidate: shellRevalidate,
+    })
+    if (!isSiteCopy(data)) {
+      throw new Error('Unexpected /api/v1/site response')
+    }
+
+    return data
+  } catch (error) {
+    console.error('Site settings unavailable', error)
+    return null
+  }
+})
 
 export const fetchPage = cache((path: string) => {
   const segments = path

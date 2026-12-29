@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ColsLayout } from '@/components/layout/ColsLayout'
-import { fetchPage, isNotFound } from '@/lib/cms'
+import { fetchPage, fetchSite, isNotFound } from '@/lib/cms'
 import { toCmsPath, toPublicPath } from '@/lib/paths'
 
 import { AsyncBoundary } from '@/components/errorBoundary/AsyncBoundary'
@@ -38,6 +38,8 @@ export async function generateMetadata({ params }: CmsPageProps): Promise<Metada
 
 export default async function CmsPageRoute({ params }: CmsPageProps) {
   const { slug } = await params
+  // For `InfoBlock`, which only renders once the page has loaded.
+  void fetchSite()
   const promise = fetchPage(toCmsPath(requestPath(slug)))
 
   // Todo: is this still needed

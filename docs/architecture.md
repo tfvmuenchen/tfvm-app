@@ -67,6 +67,32 @@ minutes. Next's Data Cache keeps working under `force-dynamic`, and stale entrie
 pages through a CMS outage. An edit appears after up to a minute plus one more visit. A
 webhook that invalidates the cache would allow longer lifetimes; it is not planned.
 
+## October is the only source of editorial content
+
+**Requirement.** Texts, addresses, coordinates and links that editors maintain exist only in
+October. The frontend contains no copy of them, in whatever form. An empty field is the
+editor's decision and is never filled in.
+
+**Why.** Two copies drift apart. The frontend copy also brought back content that editors had
+removed, including outdated links and WhatsApp invitations.
+
+**Basis.** Owner decision, 2026-12-29.
+
+**Current implementation.** Defaults for settings that were never saved are in
+`SiteSettings::initSettingsData()`. `fetchSite()` in `web/lib/cms.ts` returns the CMS data, or
+`null` when there is no usable response. It never rejects, so routes can start the request
+early.
+
+- **Empty content:** headings, lists, cards and the map are left out when they have nothing to
+  show.
+- **Unavailable content:** the Data Cache covers outages. Without a cached response, the
+  homepage shows a message and its other sections, pages and articles render without the info
+  block, and a page that cannot be loaded shows `web/app/(site)/error.tsx` with status 500.
+  Error texts are written in the frontend and contain no technical details.
+
+**Open.** While the database is down, October returns its defaults as a successful response;
+see [`TODO.md`](TODO.md#open-findings).
+
 ## Next.js is the public origin
 
 **Requirement.** Visitors use one host. Links and media URLs in API responses are

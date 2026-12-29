@@ -1,13 +1,9 @@
 'use client'
 
-import React from 'react'
-
-export function LoadError(errorMessage: string, custom: string = "Couldn't load") {
+export function LoadError(message = 'Dieser Inhalt konnte nicht geladen werden.') {
   return (
-    <div className="error text-xl">
-      <p>
-        {custom}: {errorMessage}
-      </p>
+    <div className="error text-xl text-white">
+      <p>{message}</p>
     </div>
   )
 }

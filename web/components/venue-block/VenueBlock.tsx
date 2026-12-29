@@ -1,6 +1,6 @@
 import { Card } from '../layout/card/Card'
 import { VenueMapBoundary } from './VenueMapBoundary'
-import { loadSiteCopy } from '@/lib/siteCopy'
+import { fetchSite } from '@/lib/cms'
 
 function mapLabel(address: string) {
   const lines = address
@@ -8,20 +8,29 @@ function mapLabel(address: string) {
     .map((line) => line.trim())
     .filter((line) => line !== '')
 
-  return `Karte: ${lines.join(', ')}`
+  return lines.length > 0 ? `Karte: ${lines.join(', ')}` : 'Karte'
 }
 
 export async function VenueBlock() {
-  const site = await loadSiteCopy()
+  const site = await fetchSite()
+  if (site === null) {
+    return null
+  }
+
+  const { venueAddress: address, venueLatitude: latitude, venueLongitude: longitude } = site
+  const map =
+    latitude !== null && longitude !== null ? (
+      <VenueMapBoundary latitude={latitude} longitude={longitude} label={mapLabel(address)} />
+    ) : null
+
+  if (map === null && address === '') {
+    return null
+  }
 
   return (
     <Card className="overflow-hidden px-3 pt-3">
-      <VenueMapBoundary
-        latitude={site.venueLatitude}
-        longitude={site.venueLongitude}
-        label={mapLabel(site.venueAddress)}
-      />
-      <address className="px-5 pt-4 whitespace-pre-line not-italic">{site.venueAddress}</address>
+      {map}
+      {address && <address className="px-5 pt-4 whitespace-pre-line not-italic">{address}</address>}
     </Card>
   )
 }

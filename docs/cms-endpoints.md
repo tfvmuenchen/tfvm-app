@@ -25,8 +25,8 @@ resolves them against its own origin instead of the internal container host.
 Rate limit: **60 requests per minute per IP** (`throttle:tfvm-api`, defined in
 `cms/plugins/tfvm/api/Plugin.php`). Exceeding it returns `429`. All requests from Next come
 from one IP, so visitors share the limit. The cache in `web/lib/cms.ts` keeps normal traffic
-well below it. When it is exceeded and nothing is cached, a CMS page answers `500`, while the
-homepage and news show their error texts.
+well below it. When it is exceeded and nothing is cached, a CMS page answers `500` with an
+error text, while the homepage and news answer `200` with theirs.
 
 ## Endpoints
 
@@ -314,11 +314,15 @@ that can contain a newline. The other text fields are single lines.
 `instagramTitle` is the section title above the Instagram preview on the homepage.
 `newsTitle` is the section title above the news list on the homepage. The news page
 heading stays in `web/app/(site)/news/_components/NewsHeader.tsx` and is not this field.
-The TypeScript shape is `SiteCopy` in `web/types/site.ts`. `loadSiteCopy()` in
-`web/lib/siteCopy.ts` keeps the built-in sentence when a text field is empty, and the
-built-in pin when a coordinate is missing. A JSON array of QR codes or links is the
-editor's list, including `[]`, which renders no rows. The built-in lists are used
-when that value is not an array, or when the request fails.
+The TypeScript shape is `SiteCopy` in `web/types/site.ts`. The frontend has no defaults of its
+own: an empty text, list or coordinate leaves out the element it belongs to. The map needs
+both coordinates; the address is shown without it.
+
+`fetchSite()` in `web/lib/cms.ts` checks that every field is present and has the right type. If
+one is not, or the request fails, it logs the reason and returns `null`. **A new field
+therefore has to be deployed in the plugin before the frontend that expects it.** What visitors
+see without a response is described in
+[`architecture.md`](architecture.md#october-is-the-only-source-of-editorial-content).
 
 ## Object shapes
 

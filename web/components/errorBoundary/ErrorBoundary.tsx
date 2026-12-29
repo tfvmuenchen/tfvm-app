@@ -1,35 +1,23 @@
 'use client'
-import React, { Component, ReactNode } from 'react'
+import { Component, ReactNode } from 'react'
 
 type ErrorBoundaryProps = {
   children: ReactNode
-  fallback?: (errorMessage: string) => ReactNode
+  /** Gets no error details, so none can reach visitors. */
+  fallback: () => ReactNode
 }
 type ErrorBoundaryState = {
-  error: string | null
+  hasError: boolean
 }
 
 export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
-  state = { error: null }
-  static getDerivedStateFromError(error: unknown) {
-    if (error instanceof Error) {
-      return { error: error.message }
-    }
-    return { error }
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
   }
 
   render() {
-    if (this.props.fallback && this.state.error) {
-      return this.props.fallback(this.state.error)
-    }
-
-    if (this.state.error) {
-      return (
-        <div className="error">
-          <p className="text-xl">{this.state.error}</p>
-        </div>
-      )
-    }
-    return this.props.children
+    return this.state.hasError ? this.props.fallback() : this.props.children
   }
 }

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { fetchPost, isNotFound } from '@/lib/cms'
+import { fetchPost, fetchSite, isNotFound } from '@/lib/cms'
 import { renderCmsHtml } from '@/lib/cmsHtml'
 import { BasicLayout, ColsLayout } from '@/components/layout/ColsLayout'
 import { NewsHeader } from '../_components/NewsHeader'
@@ -24,6 +24,8 @@ function BackToNews() {
 
 export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
   const { slug } = await params
+  // For `InfoBlock`, which only renders once the post has loaded.
+  void fetchSite()
 
   let post
   try {
@@ -35,7 +37,7 @@ export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
 
     return (
       <section>
-        <p className="status error">News konnten nicht geladen werden.</p>
+        <p className="status error text-white">News konnten nicht geladen werden.</p>
         <BackToNews />
       </section>
     )

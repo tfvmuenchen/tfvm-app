@@ -732,6 +732,9 @@ Verified with that curl, compared with `initSettingsData()` in
 
 ## 2026-12-10 — Absent Startseite keys are filled; a saved empty list stays empty
 
+> Note: `web/lib/siteCopy.ts` and its built-in copy were removed on 2026-12-29. See "The
+> frontend has no editorial content of its own".
+
 `php artisan tinker --execute` in the `tfvm-cms` container read
 `system_settings` item `tfvm_api_site_settings` before loading the model. The
 stored JSON keys are `heroTitle`, `heroSubtitle`, `missionTitle`,
@@ -1006,7 +1009,8 @@ seconds exhausted it, after which `[...slug]` pages returned 500 while `/`, `/ne
 ## 2026-12-11 — Page latency halved by caching the menu and site copy, and by `cache()`
 
 > Note: Posts and pages are cached too since the next entry. Member verification was removed
-> on 2026-12-27.
+> on 2026-12-27. `loadSiteCopy` and `builtinSiteCopy` were removed on 2026-12-29; the routes
+> that show the info block now start the request themselves.
 
 Measured by logging the start and end of every call in `request()` (`web/lib/cms.ts`)
 against the production build on port 3005, which showed what the previous entry's
@@ -1166,6 +1170,7 @@ live host.
 
 > Note: The recommendation and the failing image build are superseded by "Runtime-only CMS
 > access for the `web` image" (2026-12-27).
+> `loadSiteCopy` and `builtinSiteCopy` were removed on 2026-12-29.
 
 Run in a worktree of `5d22823` (`../tfvm-test-dynamic`, branch `test/no-force-dynamic`) with
 only `export const dynamic = 'force-dynamic'` removed from `web/app/(home)/page.tsx`. Each
@@ -1313,7 +1318,8 @@ Verified with `curl` against the local `tfvm-cms` container and the `pnpm build`
 
 ## 2026-12-27 — Runtime-only CMS access for the `web` image
 
-> Note: The resulting requirements are in `architecture.md`.
+> Note: The resulting requirements are in `architecture.md`. The built-in site copy mentioned
+> below was removed on 2026-12-29.
 
 Decision by the project owner: the production image must build without a CMS and get all
 environment settings at runtime. The ISR latency gain (about 5 ms against 50 ms) was not
@@ -1480,3 +1486,35 @@ Verified: local. CLI session and smoke tests against `pnpm dev`; smoke tests aga
 container and one without a CMS; visual tests against `web-test`; calls counted in the
 `tfvm-cms` access log; `find` in both images.
 Status: the map and the Instagram feed are not covered by the visual tests.
+
+## 2026-12-29 — The frontend has no editorial content of its own
+
+Topic: API and site settings
+
+`web/lib/siteCopy.ts` is gone. `fetchSite()` returns the CMS data or `null`.
+
+- **Unchanged with complete content:** screenshots of `/`, `/orte/spielstaetten`,
+  `/news/pizza-cat` and `/news` at 1440 and 390 px are byte-identical before and after.
+- **Not in the image:** the old image had the address, a WhatsApp link, "Unsere Leidenschaft"
+  and the latitude in 3 files each, the new one in none. It was built with the CMS stopped.
+- **Requests with a cold cache:** pages and articles start `/navigation`, `/site` and their own
+  request within 2 ms. `/news` and `/medien/instagram` no longer request `/site`.
+- **Only `/site` fails** (500, not JSON, or a missing field): pages and articles return 200
+  without the info block. The homepage shows its message and the news. A failed response is not
+  cached, so every view asks again.
+- **CMS stopped, warm cache:** full content for 100 s, past the 60 s lifetime.
+- **CMS stopped, cold cache:** `/`, `/news` and articles return 200 with an error text. A CMS
+  page returns 500. The text from `error.tsx` is not in that HTML; the browser adds it with
+  JavaScript. The same container recovered on the first view after the CMS was back.
+- The server log had no unhandled rejections in any of these runs.
+
+**Database stopped, CMS running:** `/api/v1/site` returns 200 with the defaults from
+`initSettingsData()` after 6 to 10 s, because `SiteSettings::getSettingsRecord()` returns `null`
+when `System::hasDatabase()` is false. `/api/v1/posts/pizza-cat` returns 500. The homepage
+switched to the defaults 63 to 79 s after the stop, and back between 24 and 36 s after the
+database was started again.
+
+Verified: local, production image. Failures of `/site` alone came from a temporary proxy in
+front of October; empty texts, lists and an invalid latitude were also saved in October itself
+and the record was restored byte for byte.
+Status: the database case is open, see `TODO.md`.

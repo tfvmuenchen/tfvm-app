@@ -1,13 +1,12 @@
 import { InfoBlock } from '@/components/info-block/InfoBlock'
 import { VenueBlock } from '@/components/venue-block/VenueBlock'
-import { ColsLayout } from '@/components/layout/ColsLayout'
+import { BasicLayout, ColsLayout } from '@/components/layout/ColsLayout'
 import Link from 'next/link'
 import { AsyncBoundary } from '@/components/errorBoundary/AsyncBoundary'
-import { fetchPosts } from '@/lib/cms'
-import { loadSiteCopy } from '@/lib/siteCopy'
+import { fetchPosts, fetchSite } from '@/lib/cms'
 import { ListNews } from '@/app/(site)/news/_components/ListNews'
 import { SectionTitle } from '@/components/ui/section-title'
-import { ArrowRight, } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { FaInstagram } from 'react-icons/fa'
 import { cn } from 'cn'
 import { Mission } from './_components/mission'
@@ -20,31 +19,51 @@ const moreLinkWrapCss = 'ps-12'
 const moreLinkCss = 'flex items-center gap-1 text-brand'
 
 export default async function HomePage() {
-  const site = await loadSiteCopy()
+  const site = await fetchSite()
+
+  const hasMission =
+    site !== null &&
+    [site.missionTitle, site.missionHeadline, site.missionDescription].some(Boolean)
+  const hasInfo = site !== null && (site.infoQrCodes.length > 0 || site.infoLinks.length > 0)
+  const hasVenue =
+    site !== null &&
+    (site.venueAddress !== '' || (site.venueLatitude !== null && site.venueLongitude !== null))
 
   return (
     <>
-      <div data-layout="home:mission" className="w-full bg-card pt-5 pb-3 mb-16">
-        <ColsLayout card={false} className="mb-0 px-4">
-          <Mission
-            title={site.missionTitle}
-            headline={site.missionHeadline}
-            description={site.missionDescription}
-          />
-        </ColsLayout>
-      </div>
+      {site === null && (
+        <BasicLayout className="px-4 py-8">
+          <p className="status error text-white">
+            Einige Inhalte der Startseite sind gerade nicht verfügbar. Bitte versuche es später noch
+            einmal.
+          </p>
+        </BasicLayout>
+      )}
+      {hasMission && (
+        <div data-layout="home:mission" className="w-full bg-card pt-5 pb-3 mb-16">
+          <ColsLayout card={false} className="mb-0 px-4">
+            <Mission
+              title={site.missionTitle}
+              headline={site.missionHeadline}
+              description={site.missionDescription}
+            />
+          </ColsLayout>
+        </div>
+      )}
       <ColsLayout card={false} className="px-4">
         <section>
           <div data-layout="home:instagram" className={headerRowCss}>
-            <SectionTitle className={cn('mb-0', titleCss)}>
-              <span className="inline-flex items-center gap-3">
-                {site.instagramTitle}
-                <FaInstagram
-                  aria-hidden
-                  className="size-5 shrink-0 text-current opacity-70 sm:size-6"
-                />
-              </span>
-            </SectionTitle>
+            {site?.instagramTitle && (
+              <SectionTitle className={cn('mb-0', titleCss)}>
+                <span className="inline-flex items-center gap-3">
+                  {site.instagramTitle}
+                  <FaInstagram
+                    aria-hidden
+                    className="size-5 shrink-0 text-current opacity-70 sm:size-6"
+                  />
+                </span>
+              </SectionTitle>
+            )}
             <div className={moreLinkWrapCss}>
               <Link className={moreLinkCss} href="/medien/instagram">
                 Weitere Beiträge <ArrowRight className="stroke-brand" />
@@ -57,7 +76,9 @@ export default async function HomePage() {
           </AsyncBoundary>
 
           <div data-layout="home:news" className={cn('mt-8', headerRowCss)}>
-            <SectionTitle className={cn('mb-0', titleCss)}>{site.newsTitle}</SectionTitle>
+            {site?.newsTitle && (
+              <SectionTitle className={cn('mb-0', titleCss)}>{site.newsTitle}</SectionTitle>
+            )}
             <div className={moreLinkWrapCss}>
               <Link className={moreLinkCss} href="/news">
                 Weitere Beiträge unter News <ArrowRight className="stroke-brand" />
@@ -70,10 +91,22 @@ export default async function HomePage() {
           </AsyncBoundary>
         </section>
         <aside>
-          <SectionTitle className={titleCss}>{site.communityTitle}</SectionTitle>
-          <InfoBlock />
-          <SectionTitle className={cn('mt-8', titleCss)}>{site.venueTitle}</SectionTitle>
-          <VenueBlock />
+          {hasInfo && (
+            <>
+              {site.communityTitle && (
+                <SectionTitle className={titleCss}>{site.communityTitle}</SectionTitle>
+              )}
+              <InfoBlock />
+            </>
+          )}
+          {hasVenue && (
+            <>
+              {site.venueTitle && (
+                <SectionTitle className={cn('mt-8', titleCss)}>{site.venueTitle}</SectionTitle>
+              )}
+              <VenueBlock />
+            </>
+          )}
         </aside>
       </ColsLayout>
     </>

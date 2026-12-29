@@ -4,7 +4,7 @@ import { LoadError } from './LoadError'
 
 type AsyncBoundaryProps = Readonly<{
   loading: ReactNode
-  error?: (errorMessage: string) => ReactNode
+  error?: () => ReactNode
   children: ReactNode
 }>
 

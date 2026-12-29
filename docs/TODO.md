@@ -37,8 +37,13 @@ their theme file (checked in the repository on 28 December 2026).
   again first.
 - [ ] **The Kickerflat link has no accessible name.** On `/tfvm/mitglied-werden` it contains
   only an image without `alt` text. The image is in the theme page.
-- [ ] **Default homepage texts exist twice** and already differ: the address in
-  `web/lib/siteCopy.ts` lacks "(Neuperlach)", which `SiteSettings::initSettingsData()` has.
+- [ ] **A database outage puts default texts on the site.** While MariaDB is down,
+  `GET /api/v1/site` answers `200` with the values from `SiteSettings::initSettingsData()`.
+  Next caches them in place of the saved content until the database is back and the cache is
+  refreshed. Proposed fix, not tried: answer `503` in `SiteController` when
+  `App::hasDatabase()` is false, so Next keeps the content it has. Found on 2026-12-29.
+- [ ] **"Seite nicht gefunden" and "Beitrag nicht gefunden" are hard to read:** dark text on
+  the dark page background, in both `not-found.tsx` files. Found on 2026-12-29.
 - [ ] **`pnpm --dir web startProd` does not start the frontend.** The `web` service needs
   `--profile prod`.
 
