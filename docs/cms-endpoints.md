@@ -261,6 +261,11 @@ the single settings record `tfvm_api_site_settings` (`Tfvm\Api\Models\SiteSettin
 The six titles are the homepage sections. `infoQrCodes`, `infoLinks`, `venueAddress`,
 and the two coordinates also feed the info block beside CMS pages and news.
 
+If `App::hasDatabase()` is false, the controller returns `503` and
+`{ "message": "Site settings unavailable" }`. It does not return the defaults from
+`initSettingsData()` in that case. With a reachable database, a missing record or a
+missing key still comes back as those defaults.
+
 The six text fields and `venueAddress` are trimmed. A text field saved as an empty
 string comes back as `""`. A key the saved record does not have is filled from
 `initSettingsData()` when the record loads, and comes back as that value. A key that
@@ -318,11 +323,18 @@ The TypeScript shape is `SiteCopy` in `web/types/site.ts`. The frontend has no d
 own: an empty text, list or coordinate leaves out the element it belongs to. The map needs
 both coordinates; the address is shown without it.
 
-`fetchSite()` in `web/lib/cms.ts` checks that every field is present and has the right type. If
-one is not, or the request fails, it logs the reason and returns `null`. **A new field
-therefore has to be deployed in the plugin before the frontend that expects it.** What visitors
-see without a response is described in
+`fetchSite()` in `web/lib/cms.ts` checks that the texts and the two link lists are present
+and have the right type. A coordinate that is missing, not a number, not finite, or outside
+-90..90 / -180..180 becomes `null`; the rest of the response stays, and the map is left
+out. Zero is a valid coordinate. If a text or a list is wrong, or the request fails, it
+logs the reason and returns `null`. **A new field therefore has to be deployed in the
+plugin before the frontend that expects it.** What visitors see without a response is
+described in
 [`architecture.md`](architecture.md#october-is-the-only-source-of-editorial-content).
+
+An HTTP error such as this `503` is not stored in the Data Cache. A `200` whose body
+`fetchSite()` rejects is stored like any other `200`, so it can replace good content
+until the next successful refresh.
 
 ## Object shapes
 

@@ -14,5 +14,12 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   runtime: 'nodejs',
-  matcher: ['/api/:path*', '/adm', '/adm/:path*', '/dynamic/:path*', '/public/:path*', '/storage/:path*'],
+  matcher: [
+    '/api/:path*',
+    '/adm',
+    '/adm/:path*',
+    '/dynamic/:path*',
+    '/public/:path*',
+    '/storage/:path*',
+  ],
 }

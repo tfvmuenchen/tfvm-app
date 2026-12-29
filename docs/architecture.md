@@ -60,12 +60,18 @@ change without a deployment.
 IP. Without reuse, a few visitors exhaust the limit.
 
 **Basis.** Verified findings, 2026-12-11, "Content fetches cached for 60 s; errors are not",
-and 2026-12-27, "Runtime-only CMS access for the `web` image".
+2026-12-27, "Runtime-only CMS access for the `web` image", and 2026-12-29,
+"`/api/v1/site` returns 503 without a database; invalid coordinates drop only the map".
 
 **Current implementation.** Every CMS fetch sets a 60-second `revalidate`, Instagram 30
 minutes. Next's Data Cache keeps working under `force-dynamic`, and stale entries carry
 pages through a CMS outage. An edit appears after up to a minute plus one more visit. A
 webhook that invalidates the cache would allow longer lifetimes; it is not planned.
+
+The cache stores a successful HTTP response, including a malformed `200`. An HTTP error or
+a failed connection is not stored: existing cached content stays, and without any, each
+view asks the CMS again. A malformed `200` can therefore replace good content until the
+next successful refresh.
 
 ## October is the only source of editorial content
 
@@ -79,9 +85,11 @@ removed, including outdated links and WhatsApp invitations.
 **Basis.** Owner decision, 2026-12-29.
 
 **Current implementation.** Defaults for settings that were never saved are in
-`SiteSettings::initSettingsData()`. `fetchSite()` in `web/lib/cms.ts` returns the CMS data, or
-`null` when there is no usable response. It never rejects, so routes can start the request
-early.
+`SiteSettings::initSettingsData()`. `GET /api/v1/site` returns `503` when
+`App::hasDatabase()` is false, so those defaults cannot pass for saved content while the
+database is down. `fetchSite()` in `web/lib/cms.ts` returns the CMS data, or `null` when there
+is no usable response. It never rejects, so routes can start the request early. An invalid
+coordinate becomes `null` and leaves out only the map.
 
 - **Empty content:** headings, lists, cards and the map are left out when they have nothing to
   show.
@@ -89,9 +97,6 @@ early.
   homepage shows a message and its other sections, pages and articles render without the info
   block, and a page that cannot be loaded shows `web/app/(site)/error.tsx` with status 500.
   Error texts are written in the frontend and contain no technical details.
-
-**Open.** While the database is down, October returns its defaults as a successful response;
-see [`TODO.md`](TODO.md#open-findings).
 
 ## Next.js is the public origin
 

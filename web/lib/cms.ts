@@ -38,9 +38,8 @@ export function isNotFound(error: unknown) {
 }
 
 /**
- * Responses are read from the Data Cache instead of per request. The menu and the site
- * copy are the same on every page and change only on deploy, so their lifetime can grow
- * independently of the one for posts and pages, which editors change.
+ * Responses are read from the Data Cache instead of per request. The menu changes only with
+ * a deployment; site settings, posts and pages are edited in the CMS.
  */
 const shellRevalidate = 60
 const contentRevalidate = 60
@@ -87,18 +86,23 @@ function isSiteLink(value: unknown): value is SiteLink {
   return isRecord(value) && typeof value.title === 'string' && typeof value.url === 'string'
 }
 
-/** Checks the structure only. Trimming and range checks are done by the CMS. */
-function isSiteCopy(value: unknown): value is SiteCopy {
+/** The response before its coordinates are checked. */
+type RawSiteCopy = Omit<SiteCopy, 'venueLatitude' | 'venueLongitude'> & Record<string, unknown>
+
+/** Checks texts and link lists. The coordinates are checked separately in `fetchSite()`. */
+function isRawSiteCopy(value: unknown): value is RawSiteCopy {
   return (
     isRecord(value) &&
     siteTextFields.every((field) => typeof value[field] === 'string') &&
-    [value.venueLatitude, value.venueLongitude].every(
-      (coordinate) => coordinate === null || typeof coordinate === 'number',
-    ) &&
     [value.infoQrCodes, value.infoLinks].every(
       (links) => Array.isArray(links) && links.every(isSiteLink),
     )
   )
+}
+
+/** `null` unless the value is a usable position. MapLibre throws on an invalid one. */
+function coordinate(value: unknown, limit: number) {
+  return typeof value === 'number' && Math.abs(value) <= limit ? value : null
 }
 
 /**
@@ -110,11 +114,16 @@ export const fetchSite = cache(async (): Promise<SiteCopy | null> => {
     const { data } = await request<{ data: unknown }>('/api/v1/site', {
       revalidate: shellRevalidate,
     })
-    if (!isSiteCopy(data)) {
+    if (!isRawSiteCopy(data)) {
       throw new Error('Unexpected /api/v1/site response')
     }
 
-    return data
+    // An invalid coordinate leaves out only the map; the rest of the response stays.
+    return {
+      ...data,
+      venueLatitude: coordinate(data.venueLatitude, 90),
+      venueLongitude: coordinate(data.venueLongitude, 180),
+    }
   } catch (error) {
     console.error('Site settings unavailable', error)
     return null

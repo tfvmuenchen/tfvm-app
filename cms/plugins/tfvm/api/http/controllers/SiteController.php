@@ -1,5 +1,6 @@
 <?php namespace Tfvm\Api\Http\Controllers;
 
+use App;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Tfvm\Api\Models\SiteSettings;
@@ -22,6 +23,11 @@ class SiteController extends Controller
 
     public function index(): JsonResponse
     {
+        // Without a database, SiteSettings returns its defaults, which must not pass for saved content.
+        if (!App::hasDatabase()) {
+            return response()->json(['message' => 'Site settings unavailable'], 503);
+        }
+
         $data = [];
 
         foreach (self::FIELDS as $field) {

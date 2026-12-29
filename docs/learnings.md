@@ -1489,6 +1489,9 @@ Status: the map and the Instagram feed are not covered by the visual tests.
 
 ## 2026-12-29 — The frontend has no editorial content of its own
 
+> Note, 2026-12-29: `/api/v1/site` now answers `503` while the database is down. A
+> malformed `200` is cached; see the later entry of the same day.
+
 Topic: API and site settings
 
 `web/lib/siteCopy.ts` is gone. `fetchSite()` returns the CMS data or `null`.
@@ -1518,3 +1521,45 @@ Verified: local, production image. Failures of `/site` alone came from a tempora
 front of October; empty texts, lists and an invalid latitude were also saved in October itself
 and the record was restored byte for byte.
 Status: the database case is open, see `TODO.md`.
+
+## 2026-12-29 — `/api/v1/site` returns 503 without a database; invalid coordinates drop only the map
+
+Topic: API and site settings
+
+`SiteController` now answers `503` with `{"message":"Site settings unavailable"}` when
+`App::hasDatabase()` is false. `System::hasDatabase()` was not used: with `APP_DEBUG=false`
+it can stay `true` from `storage/cms/manifest.php` after a successful check.
+
+- **Development CMS, database stopped:** `/api/v1/site` returned `503` in about 7 s
+  (13 s on the first stop). `/api/v1/navigation` stayed `200`. `/api/v1/posts/pizza-cat`
+  returned `500`. After the CMS was restarted with MariaDB still down, `/site` was still
+  `503`. After MariaDB came back, the body matched the saved response.
+- **`APP_DEBUG=false`:** a second CMS container used its own copies of `storage/cms`,
+  `storage/framework` and `storage/logs`. With and without that container's
+  `manifest.php` (`database.check` true), a stopped database still produced `503`, never
+  the defaults. The development tree still had no `storage/cms/manifest.php`.
+- **Database reachable:** a missing settings record and a missing `instagramTitle` still
+  returned the `initSettingsData()` values with `200`.
+- **Warm cache:** the homepage kept "Unsere Mission" for 95 s after MariaDB stopped.
+  `/api/v1/site` through Next returned `503`.
+- **Cold cache:** the homepage showed "Einige Inhalte der Startseite", not "Unsere
+  Leidenschaft". Three seconds after MariaDB was back, the saved title was on the page
+  again. The server log had no unhandled rejections.
+- The settings record was restored and compared with the backup after every change.
+
+A temporary copy of the CMS stub sent coordinates as raw JSON, including `1e999`.
+`JSON.stringify()` would have turned `Infinity` into `null`. The production image showed
+the map for the saved pair, `0`/`0` and `-90`/`180`. Latitude `91`, longitude `-181`, a
+string, a missing latitude and `1e999` left out the map; the mission and the address
+stayed. The browser console had no MapLibre error.
+
+A stub `200` that omitted `venueTitle` made `fetchSite()` return `null`. Three homepage
+views produced one `/api/v1/site` request. After 65 s the stub saw the request again.
+`/kein-solcher-pfad` and `/news/kein-solcher-beitrag` returned `404`; the messages and
+links were white and the brand colour. Proxied `/api/v1/site` matched October, and a
+proxied `/storage` JPEG matched the CMS file. Smoke tests, visual tests, `typeCheck`,
+`lint` and `format:check` passed.
+
+Verified: local. Database and cache checks used the development CMS and a production
+image. Coordinate, malformed-`200` and not-found checks used that image. Smoke tests ran
+against `pnpm dev`. Visual tests ran against `web-test`.
