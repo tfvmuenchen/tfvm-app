@@ -163,6 +163,8 @@ The allowlist is checked before render, so those other pages' PHP never runs.
 ```
 
 `meta_title` and `meta_description` are `null` when the theme file leaves them empty.
+When `meta_description` is `null`, Next omits `description` in `generateMetadata`, so
+the root layout default stays in place instead of emitting an empty description.
 `<img>` tags in `content_html` get `width` and `height` the same way as in a post body.
 See [Image dimensions in `content_html`](#image-dimensions-in-content_html).
 The TypeScript shape is `CmsPage` in `web/types/page.ts`. The Next catch-all

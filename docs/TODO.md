@@ -4,30 +4,13 @@ Outstanding work only. Decisions about hosting and cutover are in
 [`go-live.md`](go-live.md). Completed work is documented in the reference documents and in
 [`learnings.md`](learnings.md).
 
-## CMS pages render no meta description
-
-Lighthouse reports "Document does not have a meta description" on CMS pages. Checked on the
-production build on 11 December 2026: `/orte/spielstaetten` and `/tfvm/geschichte` have no
-`<meta name="description">`, while `/`, `/news` and `/news/pizza-cat` do.
-
-The root layout sets a default description. `generateMetadata` in
-`web/app/(site)/[...slug]/page.tsx` returns `description: page.meta_description ?? undefined`,
-and a key that is present overrides the default even when it is `undefined`.
-`web/app/(site)/medien/instagram/page.tsx` uses the same line. `articleMetadata.ts` omits the
-key instead, which keeps the default; that is the pattern to copy.
-
-Of the pages the API exposes, only DYP, Förderer and Datenschutz have a `meta_description` in
-their theme file (checked in the repository on 28 December 2026).
-
-- [ ] Omit `description` when `meta_description` is empty, in both page files.
-- [ ] Write a real `meta_description` for the other exposed pages, starting with
-  `orte/spielstaetten`, `media/medien`, `tfvm/geschichte` and `tfvm/mitgliedwerden`. This
-  changes theme pages. The default club sentence is a fallback, not a description of the
-  page.
-- [ ] Re-run Lighthouse on a CMS page, not only on `/` or `/news`, and note the score.
-
 ## Open findings
 
+- [ ] **Lighthouse still reports no meta description.** CMS pages and `/` now include
+  `<meta name="description">` in the streamed HTML, but Next.js 15.5.25 appends that tag
+  to `<body>` for Chrome and Googlebot. Lighthouse looks in `<head>`, so the SEO audit
+  on `/orte/spielstaetten` still fails. Checked on the local production build on
+  29 December 2026; see [`learnings.md`](learnings.md).
 - [ ] **Footer links break.** `web/components/layout/footer/Footer.tsx` uses relative links
   for Impressum, Datenschutz and Förderer, so they resolve under the current path on nested
   pages. The Förderer page is at `/foerderer`, not `tfvm/foerderer`, so that link fails

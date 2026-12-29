@@ -70,9 +70,11 @@ A new theme page appears neither in the React app nor in a menu by itself.
 
 1. The page exists in October with a `url` and a `title`, and is not hidden.
 2. Add its file name to `PagesController::EXPOSED`. Next then shows it at the page's `url`.
-3. If the public URL should differ, add the pair to `web/lib/paths.ts`; see
+3. Give the theme page a page-specific `meta_description`. Without it, Next falls back
+   to the club sentence from the root layout.
+4. If the public URL should differ, add the pair to `web/lib/paths.ts`; see
    [`redirects.md`](redirects.md).
-4. If it belongs in the menu, add it to `NavigationMenu.php`.
+5. If it belongs in the menu, add it to `NavigationMenu.php`.
 
 A blog post needs none of these steps.
 

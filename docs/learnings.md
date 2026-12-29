@@ -1563,3 +1563,24 @@ proxied `/storage` JPEG matched the CMS file. Smoke tests, visual tests, `typeCh
 Verified: local. Database and cache checks used the development CMS and a production
 image. Coordinate, malformed-`200` and not-found checks used that image. Smoke tests ran
 against `pnpm dev`. Visual tests ran against `web-test`.
+
+## 2026-12-29 — CMS pages emit a meta description; Lighthouse still looks in `<head>`
+
+Topic: Tooling and browser checks
+
+After omitting an empty `description` in `generateMetadata` and adding `meta_description`
+to the exposed theme pages, every checked CMS URL on the local production build included
+a `<meta name="description">` with the theme text. `/orte/spielstaetten` used
+"Spielstätten der TFVM: das Vereinsheim in Neuperlach für Turniere, Liga und Training
+sowie das Flex in der Ludwigsvorstadt." `/`, `/news` and pages whose theme field is empty
+keep the layout default "Tischfussballvereinigung München".
+
+Lighthouse with Chrome on `/orte/spielstaetten` scored SEO 91. The audit
+"Document does not have a meta description" still failed. The same audit failed on `/`.
+In the rendered DOM the tag is a child of `<body>`, not `<head>`. Next.js 15 streams
+metadata into the body for user agents that are not HTML-limited bots. A `bingbot`
+request put the homepage description in `<head>`; Chrome and Googlebot did not.
+
+Verified: local, `pnpm --dir web build` then `next start -p 3005`, with October on
+port 8080. HTML was read with `curl` and with `pnpm --dir web browser`. Lighthouse used
+system Chrome. Nothing was checked on a production host.

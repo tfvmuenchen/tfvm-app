@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
     const { data: page } = await fetchPage(toCmsPath(path))
     return {
       title: page.meta_title || page.title,
-      description: page.meta_description ?? undefined,
+      ...(page.meta_description ? { description: page.meta_description } : {}),
       alternates: { canonical: toPublicPath(path) },
     }
   } catch (error) {
