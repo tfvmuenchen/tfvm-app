@@ -300,8 +300,8 @@ come back as these values. A title the record already saved stays that saved tex
       { "title": "TFVM-Smalltalk", "url": "https://chat.whatsapp.com/FW49Yl9Iace7KdH13TiVBF" }
     ],
     "infoLinks": [
-      { "title": "Mitglied werden", "url": "/turniere-und-trainings/doppelturnierserie" },
-      { "title": "Infos zum Jugendtraining", "url": "/tfvm/mitglied-werden" },
+      { "title": "Mitglied werden", "url": "/tfvm/mitglied-werden" },
+      { "title": "Infos zum Jugendtraining", "url": "/turniere-und-trainings/jugendtraining" },
       { "title": "Monster DYP am Montag", "url": "/turniere-und-trainings/doppelturnierserie" }
     ]
   }

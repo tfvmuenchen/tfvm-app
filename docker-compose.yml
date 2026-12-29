@@ -74,6 +74,53 @@ services:
       - cms
     restart: unless-stopped
 
+  # Visual tests: the production image with invented content. Needs neither October nor
+  # MariaDB. Start both with `pnpm --dir web test:visual:up`.
+  cms-stub:
+    image: node:22-alpine
+    container_name: tfvm-cms-stub
+    profiles:
+      - test
+    command: ["node", "/fixtures/cms-stub.mjs"]
+    environment:
+      PORT: 4010
+    volumes:
+      # The folder, not the file: a file mount keeps the old content when an editor
+      # replaces the file.
+      - type: bind
+        source: ./web/tests/fixtures
+        target: /fixtures
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4010/api/v1/site"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  web-test:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      target: runner
+    container_name: tfvm-web-test
+    profiles:
+      - test
+    ports:
+      - "127.0.0.1:3100:3000"
+    environment:
+      # No INSTAGRAM_* values, so the feed stays empty.
+      CMS_ORIGIN: http://cms-stub:4010
+    depends_on:
+      cms-stub:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
   phpmyadmin:
     image: phpmyadmin:5
     container_name: tfvm-pma

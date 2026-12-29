@@ -13,7 +13,13 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test": "playwright test --project=smoke",
+    "test:visual": "playwright test --project=visual-desktop --project=visual-mobile",
+    "test:visual:update": "pnpm test:visual --update-snapshots",
+    "test:visual:up": "docker compose up -d --build --force-recreate --wait cms-stub web-test",
+    "test:report": "playwright show-report .playwright-artifacts/report",
+    "browser": "playwright cli"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
@@ -36,6 +42,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.18.0",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.1.12",

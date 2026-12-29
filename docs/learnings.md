@@ -1456,3 +1456,27 @@ Only the local image was tested. The Nethavn servers were not requested.
   WSL network address.
 - The seed dump has maintenance mode on: theme pages return 503, while `/api/v1/*` and the
   backend return 200.
+
+## 2026-12-29 — Playwright setup: browser choice, API calls and image contents
+
+Topic: Tooling and browser checks
+
+- `playwright cli` (1.66.1) starts the installed Google Chrome when no browser is configured,
+  here version 124 instead of the Chromium 161 the tests use. `browserName: "chromium"` in
+  `web/.playwright/cli.config.json` is enough to get the same browser as the tests. The file
+  is found relative to the working directory, which `pnpm --dir web` sets to `web/`.
+- A smoke run against a freshly started production container makes 5 API calls: site,
+  navigation, one page and two post lists. The limit is 60 per minute. The caches answer the
+  rest.
+- With an unreachable `CMS_ORIGIN`, `/` and `/news` still return 200, and all four smoke
+  tests fail. A status check alone would not notice the outage.
+- One changed word in the stub fails the visual test at both sizes (215 and 146 pixels).
+  Without changes, repeated runs pass and leave the approved images untouched.
+- The production image contains no Playwright package, browser or test file. A search for
+  "playwright" still finds the folder `next@…_@playwright+test@…`: Next lists Playwright as an
+  optional peer dependency, and pnpm puts peer versions into the folder name.
+
+Verified: local. CLI session and smoke tests against `pnpm dev`; smoke tests against the `web`
+container and one without a CMS; visual tests against `web-test`; calls counted in the
+`tfvm-cms` access log; `find` in both images.
+Status: the map and the Instagram feed are not covered by the visual tests.

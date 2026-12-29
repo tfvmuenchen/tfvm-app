@@ -4,3 +4,8 @@ Dockerfile
 .dockerignore
 *.md
 .env*
+.playwright
+.playwright-artifacts
+.playwright-cli
+playwright.config.ts
+tests

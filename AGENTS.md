@@ -11,6 +11,7 @@ together. Otherwise read only what the task needs:
 | Task | Read |
 |---|---|
 | Run, build or check the project | [`README.md`](README.md) |
+| Browser tests, screenshots, looking at a page | [`README.md`](README.md#browser-tests) |
 | JSON API, CMS images, proxied paths | [`docs/cms-endpoints.md`](docs/cms-endpoints.md) |
 | Header menu, page headings, adding a CMS page | [`docs/navigation.md`](docs/navigation.md) |
 | Which pages exist and where | [`docs/sitemap.md`](docs/sitemap.md) |
@@ -35,6 +36,8 @@ Do not read `learnings.md` from start to end. Its introduction explains how to f
   README explains why.
 - Code style is enforced by ESLint, Prettier and TypeScript. Run the checks listed in the
   README instead of applying style rules from memory.
+- For exploratory browser checks use `pnpm --dir web browser`, not custom CDP or automation
+  scripts. Save screenshots of real content only in `web/.playwright-artifacts/manual/`.
 - Report conflicts between documents, code and instructions, and missing requirements. Do
   not guess or resolve them silently.
 - Say whether something was verified locally, verified on a production host, or assumed.

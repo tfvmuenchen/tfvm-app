@@ -42,17 +42,11 @@ their theme file (checked in the repository on 28 December 2026).
 - [ ] **`pnpm --dir web startProd` does not start the frontend.** The `web` service needs
   `--profile prod`.
 
-## Needs clarification by the project owner
-
-- **Info block links.** By default, "Mitglied werden" opens the doubles tournament page and
-  "Infos zum Jugendtraining" the membership page. The titles and targets look swapped or
-  outdated, but the intended targets are not recorded. The defaults are in
-  `web/lib/siteCopy.ts` and `cms/plugins/tfvm/api/models/SiteSettings.php`; saved values in
-  October override them.
-
 ## Candidates for regression tests
 
-Behaviour worth protecting. Not implemented, and no tooling has been chosen.
+Behaviour worth protecting. None of these is implemented. Playwright is set up in `web/` (see
+[`README.md`](../README.md#browser-tests)) and covers only the homepage, one CMS page, the
+news overview and the presence of the main navigation.
 
 - The production image can be built while no CMS is reachable, and one image works with
   different CMS addresses.

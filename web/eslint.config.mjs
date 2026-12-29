@@ -12,7 +12,14 @@ const compat = new FlatCompat({
 
 const eslintConfig = [
   {
-    ignores: ['.next/**', 'node_modules/**', '.pnpm-store/**', 'next-env.d.ts'],
+    ignores: [
+      '.next/**',
+      'node_modules/**',
+      '.pnpm-store/**',
+      '.playwright-artifacts/**',
+      '.playwright-cli/**',
+      'next-env.d.ts',
+    ],
   },
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
   eslintConfigPrettier,

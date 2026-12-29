@@ -130,6 +130,60 @@ git config blame.ignoreRevsFile .git-blame-ignore-revs
 
 GitHub and GitLens use the file without this setting.
 
+## Browser tests
+
+The tests use Playwright with its own Chromium. Install the browser once per machine, and again after a Playwright update:
+
+```bash
+pnpm --dir web exec playwright install chromium
+```
+
+If Chromium reports missing system libraries, run `pnpm --dir web exec playwright install-deps chromium`. It asks for the `sudo` password.
+
+### Smoke tests
+
+They check the structure of the main pages against a running frontend with the local CMS, either `pnpm --dir web dev` or the production container:
+
+```bash
+pnpm --dir web test
+```
+
+The default address is `http://localhost:3000`. Set `PLAYWRIGHT_BASE_URL` to test another one.
+
+### Visual tests
+
+They compare the homepage at desktop and mobile size with the approved images in `web/tests/visual/__screenshots__/`. They run against the production image on port 3100, which reads invented content from `web/tests/fixtures/cms-stub.mjs`. October and MariaDB are not needed.
+
+```bash
+pnpm --dir web test:visual:up   # build the image, start it with the stub
+pnpm --dir web test:visual
+```
+
+Run `test:visual:up` again after every change to the frontend or the stub. Otherwise the tests check the old image. To remove both containers, run `docker compose --profile test rm -sf web-test cms-stub`.
+
+After an intended design change, update the approved images, look at them, and commit them with the change:
+
+```bash
+pnpm --dir web test:visual:update
+```
+
+The images come from Chromium on Linux. Other operating systems render text differently and would need their own. The map is masked and the Instagram feed is empty, so neither is covered.
+
+`pnpm --dir web test:report` opens the report of the last run, with traces and screenshots of failed tests.
+
+### Browser from the terminal
+
+For a quick look at a page without writing a test:
+
+```bash
+pnpm --dir web browser open http://localhost:3000/news
+pnpm --dir web browser snapshot
+pnpm --dir web browser screenshot --full-page --filename=.playwright-artifacts/manual/news.png
+pnpm --dir web browser close
+```
+
+`pnpm --dir web browser --help` lists all commands. File names are relative to `web/`. Screenshots of real content belong in `web/.playwright-artifacts/manual/`, which Git ignores and test runs do not empty. `web/.playwright/cli.config.json` makes this command use the same Chromium as the tests instead of an installed Google Chrome.
+
 ## Production-like run
 
 This tests the production image locally. The Compose file is not a production configuration.

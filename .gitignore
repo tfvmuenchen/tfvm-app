@@ -35,6 +35,8 @@ node_modules
 web/node_modules
 web/.next
 web/pnpm-debug.log*
+web/.playwright-artifacts/
+web/.playwright-cli/
 web2/node_modules
 web2/dist
 web2/pnpm-debug.log*
