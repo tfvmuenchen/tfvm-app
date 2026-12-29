@@ -34,8 +34,8 @@ class SiteSettings extends SettingModel
             ['title' => 'TFVM-Smalltalk', 'url' => 'https://chat.whatsapp.com/FW49Yl9Iace7KdH13TiVBF'],
         ];
         $this->infoLinks = [
-            ['title' => 'Mitglied werden', 'url' => '/turniere-und-trainings/doppelturnierserie'],
-            ['title' => 'Infos zum Jugendtraining', 'url' => '/tfvm/mitglied-werden'],
+            ['title' => 'Mitglied werden', 'url' => '/tfvm/mitglied-werden'],
+            ['title' => 'Infos zum Jugendtraining', 'url' => '/turniere-und-trainings/jugendtraining'],
             ['title' => 'Monster DYP am Montag', 'url' => '/turniere-und-trainings/doppelturnierserie'],
         ];
         $this->venueAddress = "Tischfußballvereinigung München e. V.\nKurt-Eisner-Straße 28\n81735 München\nU5 Haltestelle Quiddestraße (Neuperlach)";

@@ -1,7 +1,16 @@
 import { fetchSite } from '@/lib/cms'
 import type { SiteCopy, SiteLink } from '@/types/site'
 
-/** Copy on the public site today. Used when a text field is empty, a list is missing, or the CMS request fails. */
+/**
+ * This is just a fallback. Editing it does not change the site while the CMS supplies these values.
+ *
+ * The values actually used are edited in the October backend under
+ * Einstellungen → TFVM → Startseite, served by `GET /api/v1/site`
+ * (`cms/plugins/tfvm/api/http/controllers/SiteController.php`) and loaded by `loadSiteCopy()` below.
+ * October has its own defaults in `cms/plugins/tfvm/api/models/SiteSettings.php`; keep both in sync.
+ *
+ * Used when a text field is empty, a coordinate or list is missing, or the CMS request fails.
+ */
 export const builtinSiteCopy: SiteCopy = {
   missionTitle: 'Unsere Leidenschaft',
   missionHeadline: 'Tischfußball ist Sport.',
@@ -20,8 +29,8 @@ export const builtinSiteCopy: SiteCopy = {
     { title: 'TFVM-Smalltalk', url: 'https://chat.whatsapp.com/FW49Yl9Iace7KdH13TiVBF' },
   ],
   infoLinks: [
-    { title: 'Mitglied werden', url: '/turniere-und-trainings/doppelturnierserie' },
-    { title: 'Infos zum Jugendtraining', url: '/tfvm/mitglied-werden' },
+    { title: 'Mitglied werden', url: '/tfvm/mitglied-werden' },
+    { title: 'Infos zum Jugendtraining', url: '/turniere-und-trainings/jugendtraining' },
     { title: 'Monster DYP am Montag', url: '/turniere-und-trainings/doppelturnierserie' },
   ],
 }
