@@ -67,6 +67,9 @@ Desktop.ini
 *~
 .idea/
 .vscode/
+.cursor/
+.cursorignore
+skills-lock.json
 # Lighthouse on WSL can create Chrome profiles named after the Windows TEMP path
 C:\\Users\\*
 
