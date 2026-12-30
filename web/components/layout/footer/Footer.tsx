@@ -53,10 +53,10 @@ const social: Social[] = [
 
 const legal: Legal[] = [
   { label: 'Tischfussballvereinigung München e.V. All rights reserved.', date: true },
-  { label: 'Impressum', href: 'rechtliches/impressum' },
-  { label: 'Datenschutz', href: 'rechtliches/datenschutz' },
+  { label: 'Impressum', href: '/rechtliches/impressum' },
+  { label: 'Datenschutz', href: '/rechtliches/datenschutz' },
   { label: 'Kontakt', href: 'mailto:vorstand@tischfussballvereinigung.de' },
-  { label: 'Förderer', href: 'tfvm/foerderer' },
+  { label: 'Förderer', href: '/foerderer' },
 ]
 
 function SocialFooter() {

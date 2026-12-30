@@ -247,7 +247,7 @@ Verified with `curl -w '%{http_code}'` against `next start` after a clean
 
 > Note: `/members-verify` was removed from the React app on 2026-12-27, and `/medien` now
 > redirects. Caching since 2026-12-11 makes the rate limit much harder to reach. The footer
-> links are still open; see `TODO.md`.
+> links were given root-relative public URLs on 2026-12-30; see the entry for that date.
 
 This supersedes the `/medien` 404 noted in the previous entry. With `team/mitmachen`,
 `team/team1`–`team5` and `media/medien` added to `PagesController::EXPOSED`, and
@@ -1610,3 +1610,17 @@ The ignored working-tree file was left in place. The Instagram token was not rot
 Status: seed archives, dumps, media and live credentials still have to be transferred
 separately. The Instagram token still has to be rotated if copies of this checkout or
 the old object may exist elsewhere.
+
+## 2026-12-30 — React footer legal links use root-relative public URLs
+
+Topic: Navigation and redirects
+
+`web/components/layout/footer/Footer.tsx` now links Impressum, Datenschutz and Förderer
+to `/rechtliches/impressum`, `/rechtliches/datenschutz` and `/foerderer`. The hrefs stayed
+root-relative on `/`, `/orte/spielstaetten`, `/news/vereinsheim-2026` and
+`/rechtliches/datenschutz`. Clicking them opened the matching pages. Kontakt still uses
+`mailto:`. This is a temporary frontend fix; the footer is not loaded from
+`fetchNavigation()`.
+
+Verified: local, `pnpm --dir web dev` against October on port 8080, with
+`pnpm --dir web browser` and `curl`. Nothing was checked on a production host.

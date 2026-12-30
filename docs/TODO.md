@@ -11,10 +11,10 @@ Outstanding work only. Decisions about hosting and cutover are in
   to `<body>` for Chrome and Googlebot. Lighthouse looks in `<head>`, so the SEO audit
   on `/orte/spielstaetten` still fails. Checked on the local production build on
   29 December 2026; see [`learnings.md`](learnings.md).
-- [ ] **Footer links break.** `web/components/layout/footer/Footer.tsx` uses relative links
-  for Impressum, Datenschutz and Förderer, so they resolve under the current path on nested
-  pages. The Förderer page is at `/foerderer`, not `tfvm/foerderer`, so that link fails
-  everywhere. Found on 2026-11-16, still in the source on 2026-12-28.
+- [ ] **Footer links are a temporary frontend copy.** Impressum, Datenschutz and Förderer
+  in `web/components/layout/footer/Footer.tsx` now use the public URLs
+  `/rechtliches/impressum`, `/rechtliches/datenschutz` and `/foerderer`. Later the footer
+  should be fed from the backend navigation object (`fetchNavigation`).
 - [ ] **Large layout shift on CMS pages.** 0.57 to 0.93 on a hard load, not caused by images.
   Measured on 2026-12-04 and never investigated. The layout has changed since, so measure
   again first.

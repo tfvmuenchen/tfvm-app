@@ -12,6 +12,7 @@ The item tree is in [`sitemap.md`](sitemap.md), the JSON shape in
 |---|---|---|
 | Twig header | [`nav-items.htm`](../cms/themes/tfvm/partials/nav-items.htm) | The theme menu, included from `partials/header.htm` |
 | React header | [`NavigationMenu.php`](../cms/plugins/tfvm/api/classes/NavigationMenu.php) | `GET /api/v1/navigation`, loaded with `fetchNavigation()` in `web/lib/cms.ts` |
+| React footer | [`Footer.tsx`](../web/components/layout/footer/Footer.tsx) | Hardcoded public URLs for Impressum, Datenschutz and Förderer |
 
 `nav-items.htm` is hand-written HTML. A theme page link uses October's `| page` filter (`{{ 'team/team1' | page }}`). `NavigationMenu.php` stores the same page as the file name `team/team1` and resolves it with `Cms::pageUrl()`, then makes the path root-relative. The partial is not parsed to build the JSON, and the React app has no third list.
 
