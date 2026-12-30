@@ -57,5 +57,6 @@ Do not read `learnings.md` from start to end. Its introduction explains how to f
 ## Credentials and personal data
 
 Do not commit credentials, private keys, or SSH host details. `.gitignore` already blocks
-`*.pem`, `*.key`, `*credentials*` and `.env` files. Do not write personal data, such as
-member names or numbers, into the documentation.
+`*.pem`, `*.key`, `*credentials*`, `.env` files, `auth.json`, SSH private key filenames,
+database dumps and `*.zip` archives such as `tfvm-dev.zip`. Do not write personal data,
+such as member names or numbers, into the documentation.

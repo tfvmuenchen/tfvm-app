@@ -1584,3 +1584,29 @@ request put the homepage description in `<head>`; Chrome and Googlebot did not.
 Verified: local, `pnpm --dir web build` then `next start -p 3005`, with October on
 port 8080. HTML was read with `curl` and with `pnpm --dir web browser`. Lighthouse used
 system Chrome. Nothing was checked on a production host.
+
+## 2026-12-29 — Handover audit: reachable Git history had no live secrets; the working tree did
+
+Topic: Local Docker and database
+
+A refs-only review of all local branches found no tracked `.env`, `auth.json`, dump, zip,
+SSH key or `Sources/` file, and no current local secret values in reachable commits.
+The working tree still held ignored private files: local env files, `cms/auth.json`,
+`docker/mysql/dumps/dbexport.sql`, CMS runtime data, membership CSV, and
+`Sources/documents-export-2026-09-15/registry-credentials.txt`. `tfvm-dev.zip` was not
+in the working tree. An unreachable blob identical to ignored `web/TFVM.txt` was present
+in this clone only; it was not reachable from any branch.
+
+`.gitignore` was then extended to cover `*.zip`, `auth.json`, SSH private-key filenames,
+`.env.*` except the tracked examples, dump variants and `docker/php/local.env.*`.
+
+Verified: local, `git status`, `git ls-files`, `git check-ignore`, `git fsck --unreachable`,
+and a value scan of reachable commits that reported only filenames and object ids.
+
+The unreachable `web/TFVM.txt` blob was packed, so `git prune` did not remove it.
+`git gc --prune=now` then removed it from this clone. Reachable branch tips were unchanged.
+The ignored working-tree file was left in place. The Instagram token was not rotated.
+
+Status: seed archives, dumps, media and live credentials still have to be transferred
+separately. The Instagram token still has to be rotated if copies of this checkout or
+the old object may exist elsewhere.

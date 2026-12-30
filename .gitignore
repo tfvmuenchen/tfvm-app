@@ -15,20 +15,33 @@ cms/themes/tfvm/.git/
 
 # Local CMS dumps and source trees
 docker/php/local.env
+docker/php/local.env.*
+!docker/php/local.env.example
 docker/mysql/dumps/
 Sources/
 
 # Environment and secrets
 .env
+.env.*
+!.env.example
 **/.env.local
+**/.env.local.*
+!**/.env.local.example
 cms/.env
-cms/auth.json
+auth.json
+**/auth.json
 **/*credentials*
 *.sql
+*.sql.gz
+*.dump
+*.zip
 *.pem
 *.key
 *.p12
 *.pfx
+id_rsa
+id_ed25519
+id_ecdsa
 
 # Frontend
 node_modules

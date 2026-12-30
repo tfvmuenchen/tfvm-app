@@ -8,11 +8,47 @@ Edit the repo on your own machine. `node_modules` is installed locally and stays
 
 ## Requirements
 
-On this machine, work inside Ubuntu (WSL). Node 22 and pnpm 9.15.3 come from nvm there. Open the project from a WSL terminal (`cursor .`) so the editor uses the Linux path.
+Check the project out on a filesystem that Docker can bind-mount, and run the commands below from the project root. The Compose file is for local development, not production hosting (see [`docs/go-live.md`](docs/go-live.md)).
 
-Check the project out on a Linux filesystem and run Compose from the project root. On Windows that means the WSL filesystem (for example `/home/<user>/Development/Projects/TFVM App`), with Compose started from inside WSL.
+### Docker Compose stack
 
-Do not run Compose or `pnpm` from a Windows drive letter that maps to WSL. Docker Desktop cannot translate `u:\...` style paths and silently mounts empty directories instead of `cms/`, which leaves October serving 404s. Next's compiler also fails on that share.
+Needed to run MariaDB and October, and optionally phpMyAdmin or the production-like Next.js container:
+
+- Docker Engine or Docker Desktop, with Compose v2 (`docker compose`)
+- A clone of this repository
+- The private seed files from [First run](#first-run): `dbexport.sql` and, after provisioning, `docker/php/local.env`
+
+The stack does not need Node.js or pnpm on the host. The `web` image installs those inside the build.
+
+Host ports used by the default files: `3306` (MariaDB), `8080` (October), `8081` (phpMyAdmin, `dev` profile) and `3000` (Next.js, `prod` profile). The published Compose ports except `3000` bind to `127.0.0.1`.
+
+### Local frontend development outside Docker
+
+Needed for `pnpm --dir web dev`, lint, type checks and browser tests on the host:
+
+- Node.js 22
+- pnpm 9.15.3, as declared in `web/package.json`
+- A running Compose stack if the pages must load CMS content
+
+Any Node installer is fine. nvm is not required.
+
+### CMS provisioning script
+
+`scripts/provision-cms.sh` is a Bash script. It currently expects a Unix-like environment with:
+
+- `bash`
+- `unzip`, `rsync`, `sha256sum`, `realpath`
+- `mktemp`, `chmod`, `sed`, `head` and `base64`
+
+It also needs `tfvm-dev.zip` and `docker/mysql/dumps/dbexport.sql`. Those files are not in Git.
+
+### Windows and WSL
+
+These notes apply only when the checkout or the editor lives on Windows. They are not requirements for Linux, macOS or a hosting server.
+
+- Prefer a checkout on the WSL filesystem, and run Compose, the provisioning script and `pnpm` from a Linux shell there. Example: `/home/<user>/Development/Projects/TFVM App`.
+- Ports published on `127.0.0.1` inside WSL are reachable from Windows as `localhost`.
+- **Mapped-drive issue:** do not run Compose or `pnpm` from a Windows drive letter that maps to WSL. Docker Desktop cannot translate `u:\...` style paths and silently mounts empty directories instead of `cms/`, which leaves October serving 404s. Next's compiler also fails on that share.
 
 ## First run
 
@@ -23,7 +59,7 @@ Git holds the frontend, the `tfvm.api` plugin, the `tfvm` theme and the October 
 | `tfvm-dev.zip` | The administrator's October install: core, `vendor/`, plugins, media, uploads | Anywhere outside the repo |
 | `dbexport.sql` | Database export from September 2026 | `docker/mysql/dumps/dbexport.sql` |
 
-Both contain personal data or credentials. Never commit or share them. They are development seed data, not the source for production (see [`docs/go-live.md`](docs/go-live.md)).
+Both contain personal data or credentials. Never commit or share them. Transfer them separately from the Git repository. They are development seed data, not the source for production (see [`docs/go-live.md`](docs/go-live.md)). `.gitignore` blocks `*.zip`, `*.sql` and the dump directory so they cannot be added by accident if they are placed in the working tree.
 
 The provisioning script needs `unzip` and `rsync`. From the project root:
 
@@ -80,7 +116,7 @@ The seed database has October's maintenance mode switched on, so the old Twig pa
 
 ## Development
 
-From the WSL project root, start MariaDB and October:
+From the project root, start MariaDB and October:
 
 ```bash
 docker compose up
