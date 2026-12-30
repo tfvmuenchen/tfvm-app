@@ -67,6 +67,8 @@ Desktop.ini
 *~
 .idea/
 .vscode/
+# Lighthouse on WSL can create Chrome profiles named after the Windows TEMP path
+C:\\Users\\*
 
 # Third-party agent skills
 /.agents/skills/modern-web-guidance/

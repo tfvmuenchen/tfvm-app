@@ -6,11 +6,40 @@ Outstanding work only. Decisions about hosting and cutover are in
 
 ## Open findings
 
-- [ ] **Lighthouse still reports no meta description.** CMS pages and `/` now include
-  `<meta name="description">` in the streamed HTML, but Next.js 15.5.25 appends that tag
-  to `<body>` for Chrome and Googlebot. Lighthouse looks in `<head>`, so the SEO audit
-  on `/orte/spielstaetten` still fails. Checked on the local production build on
-  29 December 2026; see [`learnings.md`](learnings.md).
+- [ ] **Streamed metadata placement is timing-dependent; decide after SEO and performance checks.**
+  On the local Docker production container, every checked public URL emits one
+  `<meta name="description">`. For Chrome, Googlebot and the default Lighthouse CLI
+  User-Agent, Next.js 15.5.25 places `title`, `description` and, where present,
+  `canonical` in `<head>` or `<body>` according to the route and to whether that URL has
+  already been requested. After `docker compose --profile prod restart web`, the first
+  request often has those tags in `<head>`; later requests usually stream them into
+  `<body>`. `/news` stayed in `<head>`. A User-Agent containing `Chrome-Lighthouse`
+  receives the tags in `<head>`. Lighthouse 13.9.1 with its default User-Agent looks in
+  `<head>`: the first pass after a restart passed `meta-description` on 25 of 26 routes;
+  the warm pass failed 24 routes, including `/` and `/orte/spielstaetten`. The same warm
+  spielstaetten audit with `Chrome-Lighthouse` passed. Google documents that a
+  `rel="canonical"` link is accepted only in `<head>`
+  ([Search Central](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls)).
+  Warm CMS responses in this investigation put the canonical in `<body>` for Googlebot.
+  That is a possible Search issue beyond Lighthouse and has not been checked in Search
+  Console. Today's "cold" runs restarted the `web` container. A restart keeps the same
+  container filesystem, so it is not a verified empty Next.js Data Cache. Later
+  measurements must record process restart, container recreate and Data Cache state
+  separately. Findings:
+  [`learnings.md`](learnings.md) (2026-12-30, Docker production metadata placement).
+
+  Future investigation. Keep October as the only content source, runtime rendering, the
+  existing Data Cache strategy, and streaming of page content:
+
+  1. Compare two local Docker production builds: the current config and
+     `htmlLimitedBots: /.*/`.
+  2. Measure TTFB, FCP and LCP under equivalent cold and warm cache conditions.
+  3. Verify metadata completeness, uniqueness and placement on all indexable routes.
+  4. Test slow CMS responses and CMS outages.
+  5. Repeat Lighthouse audits with the default User-Agent.
+  6. After deployment, verify metadata processing in Google Search Console.
+  7. Decide whether to disable metadata streaming from SEO reliability and measured
+     performance. Use Lighthouse scores as one input.
 - [ ] **Footer links are a temporary frontend copy.** Impressum, Datenschutz and Förderer
   in `web/components/layout/footer/Footer.tsx` now use the public URLs
   `/rechtliches/impressum`, `/rechtliches/datenschutz` and `/foerderer`. Later the footer
@@ -20,8 +49,6 @@ Outstanding work only. Decisions about hosting and cutover are in
   again first.
 - [ ] **The Kickerflat link has no accessible name.** On `/tfvm/mitglied-werden` it contains
   only an image without `alt` text. The image is in the theme page.
-- [ ] **`pnpm --dir web startProd` does not start the frontend.** The `web` service needs
-  `--profile prod`.
 
 ## Candidates for regression tests
 

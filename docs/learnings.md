@@ -29,7 +29,7 @@ read only the entries that match. Later entries take precedence.
 | Navigation and redirects | `NavigationMenu`, `resolveSection`, `/s/`, `not-found` |
 | Images, PDFs, layout shift | `next/image`, `ImageDimensions`, `PreviewLink`, `layout shift` |
 | Venue map | `MapLibre`, `venue.json` |
-| Tooling and browser checks | `ESLint`, `data-cursor-ref`, `Playwright` |
+| Tooling and browser checks | `ESLint`, `data-cursor-ref`, `Playwright`, `meta description` |
 
 ## Adding an entry
 
@@ -931,6 +931,12 @@ Verified from the terminal transcript of those four invocations and by reading
 ## 2026-12-11 — The `web` container is behind the `prod` profile, so `startProd` skips it
 
 > Note: The image was rebuilt on 2026-12-27, so the remarks about its age no longer apply.
+>
+> Note: On 2026-12-30 `startProd` was changed to
+> `docker compose --profile prod up --build`.
+>
+> Note: On 2026-12-30 the scripts were renamed to `startProdLike` and `endProdLike`.
+> They start and stop the local Compose stack, not a production host.
 
 `docker compose config --services` lists only `db` and `cms`.
 `docker compose --profile prod config --services` adds `web`. The `web` service in
@@ -1566,6 +1572,13 @@ against `pnpm dev`. Visual tests ran against `web-test`.
 
 ## 2026-12-29 — CMS pages emit a meta description; Lighthouse still looks in `<head>`
 
+> Note: Rechecked on 2026-12-30 with Lighthouse 13.9.1. The default CLI audit still fails;
+> see that date.
+>
+> Note: Rechecked again on 2026-12-30 against the Docker production container. Placement
+> depends on the route, the User-Agent and whether that URL has already been requested;
+> see the later entry of that date.
+
 Topic: Tooling and browser checks
 
 After omitting an empty `description` in `generateMetadata` and adding `meta_description`
@@ -1624,3 +1637,120 @@ root-relative on `/`, `/orte/spielstaetten`, `/news/vereinsheim-2026` and
 
 Verified: local, `pnpm --dir web dev` against October on port 8080, with
 `pnpm --dir web browser` and `curl`. Nothing was checked on a production host.
+
+## 2026-12-30 — Default Lighthouse CLI still misses the streamed meta description
+
+Topic: Tooling and browser checks
+
+`/orte/spielstaetten` on the local production build still emits
+`<meta name="description" content="Spielstätten der TFVM: das Vereinsheim in Neuperlach für Turniere, Liga und Training sowie das Flex in der Ludwigsvorstadt.">`.
+Chrome DevTools can show that tag in `<head>` after the page has loaded. The first HTML
+depends on the User-Agent: a desktop Chrome UA and the default Lighthouse 13.9.1 network
+UA (`... Chrome/161.0.0.0 Mobile Safari/537.36`) receive `title` and `description` in
+`<body>`; a UA that contains `Chrome-Lighthouse` receives both tags in `<head>`.
+
+Lighthouse CLI 13.9.1, SEO category only, default UA: SEO 0.91, `meta-description` score 0,
+title "Document does not have a meta description". The same audit with
+`--emulatedUserAgent` ending in `Chrome-Lighthouse`: SEO 0.92, `meta-description` score 1.
+System Chrome on this machine is 124.0.6367.60; the CLI run used Playwright Chromium
+161.0.8219.4 because Lighthouse 13 needs a current Chrome.
+
+Verified: local, `pnpm --dir web build` then `next start -p 3005`, with October on
+port 8080. HTML placement was read with Python `urllib` and distinct User-Agent headers.
+Nothing was checked on a production host.
+
+> Note: Rechecked on 2026-12-30 against the Docker production container. The default CLI
+> audit still fails on a warm request. A first request after a container restart often
+> puts the same tags in `<head>` and the audit then passes; see the later entry.
+
+## 2026-12-30 — Docker production: meta description placement depends on cache, route and User-Agent
+
+Topic: Tooling and browser checks
+
+Every checked public URL on the local Docker production container (`tfvm-web` on port
+3000, `CMS_ORIGIN=http://cms`) included exactly one `<meta name="description">`.
+`/orte/spielstaetten` used the theme text "Spielstätten der TFVM: das Vereinsheim in
+Neuperlach für Turniere, Liga und Training sowie das Flex in der Ludwigsvorstadt."
+The Lighthouse SEO failure is systemic. It is not limited to that page, and it is not a
+missing CMS field.
+
+Next.js 15.5.25 streams metadata into `<body>` when the User-Agent is not in the default
+HTML-limited bot list (`web/node_modules/next/dist/shared/lib/router/utils/html-bots.js`).
+That list contains `Chrome-Lighthouse` and `Bingbot`. It does not contain a normal Chrome
+UA, the default Lighthouse 13.9.1 network UA
+(`... Chrome/161.0.0.0 Mobile Safari/537.36`), or `Googlebot`. `web/next.config.ts` does
+not set `htmlLimitedBots`.
+
+After `docker compose --profile prod restart web`, the first Chrome request of each URL
+put `title`, `description` and, where present, `canonical` in `<head>` on 25 of 26 routes.
+`/medien/instagram` put them in `<body>`. The second Chrome request flipped most of those
+pages: `/` and the CMS catch-all routes, including `/orte/spielstaetten` and
+`/news/vereinsheim-2026`, then had the tags in `<body>`. `/news` stayed in `<head>`.
+`/medien/instagram` moved to `<head>`. Later warm Chrome and default Lighthouse-CLI
+requests repeated that warm pattern. A User-Agent containing `Chrome-Lighthouse`, and
+`bingbot`, put the tags in `<head>` on every route, cold and warm. Googlebot matched
+Chrome.
+
+Rendered DOM followed the HTML of that response. Playwright Chromium after a warm load
+found the description in `<body>` on `/` and on every CMS page except `/medien/instagram`;
+`/news` and Instagram had it in `<head>`. The first Playwright load of
+`/orte/spielstaetten` after a restart found title, description and canonical in `<head>`.
+A reload of the same page found them in `<body>`. Chrome DevTools "View Rendered Source"
+can therefore show those tags in `<head>` when the response that built the document
+already placed them there.
+
+Lighthouse 13.9.1, SEO category only, default UA, Playwright Chromium as `CHROME_PATH`:
+the first pass after a container restart passed `meta-description` on 25 of 26 routes and
+failed on `/medien/instagram`. The immediately following warm pass passed only `/news` and
+`/medien/instagram` and failed the other 24 routes, including `/` (SEO 0.91) and
+`/orte/spielstaetten` (SEO 0.91, "Document does not have a meta description"). The same
+warm `/orte/spielstaetten` audit with `--emulatedUserAgent` ending in `Chrome-Lighthouse`
+scored SEO 0.92 and `meta-description` 1.
+
+Route differences that matched the measurements: `/news` has no `generateMetadata` and
+does not await CMS data in the page function; the list loads inside `AsyncBoundary`.
+`/` uses the layout description and `await fetchSite()` in the page. CMS catch-all pages
+and news articles resolve `generateMetadata` from `fetchPage` or `fetchPost`. Instagram
+has its own `generateMetadata` and also loads the feed inside `AsyncBoundary`. The
+Instagram placement was the inverse of the other CMS pages in this run. Warm failures
+were reproducible. Cold first-hit passes on CMS pages were reproducible in this restart
+sequence. Individual later requests can still land on either side when timing changes.
+
+No application, cache or streaming setting was changed.
+
+Verified: local, `docker compose --profile prod`, image already built, against October on
+port 8080. HTML was read with Python `urllib`. Rendered DOM was read with
+`pnpm --dir web browser`. Lighthouse used Playwright Chromium 161 because system Chrome
+is 124. Nothing was checked on a production host.
+
+Status: open. Default Lighthouse CLI still fails on a warm container. A decision is
+needed only if that audit must pass: either run Lighthouse with a User-Agent that
+contains `Chrome-Lighthouse`, or treat more User-Agents as HTML-limited bots in
+`htmlLimitedBots`. Next documents `htmlLimitedBots: /.*/` as the way to disable
+streaming metadata; that option replaces the default bot list.
+
+## 2026-12-30 — Lighthouse on WSL wrote Chrome profiles into the project root
+
+Topic: Tooling and browser checks
+
+After the Lighthouse CLI runs from the WSL checkout, the project root contained
+107 directories named like
+`C:\Users\office\AppData\Local\lighthouse.00ot6S`, about 325 MB. They were Chrome
+user-data profiles, not Lighthouse JSON reports.
+
+`chrome-launcher` treats WSL as its own platform. It creates the profile under
+Windows `AppData\Local` and always passes `--user-data-dir` as a Windows path.
+The production investigation set `CHROME_PATH` to Playwright Chromium 161, a
+Linux binary. Linux Chromium does not treat `C:\Users\...` as an absolute path,
+so it created that directory in the current working directory, which was the
+project root. A leftover headless Windows `chrome.exe` was still running with
+`--user-data-dir=C:\Users\office\AppData\Local\lighthouse.XBGzAT`.
+
+Verified: local, listing the project root and `git status`, reading
+`chrome-launcher` 1.2.3 in the pnpm dlx cache, and inspecting the leftover
+process. The project directories were removed. Nothing was checked on a
+production host.
+
+Status: `.gitignore` now ignores `C:\Users\*`. A later Lighthouse run from WSL
+needs a Linux `--user-data-dir`, or Windows Chrome, so those directories are not
+created in the checkout again.

@@ -230,6 +230,9 @@ Stop `pnpm dev` first. Both servers use port 3000.
 docker compose --profile prod up --build
 ```
 
+`pnpm --dir web startProdLike` runs the same command. Compose finds `docker-compose.yml`
+in the parent directory. `pnpm --dir web endProdLike` runs `docker compose down`.
+
 The image installs dependencies and builds Next inside Linux, then serves the standalone server. It does not use the `node_modules` folder on your machine. The build does not need the CMS (see [`docs/architecture.md`](docs/architecture.md#the-frontend-builds-without-a-cms)). Compose sets `CMS_ORIGIN=http://cms` and the `INSTAGRAM_*` values (from the root `.env`) when the container starts.
 
 Without a profile, `docker compose up` starts only the database and October.
