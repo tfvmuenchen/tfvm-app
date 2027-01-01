@@ -26,11 +26,48 @@ Host ports used by the default files: `3306` (MariaDB), `8080` (October), `8081`
 
 Needed for `pnpm --dir web dev`, lint, type checks and browser tests on the host:
 
-- Node.js 22
-- pnpm 9.15.3, as declared in `web/package.json`
+- Node.js 26
+- pnpm 12.31.0, as declared in `web/package.json`
 - A running Compose stack if the pages must load CMS content
 
-Any Node installer is fine. nvm is not required.
+Any Node installer is fine. nvm is not required. `web/.nvmrc` contains `26` for installers that read that file. Node 25 and later no longer bundle Corepack, so install the pinned pnpm with npm:
+
+```bash
+node -v    # v26.x
+npm install --global pnpm@12.31.0
+pnpm -v    # 12.31.0
+```
+
+`web/package.json` declares `"engines": { "node": ">=26" }`. pnpm warns when the host Node is older; it does not refuse the install.
+
+### Migrating from Node.js 22
+
+These steps are for a machine that already ran the frontend on Node.js 22 and pnpm 9. The Docker-only setup stays independent of host Node and pnpm.
+
+1. Install Node.js 26 with the same installer you already use.
+2. Install pnpm 12.31.0 as above. Do not rely on Corepack.
+3. Reinstall frontend dependencies so `node_modules` matches the new runtime:
+
+   ```bash
+   rm -rf web/node_modules
+   pnpm --dir web install
+   ```
+
+4. Rebuild the production-like image and the visual-test image so they pick up `node:26-alpine`:
+
+   ```bash
+   docker compose --profile prod build web
+   pnpm --dir web test:visual:up
+   ```
+
+5. Confirm the host tools:
+
+   ```bash
+   node -v
+   pnpm -v
+   ```
+
+`pnpm --dir web install --frozen-lockfile` is the check that the lockfile still matches. Keep the two-document `web/pnpm-lock.yaml`; do not delete it and generate a new one.
 
 ### CMS provisioning script
 

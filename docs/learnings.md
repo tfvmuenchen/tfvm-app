@@ -29,7 +29,7 @@ read only the entries that match. Later entries take precedence.
 | Navigation and redirects | `NavigationMenu`, `resolveSection`, `/s/`, `not-found` |
 | Images, PDFs, layout shift | `next/image`, `ImageDimensions`, `PreviewLink`, `layout shift` |
 | Venue map | `MapLibre`, `venue.json` |
-| Tooling and browser checks | `ESLint`, `data-cursor-ref`, `Playwright`, `meta description` |
+| Tooling and browser checks | `ESLint`, `data-cursor-ref`, `Playwright`, `meta description`, `pnpm` |
 
 ## Adding an entry
 
@@ -1754,3 +1754,136 @@ production host.
 Status: `.gitignore` now ignores `C:\Users\*`. A later Lighthouse run from WSL
 needs a Linux `--user-data-dir`, or Windows Chrome, so those directories are not
 created in the checkout again.
+
+## 2027-01-01 — pnpm 12.31.0 installs from the existing Corepack pin
+
+> Note: The frontend image is now `node:26-alpine`, which has no Corepack. `web/Dockerfile`
+> installs pnpm 12.31.0 with npm. See "Node 26 Alpine has no Corepack; pnpm is installed with
+> npm" (2027-01-01).
+
+Topic: Tooling and browser checks
+
+The frontend was pinned to `pnpm@9.15.3`. The host CLI was 10.7.1.
+`pnpm self-update` from that 10.7.1 install failed with
+`ERR_PNPM_NO_MATCHING_VERSION` for `@pnpm/linux-x64@12.31.0`; the latest
+published version of that package was 11.29.2. The official install script with
+`PNPM_VERSION=12.31.0` installed 12.31.0.
+
+`node:22-alpine` still ships Corepack 0.34.6. `corepack prepare pnpm@12.31.0 --activate`
+succeeded both in a throwaway container and in `web/Dockerfile`. After the pin
+change, `pnpm --dir web install` rewrote `web/pnpm-lock.yaml` by prepending a
+second YAML document that records `packageManagerDependencies.pnpm` 12.31.0 and
+the `@pnpm/exe.*` packages. The previous lockfile document stayed after a `---`
+separator. `pnpm --dir web install --frozen-lockfile`, `lint`, `typeCheck` and
+`format:check` succeeded on the host. `docker compose --profile prod build web`
+also succeeded: Corepack activated 12.31.0, `pnpm install --frozen-lockfile`
+accepted the new lockfile, and `pnpm build` completed.
+
+Verified: local, host pnpm 12.31.0 on Node 26.15.1, and the `web` image build
+from `node:22-alpine`. Nothing was checked on a production host.
+
+## 2027-01-01 — Node 26 Alpine has no Corepack; pnpm is installed with npm
+
+> Note: Smoke tests against the local CMS and visual tests against `cms-stub` later
+> passed on this Node 26 image. See "Node 26 smoke and visual tests passed" (2027-01-01).
+> The image now installs pnpm with `npm install --global --ignore-scripts`. See
+> "pnpm 12.31.0 lifecycle scripts are not required for the Docker build" (2027-01-01).
+
+Topic: Tooling and browser checks
+
+`node:26-alpine` reported Node `v26.15.1` and npm `11.21.3`. `corepack` and
+`pnpm` were absent. BusyBox `wget` was present at `/usr/bin/wget`.
+`npm install --global pnpm@12.31.0` installed pnpm `12.31.0` at
+`/usr/local/bin/pnpm`. npm warned that `pnpm@12.31.0` has install scripts not
+covered by `allowScripts`. The native `pnpm` binary was still present, `pnpm -v`
+succeeded, and the later image build used that CLI.
+
+On the host, Node `v26.15.1` and pnpm `12.31.0` were already installed.
+`pnpm --dir web install` moved `@types/node` from `22.20.4` to `26.6.12` and
+`undici-types` from `6.21.0` to `8.9.0`. Application package versions stayed
+the same. The lockfile also rewrote peer suffixes: `next` and `sharp` now name
+`@types/node@26.6.12`, and many snapshots now record the already locked
+`supports-color@7.2.0` peer. The two-document pnpm 12 lockfile stayed.
+`pnpm --dir web install --frozen-lockfile` left the lockfile unchanged.
+`lint`, `typeCheck` and `format:check` succeeded. No `pnpm-workspace.yaml` was
+needed; install did not report ignored dependency builds.
+
+`docker compose --profile prod build --pull web` succeeded from
+`node:26-alpine`. The base stage had Node `v26.15.1` and pnpm `12.31.0`, and
+no Corepack. `pnpm install --frozen-lockfile` and `pnpm build` completed. The
+runner reported Node `v26.15.1`, ran as `uid=1001(nextjs)`, and had neither
+pnpm nor Corepack. Host Playwright packages were absent from the runner
+`node_modules`. A standalone container started without a CMS answered
+`GET /` with HTTP 200.
+
+`cms-stub` on `node:26-alpine` reported Node `v26.15.1`. Its BusyBox `wget`
+healthcheck reached `/api/v1/site` and Compose marked the service healthy.
+
+Verified: local, host Node 26.15.1 and pnpm 12.31.0, a throwaway
+`node:26-alpine` container, the `web` image build, a standalone runner without
+CMS, and `cms-stub`. Smoke tests, visual tests, and a production host were not
+checked.
+
+Status: npm's `allowScripts` warning did not block this install. If a later
+`node:26-alpine` npm refuses those pnpm scripts, the image build will need an
+explicit allow.
+
+## 2027-01-01 — Node 26 smoke and visual tests passed
+
+> Note: The image build no longer uses that unflagged npm install. See
+> "pnpm 12.31.0 lifecycle scripts are not required for the Docker build" (2027-01-01).
+
+Topic: Tooling and browser checks
+
+Host Node `v26.15.1` and pnpm `12.31.0` ran `pnpm --dir web install --frozen-lockfile`
+without changing `web/pnpm-lock.yaml`. `lint`, `typeCheck` and `format:check`
+succeeded. `lint` printed no ESLint 9 unsupported warning.
+
+`docker compose --profile prod build --pull --no-cache web` succeeded from
+`node:26-alpine`. npm again warned that `pnpm@12.31.0` install scripts were not
+covered by `allowScripts`; `pnpm -v` in the base stage still reported `12.31.0`.
+The frozen install in that build used pnpm `12.31.0` and `pnpm build` completed.
+The runner reported Node `v26.15.1`, ran as `uid=1001(nextjs)`, and had neither
+pnpm nor Corepack. Runner `node_modules` contained the standalone trace only;
+`@playwright` and `eslint` were absent.
+
+The production container with the local CMS answered `GET /` with HTTP 200.
+`pnpm --dir web test` passed 4 smoke tests. `pnpm --dir web test:visual:up`
+started `cms-stub` on `node:26-alpine`; the stub reported Node `v26.15.1`,
+BusyBox `wget` reached `/api/v1/site`, and Compose marked it healthy.
+`pnpm --dir web test:visual` passed the desktop and mobile homepage checks
+without updating screenshot baselines.
+
+Verified: local, host Node 26.15.1 and pnpm 12.31.0, a no-cache `web` image
+build, the production container with the local CMS, smoke tests, `cms-stub`,
+and visual tests. Nothing was checked on a production host.
+
+## 2027-01-01 — pnpm 12.31.0 lifecycle scripts are not required for the Docker build
+
+Topic: Tooling and browser checks
+
+`pnpm@12.31.0` declares `preinstall` and `postinstall`, both `node install.js`,
+plus a non-lifecycle `bundle-node-gyp` script. The published `pnpm` bin is a
+4794-byte shell placeholder. `install.js` hard-links or copies the optional
+native package over that placeholder. On Linux, `postinstall` only regenerates
+Windows npm shims and returns immediately. The placeholder runs `bin/pnpm.mjs`,
+which finds the already installed `@pnpm/exe.*` binary.
+
+On `node:26-alpine` with npm `11.21.3`, `npm install --global pnpm@12.31.0`
+printed `install scripts not yet covered by allowScripts` and still replaced
+the placeholder with the 66513736-byte musl binary. The same install with
+`--ignore-scripts` printed no `allowScripts` warning, left the placeholder in
+place, kept `@pnpm/exe.linux-x64-musl`, and `pnpm -v` reported `12.31.0`.
+`--allow-scripts=pnpm` also installed the native binary and skipped the warning.
+
+`web/Dockerfile` now uses `npm install --global --ignore-scripts pnpm@12.31.0`.
+That flag applies only to the global pnpm install. `pnpm install --frozen-lockfile`
+still runs dependency lifecycle policy as before. A
+`docker compose --profile prod build --pull --no-cache web` printed no
+`allowScripts` warning. The deps stage used pnpm `12.31.0`, and `pnpm build`
+completed. The base image reported Node `v26.15.1` and pnpm `12.31.0`. Slow
+tarball download warnings from pnpm were unchanged.
+
+Verified: local, published `pnpm@12.31.0` metadata and `install.js`, throwaway
+`node:26-alpine` installs, and a no-cache `web` image build. Nothing was
+checked on a production host.

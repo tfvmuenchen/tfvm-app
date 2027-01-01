@@ -77,7 +77,7 @@ services:
   # Visual tests: the production image with invented content. Needs neither October nor
   # MariaDB. Start both with `pnpm --dir web test:visual:up`.
   cms-stub:
-    image: node:22-alpine
+    image: node:26-alpine
     container_name: tfvm-cms-stub
     profiles:
       - test
